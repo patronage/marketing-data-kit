@@ -7,7 +7,7 @@ import {
   previewMetaCampaignPlan,
 } from "./deployment.js";
 import type { MetaCampaignDeploymentPlan } from "./deployment.js";
-import { MetaAdsAmbiguousWriteError } from "./index.js";
+import { createMetaAdsClient, MetaAdsAmbiguousWriteError } from "./index.js";
 import type { MetaAdsClient } from "./index.js";
 
 const plan: MetaCampaignDeploymentPlan = {
@@ -43,6 +43,24 @@ const plan: MetaCampaignDeploymentPlan = {
 };
 
 describe(deployMetaCampaignPlan, () => {
+  it("refuses a political campaign with no country at the connector, before any provider call", async () => {
+    const political: MetaCampaignDeploymentPlan = {
+      campaign: {
+        ...plan.campaign,
+        specialAdCategories: ["ISSUES_ELECTIONS_POLITICS"],
+      },
+    };
+    const client = createClient();
+
+    await expect(
+      previewMetaCampaignPlan(political, { operationId: "political-1" })
+    ).rejects.toThrow(/needs specialAdCategoryCountry/u);
+    await expect(
+      deployMetaCampaignPlan(client, political, { operationId: "political-1" })
+    ).rejects.toThrow(/needs specialAdCategoryCountry/u);
+    expect(client.createCampaign).not.toHaveBeenCalled();
+  });
+
   it("validates and fingerprints a campaign plan without provider activity", async () => {
     const preview = await previewMetaCampaignPlan(plan, {
       operationId: "smoke-preview",
@@ -187,6 +205,77 @@ describe(deployMetaCampaignPlan, () => {
 
     expect(resumed.receipt.status).toBe("manual-review");
     expect(totalWrites(resumeClient)).toBe(0);
+  });
+
+  describe("a political campaign Meta answers with a transient Graph error (#2831: unchanged)", () => {
+    const political: MetaCampaignDeploymentPlan = {
+      ...plan,
+      campaign: {
+        ...plan.campaign,
+        specialAdCategories: ["ISSUES_ELECTIONS_POLITICS"],
+        specialAdCategoryCountry: ["US"],
+      },
+    };
+    const transientGraph = (error: Record<string, unknown>) => {
+      const sent: string[] = [];
+      const client = createMetaAdsClient({
+        accessToken: "synthetic-token",
+        adAccountId: "act_123",
+        fetch: async (input, init) => {
+          const url = new URL(String(input));
+          const body = new URLSearchParams(String(init?.body ?? ""));
+          sent.push(
+            `${init?.method ?? "GET"} ${url.pathname}${body.has("execution_options") ? " validate_only" : ""}`
+          );
+          return Response.json(
+            { error: { message: "An unknown error occurred", ...error } },
+            { headers: { "x-fb-trace-id": "trace-transient" }, status: 400 }
+          );
+        },
+      });
+      return { client, sent };
+    };
+
+    it.each([
+      ["code 1", { code: 1 }],
+      ["code 2", { code: 2 }],
+      ["is_transient", { code: 100, is_transient: true }],
+    ])(
+      "keeps the create answered with %s a failed step and sends it once",
+      async (_label, error) => {
+        const { client, sent } = transientGraph(error);
+        const result = await deployMetaCampaignPlan(client, political, {
+          operationId: "political-transient",
+        });
+
+        // Code Mode reports this answer as provider_ambiguous; the political
+        // path keeps its handling until it is decided apart (#2831).
+        expect(result.receipt.status).toBe("failed");
+        expect(result.receipt.steps[0]).toMatchObject({
+          key: "campaign",
+          providerRequestId: "trace-transient",
+          status: "failed",
+        });
+        expect(sent).toStrictEqual(["POST /v27.0/act_123/campaigns"]);
+      }
+    );
+
+    it("keeps a validate-only dry run answered with code 2 a failure: it wrote nothing", async () => {
+      const { client, sent } = transientGraph({ code: 2 });
+      const result = await deployMetaCampaignPlan(client, political, {
+        operationId: "political-transient-dry-run",
+        validateBeforeCreate: true,
+      });
+
+      expect(result.receipt.status).toBe("failed");
+      expect(result.receipt.steps[0]).toMatchObject({
+        key: "campaign",
+        status: "failed",
+      });
+      expect(sent).toStrictEqual([
+        "POST /v27.0/act_123/campaigns validate_only",
+      ]);
+    });
   });
 
   it("rejects invalid placeholders before provider activity", async () => {

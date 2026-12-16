@@ -1,0 +1,10 @@
+{
+  "imagePin": "airbyte/source-tiktok-marketing:5.4.1@sha256:b62e44b712e54da14b3451c142605f8494046add49cd5e908c35deec01d4d23b",
+  "effectiveApi": "TikTok API for Business `v1.3` (`https://business-api.tiktok.com/open_api/v1.3/`), read from the requester `url_base` in the upstream `manifest.yaml` at `dockerImageTag: 5.4.1` (checked in the upstream source, 2026-12-01; the image itself was not pulled)",
+  "deadline": "Not yet checked: TikTok's documentation portal, which carries the API for Business changelog, is login-gated, so no sunset date for `v1.3` has been confirmed. Read the changelog signed in before the live run and before requalifying a newer image.",
+  "source": "https://github.com/airbytehq/airbyte/blob/master/airbyte-integrations/connectors/source-tiktok-marketing/manifest.yaml",
+  "status": {
+    "text": "static admission; live run pending. No TikTok credentials are held yet",
+    "link": "https://github.com/patronage/paitronage/issues/2497"
+  }
+}

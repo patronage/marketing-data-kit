@@ -1,4 +1,4 @@
-import type { XPostsProvider } from "./providers/provider.js";
+import type { XRecentPostsProvider } from "./providers/provider.js";
 import { XApiTimelineProvider } from "./providers/x-api-timeline-provider.js";
 import { XaiGrokSearchProvider } from "./providers/xai-grok-search-provider.js";
 import type { ListRecentPostsInput, ListRecentPostsResult } from "./types.js";
@@ -7,7 +7,7 @@ export interface ListRecentPostsDependencies {
   createProvider?: (
     provider: ListRecentPostsResult["provider"],
     input: ListRecentPostsInput
-  ) => XPostsProvider;
+  ) => XRecentPostsProvider;
 }
 
 export async function listRecentPosts(
@@ -24,7 +24,7 @@ export async function listRecentPosts(
 function createProvider(
   provider: ListRecentPostsResult["provider"],
   input: ListRecentPostsInput
-): XPostsProvider {
+): XRecentPostsProvider {
   switch (provider) {
     case "xai-grok": {
       return new XaiGrokSearchProvider(input);

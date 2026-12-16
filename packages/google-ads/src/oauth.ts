@@ -1,3 +1,11 @@
+export {
+  createGoogleServiceAccountAuthAdapter,
+  GoogleServiceAccountAuthError,
+  type CreateGoogleServiceAccountAuthAdapterOptions,
+  type GoogleAdsServiceAccountScope,
+  type GoogleServiceAccountAuthErrorKind,
+} from "./service-account.js";
+
 const DEFAULT_GOOGLE_OAUTH_TOKEN_URL = "https://oauth2.googleapis.com/token";
 const DEFAULT_EXPIRY_SKEW_MS = 60_000;
 

@@ -1,0 +1,19 @@
+# LinkedIn Ads source image for Ads Sync.
+# Build: see build-images.sh (one command builds and optionally pushes all images).
+# The upstream image is a declarative-manifest connector, so the command is the
+# manifest runner rather than a connector entrypoint script.
+FROM airbyte/source-linkedin-ads:6.2.13@sha256:88ad3f97231f3e009e298f74e71e9ec913100a8b868f35a2e868ad431347564f
+
+USER root
+WORKDIR /airbyte/integration_code
+
+COPY airbyte-source-server.py /app/airbyte-source-server.py
+
+ENV AIRBYTE_CONNECTOR_COMMAND="python /airbyte/integration_code/main.py"
+ENV AIRBYTE_CONNECTOR_IMAGE="airbyte/source-linkedin-ads:6.2.13@sha256:88ad3f97231f3e009e298f74e71e9ec913100a8b868f35a2e868ad431347564f"
+ENV AIRBYTE_CONNECTOR_SERVICE="airbyte-linkedin-ads-source"
+
+USER airbyte
+
+EXPOSE 8080
+ENTRYPOINT ["python", "/app/airbyte-source-server.py"]

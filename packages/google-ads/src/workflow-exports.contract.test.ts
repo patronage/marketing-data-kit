@@ -2,39 +2,10 @@ import { readFileSync } from "node:fs";
 
 import { describe, expect, it } from "vitest";
 
-const workflowNames = [
-  "add-ad-groups",
-  "add-keywords",
-  "asset-set-linkage",
-  "audience-segments",
-  "bidding-adjustments",
-  "bidding-strategies",
-  "campaign-assets",
-  "campaign-criteria",
-  "conversion-goals",
-  "create-campaign-experiment",
-  "deploy-campaign",
-  "negative-keywords",
-  "pause-ad-groups",
-  "performance-max-asset-groups",
-  "performance-max-listing-groups",
-  "recommendations",
-  "remove-keywords",
-  "set-campaign-frequency-cap",
-  "set-campaign-max-cpc",
-  "shared-set-negative-keywords",
-  "update-ad-final-urls",
-  "update-ad-group-demographics",
-  "update-campaign-bidding",
-  "update-campaign-budget",
-  "update-campaign-locations",
-  "update-responsive-search-ads",
-] as const;
-
 interface ExportTarget {
   default: string;
   development: string;
-  types: string;
+  types?: string;
 }
 
 interface PackageManifest {
@@ -44,26 +15,29 @@ interface PackageManifest {
 const packageManifest = JSON.parse(
   readFileSync(new URL("../package.json", import.meta.url), "utf-8")
 ) as PackageManifest;
+const operationModuleExports = Object.entries(packageManifest.exports).filter(
+  ([subpath, target]) =>
+    ["optimization", "workflows"].some(
+      (namespace) =>
+        subpath.startsWith(`./${namespace}/`) ||
+        target.types?.startsWith(`./src/${namespace}/`)
+    )
+);
 
-describe("workflow export contract", () => {
-  it("exposes one explicit public subpath per supported operation", () => {
-    const workflowExports = Object.keys(packageManifest.exports)
-      .filter((subpath) => subpath.startsWith("./workflows/"))
-      .toSorted();
+describe("operation module export contract", () => {
+  it("maps every workflow and optimization subpath directly to its module", () => {
+    expect(operationModuleExports.length).toBeGreaterThan(0);
+    for (const [subpath, target] of operationModuleExports) {
+      const sourceSubpath = (target.types as string)
+        .slice("./src/".length)
+        .replace(/\.ts$/u, "");
+      const sourceTarget = `./src/${sourceSubpath}.ts`;
 
-    expect(workflowExports).toStrictEqual(
-      workflowNames.map((name) => `./workflows/${name}`).toSorted()
-    );
-  });
-
-  it("maps every workflow subpath directly to its operation module", () => {
-    for (const name of workflowNames) {
-      const sourceTarget = `./src/workflows/${name}.ts`;
-
-      expect(packageManifest.exports[`./workflows/${name}`]).toStrictEqual({
+      expect(subpath).toBe(`./${sourceSubpath}`);
+      expect(target).toStrictEqual({
         types: sourceTarget,
         development: sourceTarget,
-        default: `./dist/workflows/${name}.js`,
+        default: `./dist/${sourceSubpath}.js`,
       });
     }
   });
@@ -72,5 +46,7 @@ describe("workflow export contract", () => {
     expect(packageManifest.exports).not.toHaveProperty("./workflows");
     expect(packageManifest.exports).not.toHaveProperty("./workflows/*");
     expect(packageManifest.exports).not.toHaveProperty("./workflows/shared");
+    expect(packageManifest.exports).not.toHaveProperty("./optimization");
+    expect(packageManifest.exports).not.toHaveProperty("./optimization/*");
   });
 });

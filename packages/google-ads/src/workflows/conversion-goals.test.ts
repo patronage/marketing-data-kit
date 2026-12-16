@@ -11,10 +11,17 @@ import {
   createUploadClickConversionActions,
   getCampaignConversionGoals,
   getConversionActions,
+  getConversionGoalCampaignConfigs,
+  getConversionTrackingAudit,
+  getConversionTrackingSetting,
+  getCustomConversionGoals,
   getCustomerConversionGoals,
+  getProductLinks,
   normalizeCampaignConversionGoalRow,
   normalizeConversionActionRow,
+  normalizeConversionTrackingSettingRow,
   normalizeCustomerConversionGoalRow,
+  summarizeGa4Properties,
   updateConversionActions,
   updateConversionGoals,
   updateCustomConversionGoals,
@@ -459,21 +466,7 @@ describe("conversion action and goal workflow", () => {
       mutate: vi.fn<GoogleAdsClient["mutate"]>(),
       search: vi.fn<GoogleAdsClient["search"]>().mockResolvedValue({
         requestId: "req",
-        rows: [
-          {
-            conversionAction: {
-              category: "PURCHASE",
-              countingType: "MANY_PER_CLICK",
-              id: "111",
-              name: "Purchase",
-              primaryForGoal: true,
-              resourceName: "customers/1234567890/conversionActions/111",
-              status: "ENABLED",
-              type: "WEBPAGE",
-              valueSettings: { defaultValue: "25.5" },
-            },
-          },
-        ],
+        rows: GOLDEN_CONVERSION_ACTION_ROWS,
       }),
       searchStream: vi.fn<GoogleAdsClient["searchStream"]>(),
     };
@@ -485,34 +478,434 @@ describe("conversion action and goal workflow", () => {
       })
     ).resolves.toStrictEqual([
       {
+        alwaysUseDefaultValue: false,
+        attributionModel: "UNKNOWN",
         category: "PURCHASE",
+        clickThroughLookbackWindowDays: 90,
         countingType: "MANY_PER_CLICK",
+        dataDrivenModelStatus: "AVAILABLE",
+        defaultCurrencyCode: "USD",
         defaultValue: 25.5,
+        googleAnalytics4Settings: {
+          eventName: "donation_completed",
+          propertyId: "123456789",
+          propertyName: "Example GA4",
+        },
         id: "111",
-        name: "Purchase",
+        includeInConversionsMetric: true,
+        lastConversionDate: null,
+        lastReceivedRequestDateTime: null,
+        name: "Example - GA4 donation_completed",
+        origin: "WEBSITE",
+        ownerCustomer: "customers/1234567890",
         primaryForGoal: true,
         resourceName: "customers/1234567890/conversionActions/111",
         status: "ENABLED",
+        type: "GOOGLE_ANALYTICS_4_CUSTOM",
+        viewThroughLookbackWindowDays: 1,
+      },
+      {
+        alwaysUseDefaultValue: false,
+        attributionModel: "UNKNOWN",
+        category: "DEFAULT",
+        clickThroughLookbackWindowDays: 90,
+        countingType: "MANY_PER_CLICK",
+        dataDrivenModelStatus: "AVAILABLE",
+        defaultCurrencyCode: "USD",
+        defaultValue: 1,
+        googleAnalytics4Settings: {
+          eventName: "join_group",
+          propertyId: "123456789",
+          propertyName: "Example GA4",
+        },
+        id: "222",
+        includeInConversionsMetric: false,
+        lastConversionDate: null,
+        lastReceivedRequestDateTime: null,
+        name: "Example - GA4 join_group",
+        origin: "WEBSITE",
+        ownerCustomer: "customers/1234567890",
+        primaryForGoal: true,
+        resourceName: "customers/1234567890/conversionActions/222",
+        status: "HIDDEN",
+        type: "GOOGLE_ANALYTICS_4_CUSTOM",
+        viewThroughLookbackWindowDays: 1,
+      },
+      {
+        alwaysUseDefaultValue: true,
+        attributionModel: "GOOGLE_ADS_LAST_CLICK",
+        category: "SIGNUP",
+        clickThroughLookbackWindowDays: 30,
+        countingType: "ONE_PER_CLICK",
+        dataDrivenModelStatus: "AVAILABLE",
+        defaultCurrencyCode: "USD",
+        defaultValue: 1,
+        googleAnalytics4Settings: null,
+        id: "333",
+        includeInConversionsMetric: true,
+        lastConversionDate: "2026-09-24",
+        lastReceivedRequestDateTime: "2026-09-25 08:15:00",
+        name: "Example - Sign-up",
+        origin: "WEBSITE",
+        ownerCustomer: "customers/1234567890",
+        primaryForGoal: true,
+        resourceName: "customers/1234567890/conversionActions/333",
+        status: "REMOVED",
         type: "WEBPAGE",
+        viewThroughLookbackWindowDays: 1,
       },
     ]);
 
-    expect(client.search).toHaveBeenCalledWith({
-      customerId: "1234567890",
-      query: expect.stringContaining(
-        "WHERE conversion_action.status = 'ENABLED'"
-      ),
+    const query = client.search.mock.calls[0]?.[0].query ?? "";
+    expect(query).toContain("WHERE conversion_action.status = 'ENABLED'");
+    for (const field of [
+      "conversion_action.origin",
+      "conversion_action.include_in_conversions_metric",
+      "conversion_action.attribution_model_settings.attribution_model",
+      "conversion_action.attribution_model_settings.data_driven_model_status",
+      "conversion_action.value_settings.default_value",
+      "conversion_action.value_settings.always_use_default_value",
+      "conversion_action.value_settings.default_currency_code",
+      "conversion_action.click_through_lookback_window_days",
+      "conversion_action.view_through_lookback_window_days",
+      "conversion_action.owner_customer",
+      "conversion_action.google_analytics_4_settings.property_id",
+      "conversion_action.google_analytics_4_settings.property_name",
+      "conversion_action.google_analytics_4_settings.event_name",
+      "metrics.conversion_last_conversion_date",
+      "metrics.conversion_last_received_request_date_time",
+    ]) {
+      expect(query).toContain(field);
+    }
+    expect(query).not.toContain("tag_snippets");
+  });
+
+  it("selects tag snippets and removed actions only on request", async () => {
+    const search = vi.fn<GoogleAdsClient["search"]>().mockResolvedValue({
+      requestId: "req",
+      rows: [
+        {
+          conversionAction: {
+            id: "444",
+            name: "Tagged",
+            tagSnippets: [{ type: "WEBPAGE", pageFormat: "HTML" }],
+          },
+        },
+      ],
     });
-    expect(client.search).toHaveBeenCalledWith({
+    const client = { search } as unknown as GoogleAdsClient;
+
+    const [action] = await getConversionActions(client, {
       customerId: "1234567890",
-      query: expect.stringContaining("FROM conversion_action"),
+      includeRemoved: true,
+      includeTagSnippets: true,
     });
-    expect(client.search).toHaveBeenCalledWith({
+    expect(action?.tagSnippets).toStrictEqual([
+      { pageFormat: "HTML", type: "WEBPAGE" },
+    ]);
+    const query = search.mock.calls[0]?.[0].query ?? "";
+    expect(query).toContain("conversion_action.tag_snippets");
+    expect(query).not.toContain("WHERE");
+
+    await getConversionActions(client, { customerId: "1234567890" });
+    const defaultQuery = search.mock.calls[1]?.[0].query ?? "";
+    expect(defaultQuery).toContain("conversion_action.status != 'REMOVED'");
+    expect(defaultQuery).not.toContain("tag_snippets");
+  });
+
+  it("reads goal campaign configs, custom goals, tracking setting, and product links", async () => {
+    const search = vi
+      .fn<GoogleAdsClient["search"]>()
+      .mockResolvedValueOnce({
+        requestId: "req-1",
+        rows: [
+          {
+            campaign: { id: "333", name: "Search", status: "ENABLED" },
+            conversionGoalCampaignConfig: {
+              customConversionGoal:
+                "customers/1234567890/customConversionGoals/55",
+              goalConfigLevel: "CAMPAIGN",
+              resourceName:
+                "customers/1234567890/conversionGoalCampaignConfigs/333",
+            },
+          },
+        ],
+      })
+      .mockResolvedValueOnce({
+        requestId: "req-2",
+        rows: [
+          {
+            customConversionGoal: {
+              conversionActions: ["customers/1234567890/conversionActions/111"],
+              id: "55",
+              name: "Qualified leads",
+              resourceName: "customers/1234567890/customConversionGoals/55",
+              status: "ENABLED",
+            },
+          },
+        ],
+      })
+      .mockResolvedValueOnce({
+        requestId: "req-3",
+        rows: [
+          {
+            customer: {
+              conversionTrackingSetting: {
+                conversionTrackingId: "987654321",
+                conversionTrackingStatus: "CONVERSION_TRACKING_MANAGED_BY_SELF",
+                googleAdsConversionCustomer: "customers/1234567890",
+              },
+              currencyCode: "USD",
+              id: "1234567890",
+            },
+          },
+        ],
+      })
+      .mockResolvedValueOnce({
+        requestId: "req-4",
+        rows: [
+          {
+            productLink: {
+              productLinkId: "777",
+              resourceName: "customers/1234567890/productLinks/777",
+              type: "UNKNOWN",
+            },
+          },
+        ],
+      });
+    const client = { search } as unknown as GoogleAdsClient;
+
+    await expect(
+      getConversionGoalCampaignConfigs(client, {
+        campaignId: "333",
+        customerId: "1234567890",
+      })
+    ).resolves.toStrictEqual([
+      {
+        campaignId: "333",
+        campaignName: "Search",
+        campaignStatus: "ENABLED",
+        customConversionGoal: "customers/1234567890/customConversionGoals/55",
+        goalConfigLevel: "CAMPAIGN",
+        resourceName: "customers/1234567890/conversionGoalCampaignConfigs/333",
+      },
+    ]);
+    await expect(
+      getCustomConversionGoals(client, { customerId: "1234567890" })
+    ).resolves.toStrictEqual([
+      {
+        conversionActions: ["customers/1234567890/conversionActions/111"],
+        id: "55",
+        name: "Qualified leads",
+        resourceName: "customers/1234567890/customConversionGoals/55",
+        status: "ENABLED",
+      },
+    ]);
+    // Omitted proto3 booleans (auto tagging, customer data terms, enhanced
+    // conversions for leads) must read as false, never unknown.
+    await expect(
+      getConversionTrackingSetting(client, { customerId: "1234567890" })
+    ).resolves.toStrictEqual({
+      acceptedCustomerDataTerms: false,
+      autoTaggingEnabled: false,
+      conversionTrackingId: "987654321",
+      conversionTrackingStatus: "CONVERSION_TRACKING_MANAGED_BY_SELF",
+      crossAccountConversionTrackingId: null,
+      currencyCode: "USD",
       customerId: "1234567890",
-      query: expect.stringContaining(
-        "conversion_action.value_settings.default_value"
-      ),
+      enhancedConversionsForLeadsEnabled: false,
+      googleAdsConversionCustomer: "customers/1234567890",
     });
+    await expect(
+      getProductLinks(client, { customerId: "1234567890" })
+    ).resolves.toStrictEqual([
+      {
+        productLinkId: "777",
+        resourceName: "customers/1234567890/productLinks/777",
+        type: "UNKNOWN",
+      },
+    ]);
+
+    const queries = search.mock.calls.map(([request]) => request.query);
+    expect(queries[0]).toContain("FROM conversion_goal_campaign_config");
+    expect(queries[0]).toContain("AND campaign.id = 333");
+    expect(queries[1]).toContain("custom_conversion_goal.conversion_actions");
+    expect(queries[2]).toContain(
+      "customer.conversion_tracking_setting.enhanced_conversions_for_leads_enabled"
+    );
+    expect(queries[2]).toContain("customer.currency_code");
+    expect(queries[3]).toContain("FROM product_link");
+  });
+
+  it("normalizes omitted custom-goal actions and snake-case tracking booleans", () => {
+    expect(
+      normalizeConversionTrackingSettingRow({
+        customer: {
+          auto_tagging_enabled: true,
+          conversion_tracking_setting: {
+            accepted_customer_data_terms: "true",
+            enhanced_conversions_for_leads_enabled: true,
+          },
+          id: 1_234_567_890,
+        },
+      })
+    ).toMatchObject({
+      acceptedCustomerDataTerms: true,
+      autoTaggingEnabled: true,
+      conversionTrackingStatus: "UNKNOWN",
+      customerId: "1234567890",
+      enhancedConversionsForLeadsEnabled: true,
+    });
+  });
+
+  it("rejects a tracking-setting read that returns no customer row", async () => {
+    const client = {
+      search: vi
+        .fn<GoogleAdsClient["search"]>()
+        .mockResolvedValue({ requestId: "req", rows: [] }),
+    } as unknown as GoogleAdsClient;
+
+    await expect(
+      getConversionTrackingSetting(client, { customerId: "1234567890" })
+    ).rejects.toThrow("no customer row");
+  });
+
+  it("derives GA4 linkage from GA4-imported conversion actions", () => {
+    const actions = GOLDEN_CONVERSION_ACTION_ROWS.map((row) =>
+      normalizeConversionActionRow(row)
+    );
+    expect(summarizeGa4Properties(actions)).toStrictEqual([
+      {
+        conversionActionCount: 2,
+        enabledConversionActionCount: 1,
+        propertyId: "123456789",
+        propertyName: "Example GA4",
+      },
+    ]);
+  });
+
+  it("audits conversion tracking read-only and derives every flag", async () => {
+    const search = vi.fn<GoogleAdsClient["search"]>(async ({ query }) => {
+      const rows = AUDIT_ROWS.find(([marker]) => query.includes(marker))?.[1];
+      if (!rows) {
+        throw new Error(`Unexpected query: ${query}`);
+      }
+      return { requestId: "req", rows };
+    });
+    const mutate = vi.fn<GoogleAdsClient["mutate"]>();
+    const client = { mutate, search } as unknown as GoogleAdsClient;
+
+    const audit = await getConversionTrackingAudit(client, {
+      adGrants: true,
+      customerId: "1234567890",
+      dateRange: { days: 30 },
+      referenceDate: "2026-09-27",
+    });
+
+    expect(mutate).not.toHaveBeenCalled();
+    expect(audit.monthlyConversions).toStrictEqual([
+      { conversions: 0, month: "2026-06-01" },
+      { conversions: 0.5, month: "2026-07-01" },
+      { conversions: 3, month: "2026-08-01" },
+    ]);
+    expect(audit.ga4Properties).toHaveLength(1);
+    expect(audit.conversionsByAction).toStrictEqual([
+      {
+        allConversions: 18.5,
+        category: "DEFAULT",
+        conversionActionName: "Example - GA4 engaged_content",
+        conversionActionResourceName:
+          "customers/1234567890/conversionActions/555",
+        conversions: 0,
+        conversionsValue: 0,
+      },
+    ]);
+    expect(
+      Object.fromEntries(
+        audit.flags.map(({ code, severity, subjects }) => [
+          code,
+          { severity, subjects },
+        ])
+      )
+    ).toStrictEqual({
+      biddable_goal_without_enabled_primary_action: {
+        severity: "warning",
+        subjects: ["SIGNUP~WEBSITE"],
+      },
+      inactive_action_still_primary: {
+        severity: "warning",
+        subjects: [
+          "Example - GA4 join_group (HIDDEN)",
+          "Example - Sign-up (REMOVED)",
+        ],
+      },
+      month_below_minimum_conversions: {
+        severity: "error",
+        subjects: ["2026-06", "2026-07"],
+      },
+      non_conversion_bidding: {
+        severity: "warning",
+        subjects: ["Brand (TARGET_SPEND)"],
+      },
+      primary_action_never_converted: {
+        severity: "warning",
+        subjects: ["Example - GA4 donation_completed"],
+      },
+      secondary_category_counts_in_conversions: {
+        severity: "warning",
+        subjects: ["Example - GA4 benefits_tool (ENGAGEMENT)"],
+      },
+    });
+
+    const queries = search.mock.calls.map(([request]) => request.query);
+    expect(
+      queries.some(
+        (query) =>
+          query.includes("FROM conversion_action") && !query.includes("WHERE")
+      )
+    ).toBeTruthy();
+    expect(queries).toContainEqual(
+      expect.stringContaining(
+        "segments.date BETWEEN '2026-06-01' AND '2026-08-31'"
+      )
+    );
+  });
+
+  it("skips Ad Grants bidding flags for standard accounts", async () => {
+    const search = vi.fn<GoogleAdsClient["search"]>(async ({ query }) => ({
+      requestId: "req",
+      rows: AUDIT_ROWS.find(([marker]) => query.includes(marker))?.[1] ?? [],
+    }));
+    const audit = await getConversionTrackingAudit(
+      { search } as unknown as GoogleAdsClient,
+      {
+        customerId: "1234567890",
+        dateRange: { since: "2026-09-01", until: "2026-09-26" },
+        months: 1,
+        referenceDate: "2026-09-27",
+      }
+    );
+
+    expect(audit.flags.map(({ code }) => code)).not.toContain(
+      "non_conversion_bidding"
+    );
+    expect(audit.monthlyConversions).toStrictEqual([
+      { conversions: 3, month: "2026-08-01" },
+    ]);
+    await expect(
+      getConversionTrackingAudit({ search } as unknown as GoogleAdsClient, {
+        customerId: "1234567890",
+        dateRange: { days: 30 },
+        months: 0,
+      })
+    ).rejects.toThrow("months must be an integer");
+    await expect(
+      getConversionTrackingAudit({ search } as unknown as GoogleAdsClient, {
+        customerId: "1234567890",
+        dateRange: { days: 30 },
+        referenceDate: "2026-13-45",
+      })
+    ).rejects.toThrow("referenceDate must be a valid YYYY-MM-DD date");
   });
 
   it("paginates conversion action reads", async () => {
@@ -645,12 +1038,18 @@ describe("conversion action and goal workflow", () => {
       buildUpdateConversionActionOperations({
         conversionActions: [
           {
+            alwaysUseDefaultValue: true,
+            attributionModel: "GOOGLE_SEARCH_ATTRIBUTION_DATA_DRIVEN",
+            category: "SIGNUP",
+            clickThroughLookbackWindowDays: 60,
             conversionActionId: "111",
             countingType: "ONE_PER_CLICK",
+            defaultCurrencyCode: "USD",
             defaultValue: 12.5,
             name: "Lead",
             primaryForGoal: true,
-            status: "REMOVED",
+            status: "ENABLED",
+            viewThroughLookbackWindowDays: 7,
           },
         ],
         customerId: "123-456-7890",
@@ -659,15 +1058,25 @@ describe("conversion action and goal workflow", () => {
       {
         conversionActionOperation: {
           update: {
+            attributionModelSettings: {
+              attributionModel: "GOOGLE_SEARCH_ATTRIBUTION_DATA_DRIVEN",
+            },
+            category: "SIGNUP",
+            clickThroughLookbackWindowDays: 60,
             countingType: "ONE_PER_CLICK",
             name: "Lead",
             primaryForGoal: true,
             resourceName: "customers/1234567890/conversionActions/111",
-            status: "REMOVED",
-            valueSettings: { defaultValue: 12.5 },
+            status: "ENABLED",
+            valueSettings: {
+              alwaysUseDefaultValue: true,
+              defaultCurrencyCode: "USD",
+              defaultValue: 12.5,
+            },
+            viewThroughLookbackWindowDays: 7,
           },
           updateMask:
-            "name,status,primary_for_goal,counting_type,value_settings.default_value",
+            "name,status,category,primary_for_goal,counting_type,value_settings.default_value,value_settings.default_currency_code,value_settings.always_use_default_value,click_through_lookback_window_days,view_through_lookback_window_days,attribution_model_settings.attribution_model",
         },
       },
     ]);
@@ -729,7 +1138,7 @@ describe("conversion action and goal workflow", () => {
       buildUpdateConversionActionOperations({
         conversionActions: [
           { conversionActionId: "111", status: "ENABLED" },
-          { conversionActionId: "111", status: "REMOVED" },
+          { conversionActionId: "111", primaryForGoal: false },
         ],
         customerId: "1234567890",
       })
@@ -831,7 +1240,7 @@ describe("conversion action and goal workflow", () => {
     };
 
     await updateConversionActions(client, {
-      conversionActions: [{ conversionActionId: "111", status: "REMOVED" }],
+      conversionActions: [{ conversionActionId: "111", primaryForGoal: false }],
       customerId: "1234567890",
       partialFailure: true,
     });
@@ -842,10 +1251,10 @@ describe("conversion action and goal workflow", () => {
         {
           conversionActionOperation: {
             update: {
+              primaryForGoal: false,
               resourceName: "customers/1234567890/conversionActions/111",
-              status: "REMOVED",
             },
-            updateMask: "status",
+            updateMask: "primary_for_goal",
           },
         },
       ],
@@ -920,3 +1329,218 @@ describe("conversion action and goal workflow", () => {
     });
   });
 });
+
+const GOLDEN_CONVERSION_ACTION_ROWS = [
+  {
+    conversionAction: {
+      attributionModelSettings: {
+        attributionModel: "UNKNOWN",
+        dataDrivenModelStatus: "AVAILABLE",
+      },
+      category: "PURCHASE",
+      clickThroughLookbackWindowDays: "90",
+      countingType: "MANY_PER_CLICK",
+      googleAnalytics4Settings: {
+        eventName: "donation_completed",
+        propertyId: "123456789",
+        propertyName: "Example GA4",
+      },
+      id: "111",
+      includeInConversionsMetric: true,
+      name: "Example - GA4 donation_completed",
+      origin: "WEBSITE",
+      ownerCustomer: "customers/1234567890",
+      primaryForGoal: true,
+      resourceName: "customers/1234567890/conversionActions/111",
+      status: "ENABLED",
+      type: "GOOGLE_ANALYTICS_4_CUSTOM",
+      valueSettings: { defaultCurrencyCode: "USD", defaultValue: "25.5" },
+      viewThroughLookbackWindowDays: "1",
+    },
+    // Google Ads returns the Unix epoch in account time for "never received".
+    metrics: { conversionLastReceivedRequestDateTime: "1969-12-31 16:00:00" },
+  },
+  {
+    conversionAction: {
+      attributionModelSettings: {
+        attributionModel: "UNKNOWN",
+        dataDrivenModelStatus: "AVAILABLE",
+      },
+      category: "DEFAULT",
+      clickThroughLookbackWindowDays: "90",
+      countingType: "MANY_PER_CLICK",
+      googleAnalytics4Settings: {
+        eventName: "join_group",
+        propertyId: "123456789",
+        propertyName: "Example GA4",
+      },
+      id: "222",
+      name: "Example - GA4 join_group",
+      origin: "WEBSITE",
+      ownerCustomer: "customers/1234567890",
+      primaryForGoal: true,
+      resourceName: "customers/1234567890/conversionActions/222",
+      status: "HIDDEN",
+      type: "GOOGLE_ANALYTICS_4_CUSTOM",
+      valueSettings: {
+        alwaysUseDefaultValue: false,
+        defaultCurrencyCode: "USD",
+        defaultValue: 1,
+      },
+      viewThroughLookbackWindowDays: "1",
+    },
+    metrics: { conversionLastReceivedRequestDateTime: "1969-12-31 16:00:00" },
+  },
+  {
+    conversionAction: {
+      attributionModelSettings: {
+        attributionModel: "GOOGLE_ADS_LAST_CLICK",
+        dataDrivenModelStatus: "AVAILABLE",
+      },
+      category: "SIGNUP",
+      clickThroughLookbackWindowDays: "30",
+      countingType: "ONE_PER_CLICK",
+      id: "333",
+      includeInConversionsMetric: true,
+      name: "Example - Sign-up",
+      origin: "WEBSITE",
+      ownerCustomer: "customers/1234567890",
+      primaryForGoal: true,
+      resourceName: "customers/1234567890/conversionActions/333",
+      status: "REMOVED",
+      type: "WEBPAGE",
+      valueSettings: {
+        alwaysUseDefaultValue: true,
+        defaultCurrencyCode: "USD",
+        defaultValue: 1,
+      },
+      viewThroughLookbackWindowDays: "1",
+    },
+    metrics: {
+      conversionLastConversionDate: "2026-09-24",
+      conversionLastReceivedRequestDateTime: "2026-09-25 08:15:00",
+    },
+  },
+];
+
+const AUDIT_ROWS: [string, Record<string, unknown>[]][] = [
+  [
+    "FROM conversion_action",
+    [
+      ...GOLDEN_CONVERSION_ACTION_ROWS,
+      {
+        conversionAction: {
+          category: "ENGAGEMENT",
+          googleAnalytics4Settings: { propertyId: "123456789" },
+          id: "444",
+          includeInConversionsMetric: true,
+          name: "Example - GA4 benefits_tool",
+          origin: "WEBSITE",
+          primaryForGoal: true,
+          status: "ENABLED",
+        },
+        metrics: { conversionLastConversionDate: "2026-09-20" },
+      },
+      {
+        conversionAction: {
+          category: "DEFAULT",
+          id: "555",
+          name: "Example - GA4 engaged_content",
+          origin: "WEBSITE",
+          primaryForGoal: false,
+          status: "ENABLED",
+        },
+      },
+    ],
+  ],
+  [
+    "FROM customer_conversion_goal",
+    [
+      {
+        customerConversionGoal: {
+          biddable: true,
+          category: "PURCHASE",
+          origin: "WEBSITE",
+        },
+      },
+      {
+        customerConversionGoal: {
+          biddable: true,
+          category: "SIGNUP",
+          origin: "WEBSITE",
+        },
+      },
+      {
+        customerConversionGoal: { category: "DEFAULT", origin: "WEBSITE" },
+      },
+    ],
+  ],
+  ["FROM campaign_conversion_goal", []],
+  [
+    "FROM conversion_goal_campaign_config",
+    [
+      {
+        campaign: { id: "333", name: "Brand", status: "ENABLED" },
+        conversionGoalCampaignConfig: { goalConfigLevel: "CUSTOMER" },
+      },
+    ],
+  ],
+  ["FROM custom_conversion_goal", []],
+  [
+    "customer.conversion_tracking_setting",
+    [
+      {
+        customer: {
+          autoTaggingEnabled: true,
+          conversionTrackingSetting: {
+            conversionTrackingStatus: "CONVERSION_TRACKING_MANAGED_BY_SELF",
+          },
+          id: "1234567890",
+        },
+      },
+    ],
+  ],
+  [
+    "FROM product_link",
+    [{ productLink: { productLinkId: "777", type: "UNKNOWN" } }],
+  ],
+  [
+    "segments.conversion_action_name",
+    [
+      {
+        metrics: { allConversions: 18.5, conversions: 0 },
+        segments: {
+          conversionAction: "customers/1234567890/conversionActions/555",
+          conversionActionCategory: "DEFAULT",
+          conversionActionName: "Example - GA4 engaged_content",
+        },
+      },
+    ],
+  ],
+  [
+    "segments.month",
+    [
+      { metrics: { conversions: 0.5 }, segments: { month: "2026-07-01" } },
+      { metrics: { conversions: 3 }, segments: { month: "2026-08-01" } },
+    ],
+  ],
+  [
+    "campaign.bidding_strategy_type",
+    [
+      {
+        campaign: {
+          biddingStrategyType: "TARGET_SPEND",
+          id: "333",
+          name: "Brand",
+        },
+      },
+      {
+        campaign: {
+          biddingStrategyType: "MAXIMIZE_CONVERSIONS",
+          id: "444",
+          name: "Programs",
+        },
+      },
+    ],
+  ],
+];

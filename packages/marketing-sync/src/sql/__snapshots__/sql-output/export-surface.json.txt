@@ -1,0 +1,263 @@
+{
+  "ADS_SYNC_CONNECTION_PROFILE_KEYS": [
+    "google_ads_default",
+    "google_search_console_default",
+    "meta_ads_metadata",
+    "meta_ads_performance"
+  ],
+  "CONNECTION_PROFILE_PROVIDERS": {
+    "google_ads_default": "google_ads",
+    "google_search_console_default": "google_search_console",
+    "meta_ads_metadata": "meta_ads",
+    "meta_ads_performance": "meta_ads"
+  },
+  "CONNECTION_SCHEMA_TOKENS": {
+    "google_ads_default": "google_ads",
+    "google_search_console_default": "google_search_console",
+    "meta_ads_metadata": "meta_ads_metadata",
+    "meta_ads_performance": "meta_ads_performance"
+  },
+  "CONTROL_SCHEMA_MIGRATION_ID": "control-schema",
+  "POSTGRES_IDENTIFIER_MAX_LENGTH": 63,
+  "POSTGRES_IDENTIFIER_PATTERN": "RegExp(/^[a-z_][a-z0-9_]*$/u)",
+  "REPORTING_CONTRACT_VIEWS": {
+    "ads_ad_context": {
+      "google_ads_default": {
+        "required": [
+          "ads"
+        ],
+        "optional": []
+      },
+      "meta_ads_metadata": {
+        "required": [
+          "ads",
+          "ad_creatives"
+        ],
+        "optional": []
+      }
+    },
+    "ads_ad_daily": {
+      "google_ads_default": {
+        "required": [
+          "ad_daily_performance"
+        ],
+        "optional": []
+      },
+      "meta_ads_performance": {
+        "required": [
+          "customad_daily_performance"
+        ],
+        "optional": []
+      }
+    },
+    "ads_campaign_daily": {
+      "google_ads_default": {
+        "required": [
+          "campaign_daily_performance"
+        ],
+        "optional": []
+      },
+      "meta_ads_performance": {
+        "required": [
+          "customcampaign_daily_performance"
+        ],
+        "optional": []
+      }
+    },
+    "ads_group_daily": {
+      "google_ads_default": {
+        "required": [
+          "ad_group_daily_performance"
+        ],
+        "optional": []
+      },
+      "meta_ads_performance": {
+        "required": [
+          "customadset_daily_performance"
+        ],
+        "optional": []
+      }
+    },
+    "google_ads_keyword_daily": {
+      "google_ads_default": {
+        "required": [
+          "keyword_daily_performance"
+        ],
+        "optional": []
+      }
+    },
+    "google_ads_search_term_daily": {
+      "google_ads_default": {
+        "required": [
+          "search_term_daily_performance"
+        ],
+        "optional": []
+      }
+    },
+    "gsc_query_page_daily": {
+      "google_search_console_default": {
+        "required": [
+          "search_analytics_query_page"
+        ],
+        "optional": []
+      }
+    },
+    "meta_ad_creative_context": {
+      "meta_ads_metadata": {
+        "required": [
+          "ads",
+          "ad_creatives"
+        ],
+        "optional": [
+          "images",
+          "videos"
+        ]
+      }
+    }
+  },
+  "REPORTING_CONTRACT_VIEW_NAMES": [
+    "ads_ad_context",
+    "ads_ad_daily",
+    "ads_campaign_daily",
+    "ads_group_daily",
+    "google_ads_keyword_daily",
+    "google_ads_search_term_daily",
+    "gsc_query_page_daily",
+    "meta_ad_creative_context"
+  ],
+  "RETIRED_CONTROL_FUNCTIONS": [
+    "lifecycle_evidence_is_valid",
+    "lifecycle_waivers_are_valid",
+    "reject_lifecycle_transition_mutation"
+  ],
+  "RETIRED_CONTROL_TABLES": [
+    "instance_lifecycle",
+    "lifecycle_transitions",
+    "scheduler_tick_health"
+  ],
+  "SHARED_CONTROL_RUNTIME_GRANTS": {
+    "backfill_plans": [
+      "SELECT",
+      "INSERT",
+      "UPDATE"
+    ],
+    "schema_migrations": [
+      "SELECT"
+    ],
+    "sync_artifacts": [
+      "SELECT",
+      "INSERT",
+      "UPDATE"
+    ],
+    "sync_catalog_snapshots": [
+      "SELECT",
+      "INSERT"
+    ],
+    "sync_connections": [
+      "SELECT",
+      "INSERT",
+      "UPDATE"
+    ],
+    "sync_errors": [
+      "SELECT",
+      "INSERT"
+    ],
+    "sync_generation_ledger": [
+      "SELECT",
+      "INSERT"
+    ],
+    "sync_run_windows": [
+      "SELECT",
+      "INSERT",
+      "UPDATE"
+    ],
+    "sync_runs": [
+      "SELECT",
+      "INSERT",
+      "UPDATE"
+    ],
+    "sync_state_commits": [
+      "SELECT",
+      "INSERT"
+    ],
+    "sync_stream_leases": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "sync_stream_runs": [
+      "SELECT",
+      "INSERT",
+      "UPDATE"
+    ]
+  },
+  "SINGLE_TENANT_POLICY_NAME": "ads_sync_single_tenant_rows",
+  "SYNC_PROGRESS_POLICY_NAME": "ads_sync_progress_rows",
+  "SYNC_PROGRESS_SOURCE_TABLES": [
+    "backfill_plans",
+    "sync_connections",
+    "sync_run_windows",
+    "sync_runs",
+    "sync_state_commits"
+  ],
+  "SYNC_PROGRESS_VIEW_OWNER": "ads_sync_progress_owner",
+  "TENANT_CLIENT_KEY_SETTING": "ads_sync.client_key",
+  "TENANT_CONTROL_BOUNDARY_SQL": "sql text, see TENANT_CONTROL_BOUNDARY_SQL.sql",
+  "TENANT_POLICY_NAME": "ads_sync_tenant_rows",
+  "TENANT_REPORTING_PUBLISH_FUNCTION": "publish_committed",
+  "TENANT_REPORTING_PUBLISH_MARGIN_DAYS": 2,
+  "TENANT_REPORTING_SOURCE_SUFFIX": "_source",
+  "TENANT_REPORTING_VIEW_LOCK_SUFFIX": "-reporting-views",
+  "TENANT_SCHEMA_PREFIX": "t_",
+  "TENANT_SCHEMA_SEPARATOR": "__",
+  "TENANT_SCOPED_CONTROL_TABLES": [
+    "backfill_plans",
+    "sync_artifacts",
+    "sync_catalog_snapshots",
+    "sync_connections",
+    "sync_errors",
+    "sync_generation_ledger",
+    "sync_run_windows",
+    "sync_runs",
+    "sync_state_commits",
+    "sync_stream_leases",
+    "sync_stream_runs"
+  ],
+  "TENANT_TENANCY_SETTING": "ads_sync.tenancy",
+  "adsSyncConnectionProfileKey": "function/1",
+  "adsSyncConnectionProfileProvider": "function/1",
+  "controlSchemaCatalogSnapshotSql": "sql text, see controlSchemaCatalogSnapshotSql.sql",
+  "controlSchemaMigrationInput": "sql text, see controlSchemaMigrationInput.sql",
+  "controlSchemaMigrationLedgerSql": "sql text, see controlSchemaMigrationLedgerSql.sql",
+  "controlSchemaSha256": "c9113af8124082b4f19797ab9ccdf9b0f3dcb450de780f2a395a33a353d374e9",
+  "controlSchemaSql": "sql text, see controlSchemaSql.sql",
+  "dropSingleTenantPolicySql": "sql text, see dropSingleTenantPolicySql.sql",
+  "recordControlSchemaMigrationSql": "function/1",
+  "reportingContractViewsForProfiles": "function/1",
+  "reportingViewProfiles": "function/1",
+  "reportingViewSql": "sql text, see reportingViewSql.sql",
+  "reportingViewSqlFor": "function/1",
+  "requiredReportingViewTables": [],
+  "revokePublicSchemaUsageSql": "REVOKE USAGE ON SCHEMA public FROM PUBLIC;",
+  "sharedControlRuntimeGrantSql": "function/1",
+  "syncProgressViewSql": "function/1",
+  "tenantConnectionFinalSchema": "function/2",
+  "tenantConnectionGrantMatrix": "function/1",
+  "tenantConnectionRawSchema": "function/2",
+  "tenantConnectionSchemaSql": "function/1",
+  "tenantControlSchema": "function/1",
+  "tenantDestinationDefaultPrivilegesSql": "function/1",
+  "tenantDestinationGrantMatrix": "function/1",
+  "tenantDestinationSchemaSql": "function/1",
+  "tenantProvisioningLockKey": "function/1",
+  "tenantReportingFillChunks": "function/3",
+  "tenantReportingRefreshFor": "function/2",
+  "tenantReportingSchema": "function/1",
+  "tenantReportingSourceSchema": "function/1",
+  "tenantReportingViewRelation": "function/2",
+  "tenantReportingViewsSql": "function/1",
+  "tenantReportingViewsSqlFor": "function/2",
+  "tenantSchemaName": "function/2",
+  "tenantSchemaPrefix": "function/1"
+}

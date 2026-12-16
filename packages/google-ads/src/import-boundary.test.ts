@@ -55,13 +55,36 @@ describe("worker-safe public boundary", () => {
   it("exports a small root surface without pulling report or test helpers into the root", () => {
     expect(Object.keys(root).toSorted()).toStrictEqual([
       "DEFAULT_GOOGLE_ADS_API_VERSION",
+      "GOOGLE_ADS_API_VERSION_POLICY",
       "GoogleAdsContractError",
       "GoogleAdsRequestError",
+      "assertGoogleAdsMutationPlanFingerprint",
+      "checkGoogleAdsWriteReadiness",
       "createGoogleAdsClient",
+      "createGoogleAdsMutationPlan",
+      "googleAdsMutationEffectKey",
+      "googleAdsMutationOperationKindSchema",
+      "googleAdsMutationOperationSchema",
+      "googleAdsMutationPlanEffectKey",
+      "googleAdsMutationPlanSchema",
+      "googleAdsMutationSourceSchema",
+      "googleAdsTargetAccountSchema",
       "runGoogleAdsReadCanary",
     ]);
     expect(root).not.toHaveProperty("getCampaignPerformance");
     expect(root).not.toHaveProperty("buildCampaignNegativeKeywordOperations");
+  });
+
+  it("publishes a provider-version policy that matches the major-form default endpoint", () => {
+    expect(root.GOOGLE_ADS_API_VERSION_POLICY).toStrictEqual({
+      defaultVersion: root.DEFAULT_GOOGLE_ADS_API_VERSION,
+      overrideBehavior: "provider-visible",
+      reviewCadence: "before-each-public-release",
+    });
+    expect(rest.GOOGLE_ADS_API_VERSION_POLICY).toBe(
+      root.GOOGLE_ADS_API_VERSION_POLICY
+    );
+    expect(root.DEFAULT_GOOGLE_ADS_API_VERSION).toMatch(/^v\d+$/u);
   });
 
   it("keeps mutation smoke orchestration behind its explicit subpath", () => {
@@ -90,6 +113,8 @@ describe("worker-safe public boundary", () => {
     expect(core).toHaveProperty("normalizeCustomerId");
     expect(rest).toHaveProperty("createGoogleAdsClient");
     expect(reports).toHaveProperty("getCampaignPerformance");
+    expect(reports).toHaveProperty("getResponsiveSearchAdDiagnostics");
+    expect(root).not.toHaveProperty("getResponsiveSearchAdDiagnostics");
   });
 
   it("keeps Campaign Brief grammar helpers behind one parser interface", () => {
@@ -113,9 +138,20 @@ describe("worker-safe public boundary", () => {
     ]);
     expect(Object.keys(root).toSorted()).toStrictEqual([
       "DEFAULT_GOOGLE_ADS_API_VERSION",
+      "GOOGLE_ADS_API_VERSION_POLICY",
       "GoogleAdsContractError",
       "GoogleAdsRequestError",
+      "assertGoogleAdsMutationPlanFingerprint",
+      "checkGoogleAdsWriteReadiness",
       "createGoogleAdsClient",
+      "createGoogleAdsMutationPlan",
+      "googleAdsMutationEffectKey",
+      "googleAdsMutationOperationKindSchema",
+      "googleAdsMutationOperationSchema",
+      "googleAdsMutationPlanEffectKey",
+      "googleAdsMutationPlanSchema",
+      "googleAdsMutationSourceSchema",
+      "googleAdsTargetAccountSchema",
       "runGoogleAdsReadCanary",
     ]);
   });

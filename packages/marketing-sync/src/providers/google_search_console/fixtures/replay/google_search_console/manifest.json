@@ -1,0 +1,11 @@
+{
+  "capturedAt": "2026-11-08",
+  "provider": "google_search_console",
+  "streams": [
+    {
+      "records": 21,
+      "stream": "search_analytics_query_page"
+    }
+  ],
+  "synthetic": true
+}

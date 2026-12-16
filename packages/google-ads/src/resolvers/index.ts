@@ -1,4 +1,5 @@
 import { normalizeCustomerId } from "../core/index.js";
+import { GoogleAdsInputError } from "../internal/input-error.js";
 import type { GoogleAdsClient } from "../rest/index.js";
 
 export interface NamedResource {
@@ -57,7 +58,14 @@ export async function resolveGeoTarget(
     customerId: input.customerId,
     query: `SELECT geo_target_constant.id, geo_target_constant.name, geo_target_constant.resource_name FROM geo_target_constant WHERE geo_target_constant.name = '${escaped}' LIMIT 2`,
   });
-  return uniqueRow(result.rows, "geoTargetConstant", value);
+  // Only a location is a name the caller chose; a missing campaign or ad
+  // group is a target to verify, not an input to correct.
+  return uniqueRow(
+    result.rows,
+    "geoTargetConstant",
+    value,
+    "No single geo target matched the location name; pass a geo target constant ID."
+  );
 }
 
 export function languageResource(language: string): string {
@@ -83,8 +91,9 @@ export function languageResource(language: string): string {
     } as Record<string, string>
   )[normalized];
   if (!id && !/^\d+$/u.test(normalized)) {
-    throw new Error(
-      `Unknown language: ${language}. Use a language constant ID.`
+    throw new GoogleAdsInputError(
+      `Unknown language: ${language}. Use a language constant ID.`,
+      "Unknown language; pass a language name, code or constant ID."
     );
   }
   return `languageConstants/${id ?? normalized}`;
@@ -112,17 +121,24 @@ async function resolveNamedResource(
   return uniqueRow(result.rows, camel(input.resource), value);
 }
 
+/**
+ * The one row a lookup found. With `inputReason`, no match or an ambiguous
+ * match is the caller's input to correct, refused with that static reason.
+ */
 function uniqueRow(
   rows: Record<string, unknown>[],
   key: string,
-  value: string
+  value: string,
+  inputReason?: string
 ): NamedResource {
   if (rows.length !== 1) {
-    throw new Error(
+    const message =
       rows.length === 0
         ? `No resource matched ${value}.`
-        : `Resource name ${value} is ambiguous.`
-    );
+        : `Resource name ${value} is ambiguous.`;
+    throw inputReason
+      ? new GoogleAdsInputError(message, inputReason)
+      : new Error(message);
   }
   const resource = record(rows[0]?.[key] ?? rows[0]?.[snake(key)]);
   const id = String(resource.id ?? "");

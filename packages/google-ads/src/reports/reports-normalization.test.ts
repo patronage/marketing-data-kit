@@ -9,16 +9,20 @@ import {
   getAssetPolicyDiagnostics,
   getAssetTopCombinations,
   getCampaignLocationCriteria,
+  getCampaignNegativeKeywords,
   getCampaignPerformance,
   getCampaignSearchTerms,
   getChangeEvents,
   getChangeStatusChanges,
   getClickDetails,
+  getConversionsByAction,
+  getCustomerNegativeKeywords,
   getGeographicPerformance,
   getKeywordPerformance,
   getLocationCriterionPerformance,
   getReachFrequencyPerformance,
   getSearchTerms,
+  getSharedSetNegativeKeywords,
   getVideoPerformance,
   normalizeAdPolicyDiagnosticRow,
   normalizeAdGroupPerformanceRow,
@@ -28,6 +32,7 @@ import {
   normalizeAssetPerformanceRow,
   normalizeAssetPolicyDiagnosticRow,
   normalizeCampaignLocationCriterionRow,
+  normalizeCampaignNegativeKeywordRow,
   normalizeCampaignPerformanceRow,
   normalizeCampaignSearchTermRow,
   normalizeChangeEventRow,
@@ -39,6 +44,7 @@ import {
   normalizeLocationCriterionPerformanceRow,
   normalizeReachFrequencyRow,
   normalizeSearchTermRow,
+  normalizeSharedSetNegativeKeywordMemberRow,
   normalizeVideoPerformanceRow,
 } from "./index.js";
 
@@ -122,6 +128,7 @@ describe("campaign report normalization", () => {
       })
     ).toStrictEqual({
       avgCpc: 2.4,
+      biddingStrategyType: null,
       channelType: "SEARCH",
       clicks: 90,
       conversions: 12,
@@ -316,6 +323,43 @@ describe("campaign report normalization", () => {
       })
     ).rejects.toThrow("days must be one of 7, 14, 30, or 90");
     expect(client.search).not.toHaveBeenCalled();
+  });
+
+  it("sends 90-day windows as an explicit BETWEEN ending yesterday", async () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-09-27T15:00:00.000Z"));
+
+    try {
+      const client = {
+        mutate: vi.fn<GoogleAdsClient["mutate"]>(),
+        search: vi
+          .fn<GoogleAdsClient["search"]>()
+          .mockResolvedValue({ requestId: "req", rows: [] }),
+        searchStream: vi.fn<GoogleAdsClient["searchStream"]>(),
+      };
+
+      await getCampaignPerformance(client, {
+        customerId: "1234567890",
+        days: 90,
+      });
+      await getChangeStatusChanges(client, {
+        customerId: "1234567890",
+        days: 90,
+      });
+
+      const queries = client.search.mock.calls.map(([call]) => call.query);
+      expect(queries.join("\n")).not.toContain("LAST_90_DAYS");
+      expect(queries).toStrictEqual([
+        expect.stringContaining(
+          "segments.date BETWEEN '2026-06-29' AND '2026-09-26'"
+        ),
+        expect.stringContaining(
+          "change_status.last_change_date_time BETWEEN '2026-06-29' AND '2026-09-26'"
+        ),
+      ]);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("rejects malformed explicit date ranges before querying", async () => {
@@ -2406,5 +2450,419 @@ describe("campaign report normalization", () => {
       pageNumber: 1,
       userListResourceName: null,
     });
+  });
+});
+
+// #1818: negative coverage needs every scope a negative can already live at.
+describe("negative keyword coverage readers", () => {
+  it("queries campaign-level negative keywords", async () => {
+    const client: GoogleAdsClient = {
+      mutate: vi.fn<GoogleAdsClient["mutate"]>(),
+      search: vi.fn<GoogleAdsClient["search"]>().mockResolvedValue({
+        requestId: "req",
+        rows: [
+          {
+            campaign: { id: "77" },
+            campaignCriterion: {
+              criterionId: "5001",
+              keyword: { matchType: "PHRASE", text: "Free Stuff" },
+              negative: true,
+              resourceName: "customers/1234567890/campaignCriteria/77~5001",
+              status: "ENABLED",
+              type: "KEYWORD",
+            },
+          },
+        ],
+      }),
+      searchStream: vi.fn<GoogleAdsClient["searchStream"]>(),
+    };
+
+    const rows = await getCampaignNegativeKeywords(client, {
+      customerId: "1234567890",
+    });
+
+    expect(client.search).toHaveBeenCalledWith({
+      customerId: "1234567890",
+      query: expect.stringContaining("FROM campaign_criterion"),
+    });
+    expect(client.search).toHaveBeenCalledWith({
+      customerId: "1234567890",
+      query: expect.stringContaining("campaign_criterion.negative = TRUE"),
+    });
+    expect(rows).toStrictEqual([
+      {
+        campaignId: "77",
+        criterionId: "5001",
+        matchType: "PHRASE",
+        providerResourceName: "customers/1234567890/campaignCriteria/77~5001",
+        status: "ENABLED",
+        text: "Free Stuff",
+      },
+    ]);
+  });
+
+  it("joins account-level negative keyword lists to their shared criteria", async () => {
+    const search = vi
+      .fn<GoogleAdsClient["search"]>()
+      .mockResolvedValueOnce({
+        requestId: "req",
+        rows: [
+          {
+            customerNegativeCriterion: {
+              id: "601",
+              negativeKeywordList: {
+                sharedSet: "customers/1234567890/sharedSets/901",
+              },
+              type: "NEGATIVE_KEYWORD_LIST",
+            },
+          },
+        ],
+      })
+      .mockResolvedValueOnce({
+        requestId: "req",
+        rows: [
+          {
+            sharedCriterion: {
+              criterionId: "7001",
+              keyword: { matchType: "EXACT", text: "unrelated service" },
+              type: "KEYWORD",
+            },
+            sharedSet: {
+              id: "901",
+              name: "Account exclusions",
+              resourceName: "customers/1234567890/sharedSets/901",
+              status: "ENABLED",
+              type: "ACCOUNT_LEVEL_NEGATIVE_KEYWORDS",
+            },
+          },
+          {
+            // Belongs to a set the customer never linked: not account coverage.
+            sharedCriterion: {
+              criterionId: "7002",
+              keyword: { matchType: "EXACT", text: "unlinked" },
+              type: "KEYWORD",
+            },
+            sharedSet: {
+              id: "999",
+              name: "Unlinked",
+              resourceName: "customers/1234567890/sharedSets/999",
+              status: "ENABLED",
+              type: "ACCOUNT_LEVEL_NEGATIVE_KEYWORDS",
+            },
+          },
+        ],
+      });
+    const client: GoogleAdsClient = {
+      mutate: vi.fn<GoogleAdsClient["mutate"]>(),
+      search,
+      searchStream: vi.fn<GoogleAdsClient["searchStream"]>(),
+    };
+
+    const rows = await getCustomerNegativeKeywords(client, {
+      customerId: "1234567890",
+    });
+
+    expect(search).toHaveBeenCalledWith({
+      customerId: "1234567890",
+      query: expect.stringContaining("FROM customer_negative_criterion"),
+    });
+    expect(search).toHaveBeenCalledWith({
+      customerId: "1234567890",
+      query: expect.stringContaining("FROM shared_criterion"),
+    });
+    expect(rows).toStrictEqual([
+      {
+        criterionId: "7001",
+        matchType: "EXACT",
+        sharedSetId: "901",
+        sharedSetName: "Account exclusions",
+        sharedSetResourceName: "customers/1234567890/sharedSets/901",
+        text: "unrelated service",
+      },
+    ]);
+  });
+
+  it("attaches shared-set negative keywords to the campaigns that use them", async () => {
+    const search = vi
+      .fn<GoogleAdsClient["search"]>()
+      .mockResolvedValueOnce({
+        requestId: "req",
+        rows: [
+          {
+            campaign: { id: "77" },
+            campaignSharedSet: {
+              sharedSet: "customers/1234567890/sharedSets/902",
+              status: "ENABLED",
+            },
+            sharedSet: {
+              id: "902",
+              name: "Shared exclusions",
+              resourceName: "customers/1234567890/sharedSets/902",
+              status: "ENABLED",
+              type: "NEGATIVE_KEYWORDS",
+            },
+          },
+        ],
+      })
+      .mockResolvedValueOnce({
+        requestId: "req",
+        rows: [
+          {
+            sharedCriterion: {
+              criterionId: "8001",
+              keyword: { matchType: "PHRASE", text: "careers" },
+              type: "KEYWORD",
+            },
+            sharedSet: {
+              id: "902",
+              name: "Shared exclusions",
+              resourceName: "customers/1234567890/sharedSets/902",
+              status: "ENABLED",
+              type: "NEGATIVE_KEYWORDS",
+            },
+          },
+          {
+            // A set no included campaign attaches: it excludes nothing here.
+            sharedCriterion: {
+              criterionId: "8002",
+              keyword: { matchType: "PHRASE", text: "detached" },
+              type: "KEYWORD",
+            },
+            sharedSet: {
+              id: "903",
+              name: "Detached",
+              resourceName: "customers/1234567890/sharedSets/903",
+              status: "ENABLED",
+              type: "NEGATIVE_KEYWORDS",
+            },
+          },
+        ],
+      });
+    const client: GoogleAdsClient = {
+      mutate: vi.fn<GoogleAdsClient["mutate"]>(),
+      search,
+      searchStream: vi.fn<GoogleAdsClient["searchStream"]>(),
+    };
+
+    const rows = await getSharedSetNegativeKeywords(client, {
+      customerId: "1234567890",
+    });
+
+    expect(search).toHaveBeenCalledWith({
+      customerId: "1234567890",
+      query: expect.stringContaining("FROM campaign_shared_set"),
+    });
+    expect(rows).toStrictEqual({
+      negatives: [
+        {
+          campaignId: "77",
+          criterionId: "8001",
+          matchType: "PHRASE",
+          sharedSetId: "902",
+          sharedSetName: "Shared exclusions",
+          sharedSetResourceName: "customers/1234567890/sharedSets/902",
+          text: "careers",
+        },
+      ],
+      unresolvedSharedSets: [],
+    });
+  });
+
+  // A manager-owned negative list is attached to the campaign but invisible to
+  // this customer's member query. Reading the empty join as "the list excludes
+  // nothing" would make every term it excludes eligible (#1818).
+  it("reports an attached shared set with no readable members as unresolved", async () => {
+    const search = vi
+      .fn<GoogleAdsClient["search"]>()
+      .mockResolvedValueOnce({
+        requestId: "req",
+        rows: [
+          {
+            campaign: { id: "77" },
+            campaignSharedSet: {
+              sharedSet: "customers/1234567890/sharedSets/999",
+              status: "ENABLED",
+            },
+            sharedSet: {
+              status: "ENABLED",
+              type: "NEGATIVE_KEYWORDS",
+            },
+          },
+        ],
+      })
+      .mockResolvedValueOnce({
+        requestId: "req",
+        rows: [
+          {
+            // Members of a set this campaign does not attach.
+            sharedCriterion: {
+              criterionId: "8002",
+              keyword: { matchType: "PHRASE", text: "detached" },
+              type: "KEYWORD",
+            },
+            sharedSet: {
+              id: "903",
+              name: "Detached",
+              resourceName: "customers/1234567890/sharedSets/903",
+              status: "ENABLED",
+              type: "NEGATIVE_KEYWORDS",
+            },
+          },
+        ],
+      });
+    const client: GoogleAdsClient = {
+      mutate: vi.fn<GoogleAdsClient["mutate"]>(),
+      search,
+      searchStream: vi.fn<GoogleAdsClient["searchStream"]>(),
+    };
+
+    await expect(
+      getSharedSetNegativeKeywords(client, { customerId: "1234567890" })
+    ).resolves.toStrictEqual({
+      negatives: [],
+      unresolvedSharedSets: [
+        {
+          campaignId: "77",
+          sharedSetResourceName: "customers/1234567890/sharedSets/999",
+        },
+      ],
+    });
+  });
+
+  it("normalizes snake_case negative coverage rows", () => {
+    expect(
+      normalizeCampaignNegativeKeywordRow({
+        campaign: { id: 77 },
+        campaign_criterion: {
+          keyword: { match_type: "EXACT", text: "free stuff" },
+          negative: true,
+          resource_name: "customers/123/campaignCriteria/77~5001",
+          status: "ENABLED",
+        },
+      })
+    ).toStrictEqual({
+      campaignId: "77",
+      criterionId: "5001",
+      matchType: "EXACT",
+      providerResourceName: "customers/123/campaignCriteria/77~5001",
+      status: "ENABLED",
+      text: "free stuff",
+    });
+    expect(
+      normalizeSharedSetNegativeKeywordMemberRow({
+        shared_criterion: {
+          criterion_id: 7001,
+          keyword: { match_type: "PHRASE", text: "careers" },
+        },
+        shared_set: {
+          id: 901,
+          name: "Account exclusions",
+          resource_name: "customers/123/sharedSets/901",
+        },
+      })
+    ).toStrictEqual({
+      criterionId: "7001",
+      matchType: "PHRASE",
+      sharedSetId: "901",
+      sharedSetName: "Account exclusions",
+      sharedSetResourceName: "customers/123/sharedSets/901",
+      text: "careers",
+    });
+  });
+});
+
+describe("conversions by conversion action", () => {
+  const segments = {
+    conversionAction: "customers/1234567890/conversionActions/111",
+    conversionActionCategory: "SIGNUP",
+    conversionActionName: "Example - GA4 email_signup",
+  };
+  const metrics = { allConversions: 1, conversions: 1, conversionsValue: 10 };
+
+  it("reads account-level conversions from customer", async () => {
+    const search = vi.fn<GoogleAdsClient["search"]>().mockResolvedValue({
+      requestId: "req",
+      rows: [{ customer: {}, metrics, segments }],
+    });
+    const rows = await getConversionsByAction(
+      { search } as unknown as GoogleAdsClient,
+      { customerId: "1234567890", since: "2026-08-28", until: "2026-09-26" }
+    );
+
+    expect(rows).toStrictEqual([
+      {
+        allConversions: 1,
+        category: "SIGNUP",
+        conversionActionName: "Example - GA4 email_signup",
+        conversionActionResourceName:
+          "customers/1234567890/conversionActions/111",
+        conversions: 1,
+        conversionsValue: 10,
+      },
+    ]);
+    const query = search.mock.calls[0]?.[0].query ?? "";
+    expect(query).toContain("FROM customer");
+    expect(query).toContain("segments.conversion_action_category");
+    expect(query).toContain(
+      "segments.date BETWEEN '2026-08-28' AND '2026-09-26'"
+    );
+  });
+
+  it("reads campaign-level conversions from campaign", async () => {
+    const search = vi.fn<GoogleAdsClient["search"]>().mockResolvedValue({
+      requestId: "req",
+      rows: [
+        {
+          campaign: { id: "333", name: "Brand" },
+          metrics: { all_conversions: "18.5", conversions: 0 },
+          segments: {
+            conversion_action: "customers/1234567890/conversionActions/222",
+            conversion_action_category: "DEFAULT",
+            conversion_action_name: "Example - GA4 engaged_content",
+          },
+        },
+      ],
+    });
+    const client = { search } as unknown as GoogleAdsClient;
+
+    await expect(
+      getConversionsByAction(client, {
+        customerId: "1234567890",
+        days: 30,
+        level: "campaign",
+      })
+    ).resolves.toStrictEqual([
+      {
+        allConversions: 18.5,
+        campaignId: "333",
+        campaignName: "Brand",
+        category: "DEFAULT",
+        conversionActionName: "Example - GA4 engaged_content",
+        conversionActionResourceName:
+          "customers/1234567890/conversionActions/222",
+        conversions: 0,
+        conversionsValue: 0,
+      },
+    ]);
+    await getConversionsByAction(client, {
+      campaignId: "333",
+      customerId: "1234567890",
+      days: 30,
+    });
+
+    const [levelQuery, filteredQuery] = search.mock.calls.map(
+      ([request]) => request.query
+    );
+    expect(levelQuery).toContain("FROM campaign");
+    expect(levelQuery).toContain("segments.date DURING LAST_30_DAYS");
+    expect(filteredQuery).toContain("AND campaign.id = 333");
+    await expect(
+      getConversionsByAction(client, {
+        campaignId: "333",
+        customerId: "1234567890",
+        days: 30,
+        level: "account",
+      })
+    ).rejects.toThrow("campaignId requires campaign level");
   });
 });

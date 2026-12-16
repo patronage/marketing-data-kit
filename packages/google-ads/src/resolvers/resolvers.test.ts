@@ -29,10 +29,12 @@ describe("Google Ads resource resolvers", () => {
       })
     );
   });
+
   it("supports the legacy language aliases", () => {
     expect(languageResource("german")).toBe("languageConstants/1001");
     expect(languageResource("zh")).toBe("languageConstants/1017");
   });
+
   it("normalizes numeric ad-group IDs", async () => {
     const search = vi.fn<GoogleAdsClient["search"]>().mockResolvedValue({
       requestId: "req",

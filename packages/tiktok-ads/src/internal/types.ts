@@ -44,30 +44,25 @@ export interface TikTokTargetingLanguage {
   name: string;
 }
 
-export const TIKTOK_INTEREST_CATEGORY_VERSIONS = [1, 2] as const;
-export type TikTokInterestCategoryVersion =
-  (typeof TIKTOK_INTEREST_CATEGORY_VERSIONS)[number];
+export type TikTokInterestCategoryVersion = 1 | 2;
 
-export const TIKTOK_INTEREST_CATEGORY_LANGUAGES = [
-  "en",
-  "zh",
-  "ja",
-  "de",
-  "es",
-  "fr",
-  "id",
-  "it",
-  "ko",
-  "ru",
-  "th",
-  "tr",
-  "vi",
-  "ar",
-  "pt",
-  "ms",
-] as const;
 export type TikTokInterestCategoryLanguage =
-  (typeof TIKTOK_INTEREST_CATEGORY_LANGUAGES)[number];
+  | "ar"
+  | "de"
+  | "en"
+  | "es"
+  | "fr"
+  | "id"
+  | "it"
+  | "ja"
+  | "ko"
+  | "ms"
+  | "pt"
+  | "ru"
+  | "th"
+  | "tr"
+  | "vi"
+  | "zh";
 
 export const TIKTOK_SPECIAL_INDUSTRIES = [
   "HOUSING",
@@ -118,18 +113,14 @@ export interface TikTokIdentityListResult {
   pageInfo: TikTokPageInfo;
 }
 
-export const TIKTOK_AD_FORMATS = [
-  "SINGLE_IMAGE",
-  "SINGLE_VIDEO",
-  "LIVE_CONTENT",
-  "CAROUSEL_ADS",
-  "CATALOG_CAROUSEL",
-] as const;
-export type TikTokAdFormat = (typeof TIKTOK_AD_FORMATS)[number];
+export type TikTokAdFormat =
+  | "CAROUSEL_ADS"
+  | "CATALOG_CAROUSEL"
+  | "LIVE_CONTENT"
+  | "SINGLE_IMAGE"
+  | "SINGLE_VIDEO";
 
-export const TIKTOK_SPARK_PULL_CALL_TO_ACTIONS = ["LEARN_MORE"] as const;
-export type TikTokSparkPullCallToAction =
-  (typeof TIKTOK_SPARK_PULL_CALL_TO_ACTIONS)[number];
+export type TikTokSparkPullCallToAction = "LEARN_MORE";
 
 export interface TikTokAdCreationResult {
   ad_ids: string[];
@@ -168,19 +159,16 @@ export interface TikTokCreativePortfolioListResult {
   portfolios: TikTokCreativePortfolio[];
 }
 
-export const TIKTOK_CUSTOM_AUDIENCE_CALCULATE_TYPES = [
-  "FIRST_SHA256",
-  "FIRST_MD5",
-  "EMAIL_SHA256",
-  "PHONE_SHA256",
-  "IDFA_SHA256",
-  "IDFA_MD5",
-  "GAID_SHA256",
-  "GAID_MD5",
-  "MULTIPLE_TYPES",
-] as const;
 export type TikTokCustomAudienceCalculateType =
-  (typeof TIKTOK_CUSTOM_AUDIENCE_CALCULATE_TYPES)[number];
+  | "EMAIL_SHA256"
+  | "FIRST_MD5"
+  | "FIRST_SHA256"
+  | "GAID_MD5"
+  | "GAID_SHA256"
+  | "IDFA_MD5"
+  | "IDFA_SHA256"
+  | "MULTIPLE_TYPES"
+  | "PHONE_SHA256";
 
 export interface TikTokCustomAudienceCreationResult {
   custom_audience_id: string;
@@ -190,73 +178,55 @@ export interface TikTokCustomAudienceFileUploadResult {
   file_path: string;
 }
 
-export const TIKTOK_LOOKALIKE_MOBILE_OS_VALUES = [
-  "ALL",
-  "IOS",
-  "ANDROID",
-] as const;
-export type TikTokLookalikeMobileOs =
-  (typeof TIKTOK_LOOKALIKE_MOBILE_OS_VALUES)[number];
+export type TikTokLookalikeMobileOs = "ALL" | "ANDROID" | "IOS";
 
-export const TIKTOK_LOOKALIKE_AUDIENCE_SIZES = [
-  "NARROW",
-  "BALANCED",
-  "BROAD",
-] as const;
-export type TikTokLookalikeAudienceSize =
-  (typeof TIKTOK_LOOKALIKE_AUDIENCE_SIZES)[number];
+export type TikTokLookalikeAudienceSize = "BALANCED" | "BROAD" | "NARROW";
 
-export const TIKTOK_LOOKALIKE_PLACEMENTS = [
-  "TikTok",
-  "TopBuzz & BuzzVideo",
-  "Pangle",
-] as const;
 export type TikTokLookalikePlacement =
-  (typeof TIKTOK_LOOKALIKE_PLACEMENTS)[number];
+  | "Pangle"
+  | "TikTok"
+  | "TopBuzz & BuzzVideo";
 
-export const TIKTOK_LOOKALIKE_LOCATION_IDS = [
-  "AE",
-  "AU",
-  "AZ",
-  "BG",
-  "BO",
-  "CA",
-  "CY",
-  "DE",
-  "DZ",
-  "EE",
-  "EG",
-  "ES",
-  "FR",
-  "GB",
-  "HR",
-  "ID",
-  "IL",
-  "IN",
-  "IT",
-  "JP",
-  "KE",
-  "KR",
-  "LK",
-  "LT",
-  "LV",
-  "MY",
-  "PL",
-  "PR",
-  "PY",
-  "RS",
-  "RU",
-  "SA",
-  "SI",
-  "SK",
-  "TH",
-  "TR",
-  "TW",
-  "US",
-  "VN",
-] as const;
 export type TikTokLookalikeLocationId =
-  (typeof TIKTOK_LOOKALIKE_LOCATION_IDS)[number];
+  | "AE"
+  | "AU"
+  | "AZ"
+  | "BG"
+  | "BO"
+  | "CA"
+  | "CY"
+  | "DE"
+  | "DZ"
+  | "EE"
+  | "EG"
+  | "ES"
+  | "FR"
+  | "GB"
+  | "HR"
+  | "ID"
+  | "IL"
+  | "IN"
+  | "IT"
+  | "JP"
+  | "KE"
+  | "KR"
+  | "LK"
+  | "LT"
+  | "LV"
+  | "MY"
+  | "PL"
+  | "PR"
+  | "PY"
+  | "RS"
+  | "RU"
+  | "SA"
+  | "SI"
+  | "SK"
+  | "TH"
+  | "TR"
+  | "TW"
+  | "US"
+  | "VN";
 
 export const TIKTOK_CAMPAIGN_OPERATION_STATUSES = [
   "DELETE",
@@ -266,32 +236,24 @@ export const TIKTOK_CAMPAIGN_OPERATION_STATUSES = [
 export type TikTokCampaignOperationStatus =
   (typeof TIKTOK_CAMPAIGN_OPERATION_STATUSES)[number];
 
-export const TIKTOK_CREATE_OPERATION_STATUSES = ["ENABLE", "DISABLE"] as const;
-export type TikTokCreateOperationStatus =
-  (typeof TIKTOK_CREATE_OPERATION_STATUSES)[number];
+export type TikTokCreateOperationStatus = "DISABLE" | "ENABLE";
 
-export const TIKTOK_CAMPAIGN_OBJECTIVE_TYPES = [
-  "REACH",
-  "TRAFFIC",
-  "VIDEO_VIEWS",
-  "LEAD_GENERATION",
-  "ENGAGEMENT",
-  "APP_PROMOTION",
-  "WEB_CONVERSIONS",
-  "PRODUCT_SALES",
-  "RF_REACH",
-] as const;
 export type TikTokCampaignObjectiveType =
-  (typeof TIKTOK_CAMPAIGN_OBJECTIVE_TYPES)[number];
+  | "APP_PROMOTION"
+  | "ENGAGEMENT"
+  | "LEAD_GENERATION"
+  | "PRODUCT_SALES"
+  | "REACH"
+  | "RF_REACH"
+  | "TRAFFIC"
+  | "VIDEO_VIEWS"
+  | "WEB_CONVERSIONS";
 
-export const TIKTOK_CAMPAIGN_BUDGET_MODES = [
-  "BUDGET_MODE_INFINITE",
-  "BUDGET_MODE_TOTAL",
-  "BUDGET_MODE_DAY",
-  "BUDGET_MODE_DYNAMIC_DAILY_BUDGET",
-] as const;
 export type TikTokCampaignBudgetMode =
-  (typeof TIKTOK_CAMPAIGN_BUDGET_MODES)[number];
+  | "BUDGET_MODE_DAY"
+  | "BUDGET_MODE_DYNAMIC_DAILY_BUDGET"
+  | "BUDGET_MODE_INFINITE"
+  | "BUDGET_MODE_TOTAL";
 
 export interface TikTokCampaignCreationResult {
   campaign_id: string;
@@ -328,16 +290,9 @@ export interface TikTokCampaignStatusUpdateResult {
   status?: TikTokCampaignOperationStatus;
 }
 
-export const TIKTOK_WEB_EVENT_CONTENT_TYPES = [
-  "product",
-  "product_group",
-] as const;
-export type TikTokWebEventContentType =
-  (typeof TIKTOK_WEB_EVENT_CONTENT_TYPES)[number];
+export type TikTokWebEventContentType = "product" | "product_group";
 
-export const TIKTOK_WEB_EVENT_CUSTOMER_TYPES = ["new", "returning"] as const;
-export type TikTokWebEventCustomerType =
-  (typeof TIKTOK_WEB_EVENT_CUSTOMER_TYPES)[number];
+export type TikTokWebEventCustomerType = "new" | "returning";
 
 export interface TikTokWebEventUser {
   /** Pre-normalized and SHA-256 hashed. */
@@ -389,92 +344,79 @@ export interface TikTokWebEvent {
   user?: TikTokWebEventUser;
 }
 
-export const TIKTOK_BASIC_REPORT_DATA_LEVELS = [
-  "AUCTION_AD",
-  "AUCTION_ADGROUP",
-  "AUCTION_CAMPAIGN",
-  "AUCTION_ADVERTISER",
-] as const;
 export type TikTokBasicReportDataLevel =
-  (typeof TIKTOK_BASIC_REPORT_DATA_LEVELS)[number];
+  | "AUCTION_AD"
+  | "AUCTION_ADGROUP"
+  | "AUCTION_ADVERTISER"
+  | "AUCTION_CAMPAIGN";
 
-export const TIKTOK_BASIC_REPORT_DIMENSIONS = [
-  "advertiser_id",
-  "campaign_id",
-  "adgroup_id",
-  "ad_id",
-  "ad_id_v2",
-  "stat_time_day",
-  "stat_time_hour",
-  "country_code",
-  "ad_type",
-  "custom_event_type",
-  "event_source_id",
-  "page_id",
-  "component_name",
-  "room_id",
-  "post_id",
-  "image_id",
-  "video_material_id",
-  "minis_id",
-  "search_terms",
-  "search_keyword",
-  "match_type",
-] as const;
 export type TikTokBasicReportDimension =
-  (typeof TIKTOK_BASIC_REPORT_DIMENSIONS)[number];
+  | "ad_id"
+  | "ad_id_v2"
+  | "ad_type"
+  | "adgroup_id"
+  | "advertiser_id"
+  | "campaign_id"
+  | "component_name"
+  | "country_code"
+  | "custom_event_type"
+  | "event_source_id"
+  | "image_id"
+  | "match_type"
+  | "minis_id"
+  | "page_id"
+  | "post_id"
+  | "room_id"
+  | "search_keyword"
+  | "search_terms"
+  | "stat_time_day"
+  | "stat_time_hour"
+  | "video_material_id";
 
-export const TIKTOK_BASIC_REPORT_METRICS = [
-  "spend",
-  "billed_cost",
-  "cash_spend",
-  "voucher_spend",
-  "cpc",
-  "cpm",
-  "impressions",
-  "gross_impressions",
-  "clicks",
-  "ctr",
-  "reach",
-  "cost_per_1000_reached",
-  "frequency",
-  "conversion",
-  "cost_per_conversion",
-  "conversion_rate",
-  "conversion_rate_v2",
-  "real_time_conversion",
-  "real_time_cost_per_conversion",
-  "real_time_conversion_rate",
-  "real_time_conversion_rate_v2",
-  "result",
-  "cost_per_result",
-  "result_rate",
-  "real_time_result",
-  "real_time_cost_per_result",
-  "real_time_result_rate",
-  "secondary_goal_result",
-  "cost_per_secondary_goal_result",
-  "secondary_goal_result_rate",
-] as const;
 export type TikTokBasicReportMetric =
-  (typeof TIKTOK_BASIC_REPORT_METRICS)[number];
+  | "billed_cost"
+  | "cash_spend"
+  | "clicks"
+  | "conversion"
+  | "conversion_rate"
+  | "conversion_rate_v2"
+  | "cost_per_1000_reached"
+  | "cost_per_conversion"
+  | "cost_per_result"
+  | "cost_per_secondary_goal_result"
+  | "cpc"
+  | "cpm"
+  | "ctr"
+  | "frequency"
+  | "gross_impressions"
+  | "impressions"
+  | "reach"
+  | "real_time_conversion"
+  | "real_time_conversion_rate"
+  | "real_time_conversion_rate_v2"
+  | "real_time_cost_per_conversion"
+  | "real_time_cost_per_result"
+  | "real_time_result"
+  | "real_time_result_rate"
+  | "result"
+  | "result_rate"
+  | "secondary_goal_result"
+  | "secondary_goal_result_rate"
+  | "spend"
+  | "voucher_spend";
 
-export const TIKTOK_REPORT_FILTER_TYPES = [
-  "IN",
-  "CONTAIN_ANY_OF",
-  "MATCH",
-  "NOT_IN",
-  "GREATER_EQUAL",
-  "GREATER_THAN",
-  "LOWER_EQUAL",
-  "LOWER_THAN",
-  "BETWEEN",
-] as const;
 export type TikTokReportFilterType =
-  (typeof TIKTOK_REPORT_FILTER_TYPES)[number];
+  | "BETWEEN"
+  | "CONTAIN_ANY_OF"
+  | "GREATER_EQUAL"
+  | "GREATER_THAN"
+  | "IN"
+  | "LOWER_EQUAL"
+  | "LOWER_THAN"
+  | "MATCH"
+  | "NOT_IN";
 
-export const TIKTOK_REPORT_ORDER_TYPES = ["ASC", "DESC"] as const;
-export type TikTokReportOrderType = (typeof TIKTOK_REPORT_ORDER_TYPES)[number];
+export type TikTokReportOrderType = "ASC" | "DESC";
 
 export interface TikTokReportFilter {
   fieldName: string;

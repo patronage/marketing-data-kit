@@ -1,0 +1,288 @@
+{
+  "destinationConfig": {
+    "drop_cascade": false,
+    "jdbc_url_params": "sslmode=verify-full&sslfactory=org.postgresql.ssl.DefaultJavaSSLFactory",
+    "ssl": true,
+    "port": 5432,
+    "raw_data_schema": "t_tenant_alpha__airbyte_raw_google_ads",
+    "tunnel_method": {
+      "tunnel_method": "NO_TUNNEL"
+    },
+    "unconstrained_number": true,
+    "database": "postgres",
+    "host": "aws.example.invalid",
+    "password": "pa%ss@word",
+    "username": "pscale_writer"
+  },
+  "exchanged": [],
+  "plan": {
+    "context": {
+      "connectionId": "google_ads_default",
+      "connectionVersion": 3,
+      "property": "1234567890",
+      "provider": "google_ads",
+      "tenantKey": "tenant-alpha"
+    },
+    "credentials": [
+      {
+        "handle": "global:google-ads:report-read",
+        "placements": [
+          {
+            "path": [
+              "credentials",
+              "developer_token"
+            ]
+          }
+        ],
+        "property": "developer_token",
+        "ref": {
+          "secretName": "global_google_ads_report_read__developer_token__v1",
+          "secretVersion": 1,
+          "storeId": "00000000000000000000000000000000"
+        },
+        "role": "developer_token",
+        "target": "source"
+      },
+      {
+        "handle": "global:google-ads:report-read",
+        "placements": [
+          {
+            "path": [
+              "credentials",
+              "client_id"
+            ]
+          }
+        ],
+        "property": "oauth_client_id",
+        "ref": {
+          "secretName": "global_google_ads_report_read__oauth_client_id__v1",
+          "secretVersion": 1,
+          "storeId": "00000000000000000000000000000000"
+        },
+        "role": "oauth_client_id",
+        "target": "source"
+      },
+      {
+        "handle": "global:google-ads:report-read",
+        "placements": [
+          {
+            "path": [
+              "credentials",
+              "client_secret"
+            ]
+          }
+        ],
+        "property": "oauth_client_secret",
+        "ref": {
+          "secretName": "global_google_ads_report_read__oauth_client_secret__v1",
+          "secretVersion": 1,
+          "storeId": "00000000000000000000000000000000"
+        },
+        "role": "oauth_client_secret",
+        "target": "source"
+      },
+      {
+        "handle": "client:tenant-alpha:google-ads:report-read",
+        "placements": [
+          {
+            "path": [
+              "credentials",
+              "refresh_token"
+            ]
+          }
+        ],
+        "property": "refresh_token",
+        "ref": {
+          "secretName": "client_tenant_alpha_google_ads_report_read__refresh_token__v1",
+          "secretVersion": 1,
+          "storeId": "00000000000000000000000000000000"
+        },
+        "role": "refresh_token",
+        "target": "source"
+      },
+      {
+        "handle": "client:tenant-alpha:planetscale:report-read",
+        "placements": [
+          {
+            "path": [
+              "database"
+            ],
+            "secret": false,
+            "select": "[function]"
+          },
+          {
+            "path": [
+              "host"
+            ],
+            "secret": false,
+            "select": "[function]"
+          },
+          {
+            "path": [
+              "password"
+            ],
+            "select": "[function]"
+          },
+          {
+            "path": [
+              "username"
+            ],
+            "select": "[function]"
+          }
+        ],
+        "property": "planetscale_writer_url",
+        "ref": {
+          "secretName": "client_tenant_alpha_planetscale_report_read__planetscale_writer_url__v1",
+          "secretVersion": 1,
+          "storeId": "00000000000000000000000000000000"
+        },
+        "role": "planetscale_writer_url",
+        "target": "destination"
+      }
+    ],
+    "destinationTemplate": {
+      "drop_cascade": false,
+      "jdbc_url_params": "sslmode=verify-full&sslfactory=org.postgresql.ssl.DefaultJavaSSLFactory",
+      "ssl": true,
+      "port": 5432,
+      "raw_data_schema": "t_tenant_alpha__airbyte_raw_google_ads",
+      "tunnel_method": {
+        "tunnel_method": "NO_TUNNEL"
+      },
+      "unconstrained_number": true
+    },
+    "sourceTemplate": {
+      "conversion_window_days": 14,
+      "custom_queries_array": [
+        {
+          "query": "SELECT\n  segments.date,\n  customer.id,\n  customer.descriptive_name,\n  customer.currency_code,\n  campaign.id,\n  campaign.name,\n  campaign.status,\n  campaign.advertising_channel_type,\n  metrics.impressions,\n  metrics.clicks,\n  metrics.cost_micros,\n  metrics.conversions,\n  metrics.conversions_value\nFROM campaign\nWHERE segments.date DURING LAST_7_DAYS",
+          "table_name": "campaign_daily_performance"
+        },
+        {
+          "query": "SELECT\n  segments.date,\n  customer.id,\n  customer.descriptive_name,\n  customer.currency_code,\n  campaign.id,\n  campaign.name,\n  ad_group.id,\n  ad_group.name,\n  ad_group.status,\n  ad_group.type,\n  metrics.impressions,\n  metrics.clicks,\n  metrics.cost_micros,\n  metrics.conversions,\n  metrics.conversions_value\nFROM ad_group\nWHERE segments.date DURING LAST_7_DAYS",
+          "table_name": "ad_group_daily_performance"
+        },
+        {
+          "query": "SELECT\n  segments.date,\n  customer.id,\n  customer.descriptive_name,\n  customer.currency_code,\n  campaign.id,\n  campaign.name,\n  ad_group.id,\n  ad_group.name,\n  ad_group_ad.ad.id,\n  ad_group_ad.ad.name,\n  ad_group_ad.status,\n  metrics.impressions,\n  metrics.clicks,\n  metrics.cost_micros,\n  metrics.conversions,\n  metrics.conversions_value\nFROM ad_group_ad\nWHERE segments.date DURING LAST_7_DAYS",
+          "table_name": "ad_daily_performance"
+        },
+        {
+          "query": "SELECT\n  segments.date,\n  customer.id,\n  customer.descriptive_name,\n  customer.currency_code,\n  campaign.id,\n  campaign.name,\n  ad_group.id,\n  ad_group.name,\n  ad_group_criterion.criterion_id,\n  ad_group_criterion.keyword.text,\n  ad_group_criterion.keyword.match_type,\n  ad_group_criterion.status,\n  ad_group_criterion.approval_status,\n  ad_group_criterion.system_serving_status,\n  metrics.impressions,\n  metrics.clicks,\n  metrics.cost_micros,\n  metrics.conversions,\n  metrics.conversions_value\nFROM keyword_view\nWHERE segments.date DURING LAST_7_DAYS",
+          "table_name": "keyword_daily_performance"
+        },
+        {
+          "query": "SELECT\n  segments.date,\n  customer.id,\n  customer.descriptive_name,\n  customer.currency_code,\n  campaign.id,\n  campaign.name,\n  ad_group.id,\n  ad_group.name,\n  search_term_view.search_term,\n  search_term_view.status,\n  segments.keyword.info.text,\n  segments.keyword.info.match_type,\n  metrics.impressions,\n  metrics.clicks,\n  metrics.cost_micros,\n  metrics.conversions,\n  metrics.conversions_value\nFROM search_term_view\nWHERE segments.date DURING LAST_7_DAYS",
+          "table_name": "search_term_daily_performance"
+        },
+        {
+          "query": "SELECT\n  customer.id,\n  campaign.id,\n  ad_group.id,\n  ad_group_ad.ad.id,\n  ad_group_ad.ad.name,\n  ad_group_ad.ad.type,\n  ad_group_ad.status,\n  ad_group_ad.ad.final_urls,\n  ad_group_ad.ad.responsive_search_ad.headlines,\n  ad_group_ad.ad.responsive_search_ad.descriptions,\n  ad_group_ad.ad.responsive_display_ad.headlines,\n  ad_group_ad.ad.responsive_display_ad.long_headline,\n  ad_group_ad.ad.responsive_display_ad.descriptions,\n  ad_group_ad.ad.expanded_text_ad.headline_part1,\n  ad_group_ad.ad.expanded_text_ad.headline_part2,\n  ad_group_ad.ad.expanded_text_ad.description,\n  ad_group_ad.ad.image_ad.image_url\nFROM ad_group_ad",
+          "table_name": "ads"
+        }
+      ],
+      "customer_id": "1234567890",
+      "customer_status_filter": [
+        "ENABLED"
+      ],
+      "num_workers": 2,
+      "start_date": "2026-11-01",
+      "login_customer_id": "9876543210",
+      "end_date": "2026-11-07"
+    }
+  },
+  "receipts": [
+    {
+      "bindings": [
+        {
+          "custody": "secrets-store",
+          "role": "developer_token",
+          "secretName": "global_google_ads_report_read__developer_token__v1",
+          "secretVersion": 1,
+          "storeId": "00000000000000000000000000000000"
+        },
+        {
+          "custody": "secrets-store",
+          "role": "oauth_client_id",
+          "secretName": "global_google_ads_report_read__oauth_client_id__v1",
+          "secretVersion": 1,
+          "storeId": "00000000000000000000000000000000"
+        },
+        {
+          "custody": "secrets-store",
+          "role": "oauth_client_secret",
+          "secretName": "global_google_ads_report_read__oauth_client_secret__v1",
+          "secretVersion": 1,
+          "storeId": "00000000000000000000000000000000"
+        },
+        {
+          "custody": "secrets-store",
+          "role": "refresh_token",
+          "secretName": "client_tenant_alpha_google_ads_report_read__refresh_token__v1",
+          "secretVersion": 1,
+          "storeId": "00000000000000000000000000000000"
+        },
+        {
+          "custody": "secrets-store",
+          "role": "planetscale_writer_url",
+          "secretName": "client_tenant_alpha_planetscale_report_read__planetscale_writer_url__v1",
+          "secretVersion": 1,
+          "storeId": "00000000000000000000000000000000"
+        }
+      ],
+      "connectionId": "google_ads_default",
+      "connectionVersion": 3,
+      "handles": [
+        "global:google-ads:report-read",
+        "client:tenant-alpha:google-ads:report-read",
+        "client:tenant-alpha:planetscale:report-read"
+      ],
+      "property": "1234567890",
+      "provider": "google_ads",
+      "resolvedAt": "2026-11-27T00:00:00.000Z",
+      "schemaVersion": 1,
+      "tenantKey": "tenant-alpha"
+    }
+  ],
+  "sourceConfig": {
+    "conversion_window_days": 14,
+    "custom_queries_array": [
+      {
+        "query": "SELECT\n  segments.date,\n  customer.id,\n  customer.descriptive_name,\n  customer.currency_code,\n  campaign.id,\n  campaign.name,\n  campaign.status,\n  campaign.advertising_channel_type,\n  metrics.impressions,\n  metrics.clicks,\n  metrics.cost_micros,\n  metrics.conversions,\n  metrics.conversions_value\nFROM campaign\nWHERE segments.date DURING LAST_7_DAYS",
+        "table_name": "campaign_daily_performance"
+      },
+      {
+        "query": "SELECT\n  segments.date,\n  customer.id,\n  customer.descriptive_name,\n  customer.currency_code,\n  campaign.id,\n  campaign.name,\n  ad_group.id,\n  ad_group.name,\n  ad_group.status,\n  ad_group.type,\n  metrics.impressions,\n  metrics.clicks,\n  metrics.cost_micros,\n  metrics.conversions,\n  metrics.conversions_value\nFROM ad_group\nWHERE segments.date DURING LAST_7_DAYS",
+        "table_name": "ad_group_daily_performance"
+      },
+      {
+        "query": "SELECT\n  segments.date,\n  customer.id,\n  customer.descriptive_name,\n  customer.currency_code,\n  campaign.id,\n  campaign.name,\n  ad_group.id,\n  ad_group.name,\n  ad_group_ad.ad.id,\n  ad_group_ad.ad.name,\n  ad_group_ad.status,\n  metrics.impressions,\n  metrics.clicks,\n  metrics.cost_micros,\n  metrics.conversions,\n  metrics.conversions_value\nFROM ad_group_ad\nWHERE segments.date DURING LAST_7_DAYS",
+        "table_name": "ad_daily_performance"
+      },
+      {
+        "query": "SELECT\n  segments.date,\n  customer.id,\n  customer.descriptive_name,\n  customer.currency_code,\n  campaign.id,\n  campaign.name,\n  ad_group.id,\n  ad_group.name,\n  ad_group_criterion.criterion_id,\n  ad_group_criterion.keyword.text,\n  ad_group_criterion.keyword.match_type,\n  ad_group_criterion.status,\n  ad_group_criterion.approval_status,\n  ad_group_criterion.system_serving_status,\n  metrics.impressions,\n  metrics.clicks,\n  metrics.cost_micros,\n  metrics.conversions,\n  metrics.conversions_value\nFROM keyword_view\nWHERE segments.date DURING LAST_7_DAYS",
+        "table_name": "keyword_daily_performance"
+      },
+      {
+        "query": "SELECT\n  segments.date,\n  customer.id,\n  customer.descriptive_name,\n  customer.currency_code,\n  campaign.id,\n  campaign.name,\n  ad_group.id,\n  ad_group.name,\n  search_term_view.search_term,\n  search_term_view.status,\n  segments.keyword.info.text,\n  segments.keyword.info.match_type,\n  metrics.impressions,\n  metrics.clicks,\n  metrics.cost_micros,\n  metrics.conversions,\n  metrics.conversions_value\nFROM search_term_view\nWHERE segments.date DURING LAST_7_DAYS",
+        "table_name": "search_term_daily_performance"
+      },
+      {
+        "query": "SELECT\n  customer.id,\n  campaign.id,\n  ad_group.id,\n  ad_group_ad.ad.id,\n  ad_group_ad.ad.name,\n  ad_group_ad.ad.type,\n  ad_group_ad.status,\n  ad_group_ad.ad.final_urls,\n  ad_group_ad.ad.responsive_search_ad.headlines,\n  ad_group_ad.ad.responsive_search_ad.descriptions,\n  ad_group_ad.ad.responsive_display_ad.headlines,\n  ad_group_ad.ad.responsive_display_ad.long_headline,\n  ad_group_ad.ad.responsive_display_ad.descriptions,\n  ad_group_ad.ad.expanded_text_ad.headline_part1,\n  ad_group_ad.ad.expanded_text_ad.headline_part2,\n  ad_group_ad.ad.expanded_text_ad.description,\n  ad_group_ad.ad.image_ad.image_url\nFROM ad_group_ad",
+        "table_name": "ads"
+      }
+    ],
+    "customer_id": "1234567890",
+    "customer_status_filter": [
+      "ENABLED"
+    ],
+    "num_workers": 2,
+    "start_date": "2026-11-01",
+    "login_customer_id": "9876543210",
+    "end_date": "2026-11-07",
+    "credentials": {
+      "developer_token": "stored(global_google_ads_report_read__developer_token__v1)",
+      "client_id": "stored(global_google_ads_report_read__oauth_client_id__v1)",
+      "client_secret": "stored(global_google_ads_report_read__oauth_client_secret__v1)",
+      "refresh_token": "stored(client_tenant_alpha_google_ads_report_read__refresh_token__v1)"
+    }
+  }
+}

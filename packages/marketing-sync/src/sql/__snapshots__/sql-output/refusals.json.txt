@@ -1,0 +1,15 @@
+{
+  "connectionAddWithTwoConnections": "Tenant connection plan states exactly one Sync Connection; one attended window adds one provider class.",
+  "duplicateSchema": "Tenant destination schemas must be unique.",
+  "emptyLockKey": "Tenant destination plan requires a lock key.",
+  "mismatchedReportingSchema": "Tenant destination schemas must match the Client Key.",
+  "noConnections": "Tenant destination plan requires at least one Sync Connection schema.",
+  "ownerAsReader": "Tenant destination plan must not name the shared owner as a tenant principal.",
+  "progressReader": "Shared control progress reader identity is not a usable Postgres identifier: Reader",
+  "recordMigrationHash": "Control schema migration hash is not a sha256 digest: abc",
+  "runtimeRole": "Shared control runtime identity is not a usable Postgres identifier: runtime-role",
+  "unknownProfile": "Tenant destination plan names an unknown connection profile: unknown_profile",
+  "unsafeClientKey": "Tenant destination plan requires a safe Client Key.",
+  "unsafeConnectionSchema": "Tenant destination connectionSchema is not a usable Postgres identifier: bad-schema",
+  "writerAsReader": "Tenant destination plan must name two distinct tenant principals; a writer that also reads is one principal."
+}

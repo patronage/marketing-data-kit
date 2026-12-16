@@ -1,0 +1,80 @@
+{
+  "dependencies": {
+    "@patronage/connector-lifecycle": "workspace:*"
+  },
+  "description": "Campaign Spec, money helpers and conformance checks for ad connector manifests",
+  "devDependencies": {
+    "tsdown": "0.23.2",
+    "tsrs": "0.20.0-ts7.1.0-beta",
+    "typescript": "7.1.0-beta",
+    "vitest": "4.1.11"
+  },
+  "engines": {
+    "node": ">=24.0.0 <25.0.0"
+  },
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "development": "./src/index.ts",
+      "default": "./dist/index.js"
+    },
+    "./conformance": {
+      "types": "./src/conformance.ts",
+      "development": "./src/conformance.ts",
+      "default": "./dist/conformance.js"
+    },
+    "./money": {
+      "types": "./src/money.ts",
+      "development": "./src/money.ts",
+      "default": "./dist/money.js"
+    },
+    "./tracking": {
+      "types": "./src/tracking.ts",
+      "development": "./src/tracking.ts",
+      "default": "./dist/tracking.js"
+    }
+  },
+  "files": [
+    "dist",
+    "src/**/*.ts",
+    "!src/**/*.test.ts",
+    "README.md"
+  ],
+  "license": "MIT",
+  "name": "@patronage/ad-connector-contract",
+  "publishConfig": {
+    "access": "public",
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "./conformance": {
+        "types": "./dist/conformance.d.ts",
+        "default": "./dist/conformance.js"
+      },
+      "./money": {
+        "types": "./dist/money.d.ts",
+        "default": "./dist/money.js"
+      },
+      "./tracking": {
+        "types": "./dist/tracking.d.ts",
+        "default": "./dist/tracking.js"
+      }
+    }
+  },
+  "repository": {
+    "directory": "packages/ad-connector-contract",
+    "type": "git",
+    "url": "https://github.com/patronage/agentic-marketing-connectors.git"
+  },
+  "scripts": {
+    "build": "tsdown",
+    "prepack": "pnpm build",
+    "test": "vitest run",
+    "typecheck": "tsrs --noEmit"
+  },
+  "sideEffects": false,
+  "type": "module",
+  "version": "0.1.0"
+}

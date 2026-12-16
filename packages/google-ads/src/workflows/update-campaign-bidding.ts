@@ -131,16 +131,18 @@ function biddingStrategyField(
       };
     }
     case "MAXIMIZE_CONVERSIONS": {
-      if (entry.targetCpaMicros === undefined) {
-        throw new Error(
-          "MAXIMIZE_CONVERSIONS updates require targetCpaMicros because Google Ads rejects top-level maximize_conversions field masks."
-        );
-      }
-
+      // v24 rejects a top-level `maximize_conversions` mask with
+      // FIELD_HAS_SUBFIELDS. The `target_cpa_micros` path with an empty
+      // message switches the campaign without a target (validateOnly on the
+      // Patronage Demo account, #2252); a value sets the target CPA, which is
+      // the Search replacement for the portfolio-only TARGET_CPA scheme.
       return {
         field: { camel: "maximizeConversions", snake: "maximize_conversions" },
         mask: "maximize_conversions.target_cpa_micros",
-        value: { targetCpaMicros: positiveMicros(entry.targetCpaMicros) },
+        value:
+          entry.targetCpaMicros === undefined
+            ? {}
+            : { targetCpaMicros: positiveMicros(entry.targetCpaMicros) },
       };
     }
     case "MAXIMIZE_CONVERSION_VALUE": {

@@ -1,0 +1,84 @@
+[
+  {
+    "input": {
+      "startDate": "2026-11-01"
+    },
+    "output": {
+      "authorization": {
+        "auth_type": "Client",
+        "access_token": "synthetic-access-token"
+      },
+      "custom_reports_array": [
+        {
+          "dimensions": [
+            "query",
+            "page"
+          ],
+          "name": "search_analytics_query_page"
+        }
+      ],
+      "data_state": "final",
+      "site_urls": [
+        "sc-domain:example.invalid",
+        "https://www.example.invalid/"
+      ],
+      "start_date": "2026-11-01"
+    }
+  },
+  {
+    "input": {
+      "endDate": "2026-11-08",
+      "startDate": "2026-11-01"
+    },
+    "output": {
+      "authorization": {
+        "auth_type": "Client",
+        "access_token": "synthetic-access-token"
+      },
+      "custom_reports_array": [
+        {
+          "dimensions": [
+            "query",
+            "page"
+          ],
+          "name": "search_analytics_query_page"
+        }
+      ],
+      "data_state": "final",
+      "end_date": "2026-11-07",
+      "site_urls": [
+        "sc-domain:example.invalid",
+        "https://www.example.invalid/"
+      ],
+      "start_date": "2026-11-01"
+    }
+  },
+  {
+    "input": {
+      "endDate": "2026-11-02T00:00:00.000Z",
+      "startDate": "2026-11-01T00:00:00.000Z"
+    },
+    "output": {
+      "authorization": {
+        "auth_type": "Client",
+        "access_token": "synthetic-access-token"
+      },
+      "custom_reports_array": [
+        {
+          "dimensions": [
+            "query",
+            "page"
+          ],
+          "name": "search_analytics_query_page"
+        }
+      ],
+      "data_state": "final",
+      "end_date": "2026-11-01",
+      "site_urls": [
+        "sc-domain:example.invalid",
+        "https://www.example.invalid/"
+      ],
+      "start_date": "2026-11-01"
+    }
+  }
+]

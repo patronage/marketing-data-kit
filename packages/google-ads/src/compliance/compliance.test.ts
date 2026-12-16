@@ -24,6 +24,15 @@ function captureClient(rows: Record<string, unknown>[]): {
   };
 }
 
+const primaryCountedAction = {
+  category: "SIGNUP",
+  includeInConversionsMetric: true,
+  name: "Signup",
+  primaryForGoal: true,
+  status: "ENABLED",
+  type: "WEBPAGE",
+};
+
 describe("Ad Grant compliance", () => {
   it("fails CPC when an enabled keyword exceeds $2", async () => {
     const [check] = await runComplianceChecks(
@@ -41,6 +50,7 @@ describe("Ad Grant compliance", () => {
     expect(check).toMatchObject({ passed: false, severity: "error" });
     expect(check?.details[0]).toContain("$2.50");
   });
+
   it("allows named and negative single-word exceptions while flagging targeted generic words", async () => {
     const rows = [
       {
@@ -66,6 +76,7 @@ describe("Ad Grant compliance", () => {
     expect(check?.details).not.toContainEqual(expect.stringContaining("login"));
     expect(queries()[0]).toContain("ad_group_criterion.negative = FALSE");
   });
+
   it("excludes removed campaigns and ad groups from keyword checks", async () => {
     // Removed campaigns are not serving, so their keywords are not live
     // violations. Paused ones stay in scope: pausing is one click from serving,
@@ -94,6 +105,7 @@ describe("Ad Grant compliance", () => {
       ).toContain("ad_group.status != 'REMOVED'");
     }
   });
+
   it("excludes negative keywords from bid and quality checks", async () => {
     // keyword_view returns positive and negative criteria together; negatives
     // carry no bid or quality score, so including them is always wrong.
@@ -115,21 +127,74 @@ describe("Ad Grant compliance", () => {
       );
     }
   });
-  it("checks enabled conversion actions rather than recent conversions", async () => {
-    const [check] = await runComplianceChecks(
-      clientWith([
-        {
-          conversionAction: {
-            name: "Signup",
-            status: "ENABLED",
-            type: "WEBPAGE",
-          },
-        },
-      ]),
-      { checks: ["conversion"], customerId: "123" }
-    );
-    expect(check?.passed).toBeTruthy();
-  });
+
+  it.each([
+    {
+      actions: [primaryCountedAction],
+      conversions: 0,
+      message: "Fewer than 1 conversion in the last 30 days",
+      name: "enabled primary actions but 0 conversions in 30 days",
+      passed: false,
+    },
+    {
+      actions: [{ ...primaryCountedAction, includeInConversionsMetric: false }],
+      conversions: 4,
+      message: "No enabled primary conversion action counts",
+      name: "conversions without a counted primary action",
+      passed: false,
+    },
+    {
+      actions: [{ ...primaryCountedAction, primaryForGoal: false }],
+      conversions: 4,
+      message: "No enabled primary conversion action counts",
+      name: "a secondary enabled action",
+      passed: false,
+    },
+    {
+      actions: [],
+      conversions: 0,
+      message: "No enabled conversion tracking detected",
+      name: "no enabled actions",
+      passed: false,
+    },
+    {
+      actions: [primaryCountedAction],
+      conversions: 1,
+      message: "1 enabled primary conversion action(s) and 1 conversion(s)",
+      name: "a counted primary action with a recent conversion",
+      passed: true,
+    },
+  ])(
+    "conversion check: $name",
+    async ({ actions, conversions, message, passed }) => {
+      const search = vi.fn<GoogleAdsClient["search"]>(async ({ query }) => ({
+        requestId: "req",
+        rows: query.includes("FROM conversion_action")
+          ? actions.map((conversionAction) => ({ conversionAction }))
+          : [{ customer: { id: "123" }, metrics: { conversions } }],
+      }));
+      const [check] = await runComplianceChecks(
+        { search } as unknown as GoogleAdsClient,
+        { checks: ["conversion"], customerId: "123" }
+      );
+
+      expect(check?.passed).toBe(passed);
+      expect(check?.severity).toBe(passed ? "info" : "error");
+      expect(check?.message).toContain(message);
+      // The former pass condition (enabled actions exist) stays as a detail.
+      expect(check?.details[0]).toBe(
+        `${actions.length} enabled conversion action(s)`
+      );
+      const queries = search.mock.calls.map(([request]) => request.query);
+      expect(queries).toContainEqual(
+        expect.stringContaining("WHERE conversion_action.status = 'ENABLED'")
+      );
+      expect(queries).toContainEqual(
+        expect.stringContaining("segments.date DURING LAST_30_DAYS")
+      );
+    }
+  );
+
   it.each(["ad-groups", "sitelinks"] as const)(
     "requires two %s per active campaign",
     async (name) => {
@@ -142,6 +207,7 @@ describe("Ad Grant compliance", () => {
       expect(check?.passed).toBeFalsy();
     }
   );
+
   it("computes CTR and quality offenders", async () => {
     const [ctr] = await runComplianceChecks(
       clientWith([{ metrics: { clicks: 4, impressions: 100 } }]),

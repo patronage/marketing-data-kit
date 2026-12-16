@@ -24,6 +24,15 @@ export interface LinkedInAdAccountUser {
   version?: { versionTag?: string };
 }
 
+/** One approved role the authenticated member holds on a LinkedIn Page. */
+export interface LinkedInOrganizationRole {
+  /** `urn:li:organization:<id>`. */
+  organization: string;
+  /** Such as ADMINISTRATOR, CONTENT_ADMINISTRATOR, or DIRECT_SPONSORED_CONTENT_POSTER. */
+  role: string;
+  state: string;
+}
+
 export const LINKEDIN_AD_ACCOUNT_STATUSES = [
   "ACTIVE",
   "CANCELED",
@@ -132,6 +141,7 @@ export type LinkedInTimeGranularity =
 
 export interface LinkedInAnalyticsElement {
   actionClicks?: number;
+  approximateMemberReach?: number;
   approximateUniqueImpressions?: number;
   clicks?: number;
   comments?: number;
@@ -150,6 +160,7 @@ export interface LinkedInAnalyticsElement {
   oneClickLeadFormOpens?: number;
   oneClickLeads?: number;
   opens?: number;
+  otherEngagements?: number;
   pivotValues?: string[];
   reactions?: number;
   shares?: number;
@@ -218,6 +229,25 @@ export const LINKEDIN_CAMPAIGN_GROUP_READ_STATUSES = [
 export type LinkedInCampaignGroupReadStatus =
   (typeof LINKEDIN_CAMPAIGN_GROUP_READ_STATUSES)[number];
 
+export const LINKEDIN_CAMPAIGN_GROUP_CREATE_STATUSES = [
+  "ACTIVE",
+  "DRAFT",
+] as const;
+
+export type LinkedInCampaignGroupCreateStatus =
+  (typeof LINKEDIN_CAMPAIGN_GROUP_CREATE_STATUSES)[number];
+
+export const LINKEDIN_CAMPAIGN_GROUP_UPDATE_STATUSES = [
+  "ACTIVE",
+  "ARCHIVED",
+  "DRAFT",
+  "PAUSED",
+  "PENDING_DELETION",
+] as const;
+
+export type LinkedInCampaignGroupUpdateStatus =
+  (typeof LINKEDIN_CAMPAIGN_GROUP_UPDATE_STATUSES)[number];
+
 export const LINKEDIN_CAMPAIGN_GROUP_SERVING_STATUSES = [
   "RUNNABLE",
   "STOPPED",
@@ -234,10 +264,18 @@ export type LinkedInCampaignGroupServingStatus =
 
 export interface LinkedInCampaign {
   account?: string;
+  associatedEntity?: string;
+  audienceExpansionEnabled?: boolean;
   campaignGroup?: string;
   costType?: string;
   creativeSelection?: string;
   dailyBudget?: LinkedInMoney;
+  /**
+   * The ad format the campaign serves, such as STANDARD_UPDATE (single image),
+   * SINGLE_VIDEO or CAROUSEL. LinkedIn may leave it unset until a creative
+   * exists.
+   */
+  format?: string;
   id: string;
   locale?: {
     country: string;
@@ -245,18 +283,36 @@ export interface LinkedInCampaign {
   };
   name: string;
   objectiveType?: string;
+  offsiteDeliveryEnabled?: boolean;
+  /** NONE is manual bidding, where `unitCost` caps each bid. */
+  optimizationTargetType?: string;
   pacingStrategy?: LinkedInCampaignPacingStrategy;
+  politicalIntent?: string;
   runSchedule?: { end?: number; start: number };
   servingStatuses?: LinkedInCampaignServingStatus[];
   status?: LinkedInCampaignReadStatus;
+  /** As LinkedIn returns it, in the versioned shape. */
+  targetingCriteria?: Record<string, unknown>;
   totalBudget?: LinkedInMoney;
   type?: string;
   unitCost?: { amount: string; currencyCode?: string };
 }
 
+/**
+ * A campaign group's budget optimization. Under the DYNAMIC strategy, the
+ * group's daily and total budgets are shared among its campaigns.
+ */
+export interface LinkedInCampaignGroupBudgetOptimization {
+  bidStrategy?: string;
+  budgetOptimizationStrategy?: string;
+}
+
 export interface LinkedInCampaignGroup {
   account?: string;
   backfilled?: boolean;
+  budgetOptimization?: LinkedInCampaignGroupBudgetOptimization;
+  /** Shared among the group's campaigns; LinkedIn allows it only under DYNAMIC. */
+  dailyBudget?: { amount: string; currencyCode?: string };
   id: string;
   name: string;
   runSchedule?: { end?: number; start: number };
@@ -313,6 +369,8 @@ export const LINKEDIN_CONVERSION_TYPES = [
   "OUTBOUND_CLICK",
   "CONTACT",
   "QUALIFIED_LEAD",
+  "MARKETING_QUALIFIED_LEAD",
+  "SALES_QUALIFIED_LEAD",
 ] as const;
 
 export type LinkedInConversionType = (typeof LINKEDIN_CONVERSION_TYPES)[number];
@@ -334,7 +392,7 @@ export interface GetLinkedInCampaignConversionInput {
 export interface CreateLinkedInCampaignGroupInput {
   name: string;
   runSchedule?: { end?: number; start: number };
-  status?: LinkedInCampaignStatus;
+  status?: LinkedInCampaignGroupCreateStatus;
 }
 
 export type LinkedInCampaignStatus =
@@ -350,9 +408,25 @@ export interface LinkedInMoney {
   currencyCode: string;
 }
 
+/**
+ * The legacy facet map. LinkedIn's versioned campaign API does not accept it;
+ * `createCampaign` converts it to {@link LinkedInCampaignTargetingCriteria}.
+ */
 export interface LinkedInTargetingCriteria {
   excludedTargetingFacets?: Record<string, string[]>;
   includedTargetingFacets?: Record<string, string[]>;
+}
+
+/**
+ * The versioned `targetingCriteria` LinkedIn's campaign API takes: every
+ * `include.and` clause must match, any facet value inside one `or` matches it,
+ * and `exclude.or` removes members matching any value. Facet keys are full
+ * `urn:li:adTargetingFacet:*` URNs.
+ * https://learn.microsoft.com/en-us/linkedin/marketing/integrations/ads/account-structure/create-and-manage-campaigns?view=li-lms-2026-06
+ */
+export interface LinkedInCampaignTargetingCriteria {
+  exclude?: { or: Record<string, string[]> };
+  include: { and: { or: Record<string, string[]> }[] };
 }
 
 export interface CreateLinkedInCampaignInput {
@@ -368,13 +442,31 @@ export interface CreateLinkedInCampaignInput {
   objectiveType?: string;
   offsiteDeliveryEnabled?: boolean;
   optimizationTargetType?: string;
+  /** Set on creation only; omitted, LinkedIn paces by the day's forecast. */
+  pacingStrategy?: LinkedInCampaignPacingStrategy;
+  /**
+   * The advertiser's political-advertising declaration. LinkedIn's campaign
+   * schema marks it required; omitted, the create request carries none.
+   */
+  politicalIntent?: LinkedInPoliticalIntent;
   runSchedule?: { end?: number; start: number };
   status?: LinkedInCampaignStatus;
-  targetingCriteria?: LinkedInTargetingCriteria;
+  targetingCriteria?:
+    | LinkedInCampaignTargetingCriteria
+    | LinkedInTargetingCriteria;
   totalBudget?: LinkedInMoney;
   type?: string;
   unitCost?: LinkedInMoney;
 }
+
+export const LINKEDIN_POLITICAL_INTENTS = [
+  "NOT_DECLARED",
+  "NOT_POLITICAL",
+  "POLITICAL",
+] as const;
+
+export type LinkedInPoliticalIntent =
+  (typeof LINKEDIN_POLITICAL_INTENTS)[number];
 
 export interface UpdateLinkedInCampaignInput {
   dailyBudget?: LinkedInMoney;
@@ -382,6 +474,20 @@ export interface UpdateLinkedInCampaignInput {
   runSchedule?: { end?: number; start?: number };
   status?: LinkedInCampaignStatus;
   totalBudget?: LinkedInMoney;
+  unitCost?: LinkedInMoney;
+}
+
+export interface UpdateLinkedInCampaignGroupInput {
+  name?: string;
+  runSchedule?: { end?: number; start?: number };
+  status?: LinkedInCampaignGroupUpdateStatus;
+  totalBudget?: LinkedInMoney;
+}
+
+export interface UpdateLinkedInCreativeInput {
+  content?: Record<string, unknown>;
+  intendedStatus?: LinkedInCreativeIntendedStatus;
+  name?: string;
 }
 
 export const LINKEDIN_CREATIVE_INTENDED_STATUSES = [
@@ -458,21 +564,73 @@ export interface LinkedInCreative {
 export interface ListLinkedInCreativesInput {
   campaignId: string;
   count?: number;
+  /** The cursor a previous page returned as `nextPageToken`. */
+  pageToken?: string;
   start?: number;
 }
 
 export interface LinkedInImageUploadInput {
   bytes: ArrayBuffer | ArrayBufferView;
   contentType: "image/gif" | "image/jpeg" | "image/png";
+  /**
+   * The image owner URN. Omitted, the ad account owns it; an image shown in an
+   * organization-authored ad post is owned by that organization.
+   */
+  owner?: string;
+}
+
+export interface LinkedInImageUploadReceipt {
+  contentLength: number;
+  contentSha256: string;
+  contentType: LinkedInImageUploadInput["contentType"];
+  imageUrn: string;
+  owner: string;
+  uploadUrl: string;
 }
 
 export interface CreateLinkedInCreativeInput {
-  account?: string;
   campaign: string;
   content?: { reference?: string } & Record<string, unknown>;
   intendedStatus?: string;
   reference?: string;
   status?: string;
+}
+
+export const LINKEDIN_CALL_TO_ACTION_LABELS = [
+  "APPLY",
+  "ATTEND",
+  "DOWNLOAD",
+  "JOIN",
+  "LEARN_MORE",
+  "REGISTER",
+  "REQUEST_DEMO",
+  "SEE_MORE",
+  "SIGN_UP",
+  "SUBSCRIBE",
+  "VIEW_QUOTE",
+] as const;
+
+export type LinkedInCallToActionLabel =
+  (typeof LINKEDIN_CALL_TO_ACTION_LABELS)[number];
+
+/**
+ * A single-image Sponsored Content creative created with its ad post in one
+ * `createInline` request. The post is a dark post: it never appears on the
+ * organization's Page feed.
+ */
+export interface CreateLinkedInInlineImageCreativeInput {
+  callToAction: LinkedInCallToActionLabel;
+  campaign: string;
+  /** The intro text above the image, in plain text; the client escapes it. */
+  commentary: string;
+  /** The headline under the image. */
+  headline: string;
+  imageUrn: string;
+  intendedStatus: "ACTIVE" | "DRAFT" | "PAUSED";
+  landingPageUrl: string;
+  /** The creative name shown in Campaign Manager. */
+  name: string;
+  organizationUrn: string;
 }
 
 export interface BoostLinkedInPostInput {
@@ -482,9 +640,13 @@ export interface BoostLinkedInPostInput {
   days?: number;
   objectiveType?: string;
   organizationUrn?: string;
+  /** The campaign's pacing strategy; omitted, the create request carries none. */
+  pacingStrategy?: LinkedInCampaignPacingStrategy;
   postUrn: string;
   status?: LinkedInCampaignStatus;
-  targetingCriteria?: LinkedInTargetingCriteria;
+  targetingCriteria?:
+    | LinkedInCampaignTargetingCriteria
+    | LinkedInTargetingCriteria;
   totalBudget?: number;
 }
 
@@ -522,6 +684,16 @@ export interface LinkedInLeadFormResponse {
   submittedAt?: number | string;
 }
 
+export type LinkedInLeadType =
+  | "SPONSORED"
+  | "EVENT"
+  | "COMPANY"
+  | "ORGANIZATION_PRODUCT";
+
+export type LinkedInLeadFormResponseOwner =
+  | { organization: string; sponsoredAccount?: never }
+  | { organization?: never; sponsoredAccount: string };
+
 export interface LinkedInOrganizationPost {
   commentary?: string;
   id: string;
@@ -530,10 +702,12 @@ export interface LinkedInOrganizationPost {
 
 export interface ListLeadFormResponsesInput {
   count?: number;
-  formId: string;
+  leadType?: LinkedInLeadType;
+  limitedToTestLeads?: boolean;
+  owner?: LinkedInLeadFormResponseOwner;
   start?: number;
-  submittedAfter?: number;
-  submittedBefore?: number;
+  submittedAtTimeRange?: { end?: number; start?: number };
+  versionedLeadGenFormUrn?: string;
 }
 
 export interface LinkedInPaging {
@@ -600,6 +774,8 @@ export interface SearchLinkedInTargetingEntitiesInput extends ListLinkedInTarget
 export interface LinkedInApiErrorBody {
   code?: string;
   details?: unknown;
+  /** LinkedIn's per-field validation errors, on a 400. */
+  errorDetails?: unknown;
   message?: string;
   serviceErrorCode?: number;
   status?: number;

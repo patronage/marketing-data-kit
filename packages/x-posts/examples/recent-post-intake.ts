@@ -1,9 +1,4 @@
 import { listRecentPosts } from "../src/index.js";
-import type { ListRecentPostsInput } from "../src/types.js";
-
-export function runRecentPostIntake(input: ListRecentPostsInput) {
-  return listRecentPosts(input);
-}
 
 /** Runs the intake contract without credentials or network access. */
 export function runSyntheticRecentPostIntake() {

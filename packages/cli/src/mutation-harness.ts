@@ -231,7 +231,7 @@ function resolveHarnessResult<TClient, TResult, TPrepared>(input: {
     : input.run(client, input.mode);
 }
 
-export function resolveMutationLifecycle(
+function resolveMutationLifecycle(
   mode: CliRunMode,
   validation: "local" | "provider"
 ): CliMutationLifecycle {
@@ -241,7 +241,7 @@ export function resolveMutationLifecycle(
   return validation === "provider" ? "provider-validated" : "local-planned";
 }
 
-export function renderMutationHarnessOutput(
+function renderMutationHarnessOutput(
   command: string,
   result: CliMutationHarnessResult<unknown>,
   format?: string,

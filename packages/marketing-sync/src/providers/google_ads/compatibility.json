@@ -1,0 +1,6 @@
+{
+  "imagePin": "airbyte/source-google-ads:6.1.0@sha256:dea39deedba0a095f60159d808dfb47fa778e304846396d2ab2f04c951b480ed",
+  "effectiveApi": "Google Ads API `v23`, per the upstream changelog entry for 5.0.0 (upgrade from `v20` to `v23`) with no later API bump through 6.1.0",
+  "deadline": "Google's published sunset schedule lists `v23` for February 2027.",
+  "source": "https://github.com/airbytehq/airbyte/blob/master/docs/integrations/sources/google-ads.md#changelog"
+}

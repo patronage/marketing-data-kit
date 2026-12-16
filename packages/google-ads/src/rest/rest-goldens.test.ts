@@ -25,7 +25,6 @@ describe("Google Ads REST client", () => {
       const fetchMock = vi.fn<typeof fetch>();
       const client = createGoogleAdsClient({
         auth: { getAccessToken: async () => "token" },
-        developerToken: "token",
         fetch: fetchMock,
       });
       await expect(
@@ -55,6 +54,7 @@ describe("Google Ads REST client", () => {
       expect(fetchMock).not.toHaveBeenCalled();
     }
   );
+
   it("preserves request evidence on provider errors", async () => {
     const fetchMock = vi.fn<typeof fetch>().mockResolvedValue(
       new Response("rejected", {
@@ -64,7 +64,6 @@ describe("Google Ads REST client", () => {
     );
     const client = createGoogleAdsClient({
       auth: { getAccessToken: async () => "access-token" },
-      developerToken: "developer-token",
       fetch: fetchMock,
     });
 
@@ -87,7 +86,6 @@ describe("Google Ads REST client", () => {
   ])("rejects malformed successful %s envelopes", async (operation, body) => {
     const client = createGoogleAdsClient({
       auth: { getAccessToken: async () => "access-token" },
-      developerToken: "developer-token",
       fetch: vi
         .fn<typeof fetch>()
         .mockResolvedValue(jsonResponse(body, "drift-1")),
@@ -111,7 +109,6 @@ describe("Google Ads REST client", () => {
   it("reads a zero-row search response, which omits the results array entirely", async () => {
     const client = createGoogleAdsClient({
       auth: { getAccessToken: async () => "access-token" },
-      developerToken: "developer-token",
       fetch: vi.fn<typeof fetch>().mockResolvedValue(
         jsonResponse(
           {
@@ -141,7 +138,6 @@ describe("Google Ads REST client", () => {
   it("reads a zero-row searchStream batch, which omits the results array", async () => {
     const client = createGoogleAdsClient({
       auth: { getAccessToken: async () => "access-token" },
-      developerToken: "developer-token",
       fetch: vi.fn<typeof fetch>().mockResolvedValue(
         jsonResponse(
           [
@@ -175,7 +171,6 @@ describe("Google Ads REST client", () => {
       .mockResolvedValue(jsonResponse({ results: [] }));
     const client = createGoogleAdsClient({
       auth: { getAccessToken: async () => "access-token" },
-      developerToken: "developer-token",
       fetch: fetchMock,
     });
 
@@ -201,7 +196,6 @@ describe("Google Ads REST client", () => {
     const client = createGoogleAdsClient({
       apiVersion: "v99",
       auth: { getAccessToken: async () => "access-token" },
-      developerToken: "developer-token",
       fetch: fetchMock,
       loginCustomerId: "999-888-7777",
     });
@@ -220,7 +214,6 @@ describe("Google Ads REST client", () => {
         headers: {
           authorization: "Bearer access-token",
           "content-type": "application/json",
-          "developer-token": "developer-token",
           "login-customer-id": "9998887777",
         },
         method: "POST",
@@ -241,7 +234,6 @@ describe("Google Ads REST client", () => {
     const client = createGoogleAdsClient({
       apiVersion: "v99",
       auth: { getAccessToken: async () => "access-token" },
-      developerToken: "developer-token",
       fetch: fetchMock,
     });
 
@@ -267,7 +259,6 @@ describe("Google Ads REST client", () => {
     const client = createGoogleAdsClient({
       apiVersion: "v99",
       auth: { getAccessToken: async () => "access-token" },
-      developerToken: "developer-token",
       fetch: fetchMock,
     });
 
@@ -295,7 +286,6 @@ describe("Google Ads REST client", () => {
     const client = createGoogleAdsClient({
       apiVersion: "v99",
       auth: { getAccessToken: async () => "token" },
-      developerToken: "developer-token",
       fetch: fetchMock,
     });
 
@@ -333,7 +323,6 @@ describe("Google Ads REST client", () => {
     const client = createGoogleAdsClient({
       apiVersion: "v99",
       auth: { getAccessToken: async () => "token" },
-      developerToken: "developer-token",
       fetch: fetchMock,
     });
 
@@ -363,7 +352,6 @@ describe("Google Ads REST client", () => {
         headers: {
           authorization: "Bearer token",
           "content-type": "application/json",
-          "developer-token": "developer-token",
         },
         method: "POST",
       }
@@ -413,7 +401,6 @@ describe("Google Ads REST client", () => {
     const client = createGoogleAdsClient({
       apiVersion: "v99",
       auth: { getAccessToken: async () => "token" },
-      developerToken: "developer-token",
       fetch: fetchMock,
     });
 
@@ -514,7 +501,6 @@ describe("Google Ads REST client", () => {
     const client = createGoogleAdsClient({
       apiVersion: "v99",
       auth: { getAccessToken: async () => "token" },
-      developerToken: "developer-token",
       fetch: fetchMock,
     });
 
@@ -553,7 +539,6 @@ describe("Google Ads REST client", () => {
     const client = createGoogleAdsClient({
       apiVersion: "v99",
       auth: { getAccessToken: async () => "token" },
-      developerToken: "developer-token",
       fetch: fetchMock,
     });
     const campaignBudgetMappings = [
@@ -623,7 +608,6 @@ describe("Google Ads REST client", () => {
     const client = createGoogleAdsClient({
       apiVersion: "v99",
       auth: { getAccessToken: async () => "token" },
-      developerToken: "developer-token",
       fetch: fetchMock,
     });
 

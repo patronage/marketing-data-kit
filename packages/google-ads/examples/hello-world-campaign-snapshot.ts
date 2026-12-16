@@ -1,5 +1,4 @@
 import { microsToCurrency } from "../src/core/index.js";
-import type { GoogleAdsRow } from "../src/core/index.js";
 import { createGoogleAdsClient } from "../src/index.js";
 import type { GoogleAdsClient } from "../src/index.js";
 
@@ -33,7 +32,7 @@ export async function fetchCampaignSnapshot(
     customerId: requestedCustomerId,
     query: campaignSnapshotQuery,
   });
-  const [row] = result.rows as GoogleAdsRow[];
+  const [row] = result.rows;
   const campaign = record(row?.campaign);
   const customer = record(row?.customer);
   const metrics = record(row?.metrics);
@@ -59,7 +58,6 @@ function createSyntheticClient() {
         return Promise.resolve("synthetic-access-token");
       },
     },
-    developerToken: "synthetic-developer-token",
     fetch: (_url, init) => {
       const body = JSON.parse(String(init?.body ?? "{}")) as { query?: string };
       if (!body.query?.includes("FROM campaign")) {

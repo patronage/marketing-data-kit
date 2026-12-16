@@ -1,4 +1,10 @@
 export { MetaAdsApiError } from "./internal/meta-ads-api-error.js";
+export { MetaAdsDeadlineError } from "./internal/meta-ads-deadline-error.js";
+export { MetaAdsRateLimitError } from "./internal/meta-ads-rate-limit-error.js";
+export {
+  isMetaRateLimitCode,
+  type MetaRateLimitPolicy,
+} from "./internal/rate-limit.js";
 export {
   MetaAdsContractDriftError,
   type MetaAdsContractDriftEvidence,
@@ -8,7 +14,7 @@ export {
   type MetaAdsAmbiguousWriteEvidence,
 } from "./internal/meta-ads-ambiguous-write-error.js";
 export {
-  buildBoostPostPlan,
+  buildMetaPostCampaignPlan,
   createMetaAdsClient,
   extractAdPreviewUrl,
   type ApplyAdLabelsInput,
@@ -20,9 +26,17 @@ export {
   type FindCampaignByNameInput,
   type GenerateAdCreativePreviewsInput,
   type GetAdPreviewsInput,
+  type GetInstagramMediaInput,
+  type GetPageInput,
+  type GetPagePostInput,
+  type GetAdInput,
+  type GetAdCreativeInput,
+  type GetAdSetInput,
+  type GetCampaignInput,
   type GetAsyncInsightsJobInput,
   type GetAsyncInsightsJobResultsInput,
   type GetInsightsInput,
+  type GetLeadFormPageInput,
   type GetLeadsInput,
   type ListAdAccountActivitiesInput,
   type ListAdTargetingSentenceLinesInput,
@@ -39,10 +53,29 @@ export {
   type UnshareCustomAudienceInput,
 } from "./internal/meta-ads-client.js";
 export {
+  checkMetaWriteReadiness,
+  type CheckMetaWriteReadinessInput,
+  type MetaWriteReadiness,
+  type MetaWriteReadinessCheck,
+  type MetaWriteReadinessCheckName,
+  type MetaWriteReadinessClient,
+  type MetaWriteReadinessStatus,
+} from "./internal/write-readiness.js";
+export {
+  META_BOOST_CALL_TO_ACTION_TYPES,
+  META_BOOST_OPTIMIZATION_GOALS,
+  META_LINK_CALL_TO_ACTION_TYPES,
+} from "./internal/boost-options.js";
+export {
   DEFAULT_META_GRAPH_API_VERSION,
   type MetaGraphApiVersionPolicy,
   META_GRAPH_API_VERSION_POLICY,
 } from "./internal/provider-version.js";
+export { assertLookalikeTakesNoLocation } from "./internal/lookalike-location.js";
+export {
+  META_REMOVED_PLACEMENTS,
+  removedMetaPlacement,
+} from "./internal/removed-placements.js";
 export {
   META_ADS_READ_VERIFICATION_MATRIX,
   type MetaAdsReadCanaryOperation,
@@ -58,9 +91,6 @@ export type {
   AudienceSchemaField,
   AudienceUploadSession,
   AudienceUserValue,
-  BoostPostInput,
-  BoostPostPlan,
-  BoostPostResult,
   CampaignSummary,
   ConversionActionSource,
   ConversionEvent,
@@ -87,6 +117,10 @@ export type {
   LeadRecord,
   LongLivedUserTokenResult,
   ManagedPageInfo,
+  MetaAd,
+  MetaAdCreative,
+  MetaAdSet,
+  MetaCampaign,
   MetaAdAccount,
   MetaAdAccountActivity,
   MetaAdAccountStatus,
@@ -94,6 +128,10 @@ export type {
   MetaAdCreativeAssetFeedFormat,
   MetaAdCreativeAssetLabel,
   MetaAdCreativeAuthorizationCategory,
+  MetaAdCreativeCallToAction,
+  MetaBoostCallToActionType,
+  MetaBoostObjective,
+  MetaBoostOptimizationGoal,
   MetaAdCreativeImageAsset,
   MetaAdCreativeLinkUrlAsset,
   MetaAdCreativeObjectStorySpec,
@@ -124,8 +162,29 @@ export type {
   MetaMediaUploadBytes,
   MetaMutationIdResult,
   MetaMutationSuccessResult,
+  MetaMutationUpdateResult,
+  MetaAdAccountInstagramAccount,
+  MetaPageAccess,
+  MetaTokenPermission,
+  MetaInstagramMedia,
+  MetaPageInstagramAccount,
+  MetaLeadFormPage,
+  MetaLeadFormQuestions,
+  MetaPagePost,
+  MetaPostCampaignAdPlan,
+  MetaPostCampaignInput,
+  MetaPostCampaignPlan,
+  MetaPostCampaignPostInput,
+  MetaPostCampaignResult,
   MetaOptimizationGoal,
   MetaTargetingSentenceLine,
+  MetaValidateCreateInput,
+  MetaValidationResult,
+  MetaAdImage,
+  MetaAdVideo,
+  MetaBudgetSchedule,
+  MetaCampaignBudgetState,
+  MetaBidStrategy,
   MetaTargetingSpec,
   ReachEstimateInput,
   ReachEstimateResult,

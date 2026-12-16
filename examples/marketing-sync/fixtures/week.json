@@ -1,0 +1,88 @@
+{
+  "paid": [
+    {
+      "platform": "google_ads",
+      "clicks": 1274,
+      "impressions": 25900,
+      "spend_usd": 903
+    },
+    {
+      "platform": "meta_ads",
+      "clicks": 854,
+      "impressions": 39760,
+      "spend_usd": 623
+    },
+    {
+      "platform": "tiktok_ads",
+      "clicks": 398,
+      "impressions": 17915,
+      "spend_usd": 480.08
+    },
+    {
+      "platform": "microsoft_ads",
+      "clicks": 228,
+      "impressions": 11200,
+      "spend_usd": 364
+    },
+    {
+      "platform": "linkedin_ads",
+      "clicks": 371,
+      "impressions": 19600,
+      "spend_usd": 602
+    }
+  ],
+  "organic": [
+    {
+      "query": "demo outfitters",
+      "clicks": 196,
+      "impressions": 4305
+    },
+    {
+      "query": "demo rain jacket",
+      "clicks": 161,
+      "impressions": 3465
+    },
+    {
+      "query": "demo trail shoes",
+      "clicks": 126,
+      "impressions": 2625
+    }
+  ],
+  "daily": [
+    {
+      "day": "2026-11-01",
+      "paid_clicks": 385,
+      "organic_clicks": 51
+    },
+    {
+      "day": "2026-11-02",
+      "paid_clicks": 397,
+      "organic_clicks": 57
+    },
+    {
+      "day": "2026-11-03",
+      "paid_clicks": 430,
+      "organic_clicks": 63
+    },
+    {
+      "day": "2026-11-04",
+      "paid_clicks": 428,
+      "organic_clicks": 69
+    },
+    {
+      "day": "2026-11-05",
+      "paid_clicks": 467,
+      "organic_clicks": 75
+    },
+    {
+      "day": "2026-11-06",
+      "paid_clicks": 484,
+      "organic_clicks": 81
+    },
+    {
+      "day": "2026-11-07",
+      "paid_clicks": 534,
+      "organic_clicks": 87
+    }
+  ]
+}

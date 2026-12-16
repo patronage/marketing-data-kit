@@ -1,0 +1,29 @@
+{
+  "connectionFinalSchemas": {
+    "google_ads_default": "t_tenant_alpha__airbyte_google_ads",
+    "google_search_console_default": "t_tenant_alpha__airbyte_google_search_console",
+    "meta_ads_metadata": "t_tenant_alpha__airbyte_meta_ads_metadata",
+    "meta_ads_performance": "t_tenant_alpha__airbyte_meta_ads_performance"
+  },
+  "connectionRawSchemas": {
+    "google_ads_default": "t_tenant_alpha__airbyte_raw_google_ads",
+    "google_search_console_default": "t_tenant_alpha__airbyte_raw_google_search_console",
+    "meta_ads_metadata": "t_tenant_alpha__airbyte_raw_meta_ads_metadata",
+    "meta_ads_performance": "t_tenant_alpha__airbyte_raw_meta_ads_performance"
+  },
+  "controlSchema": "t_tenant_alpha__ads_sync",
+  "provisioningLockKey": "t_tenant_alpha-ads-sync-tenant-schemas",
+  "reportingSchema": "t_tenant_alpha__ads_sync_reporting",
+  "reportingViewRelations": {
+    "ads_ad_context": "t_tenant_alpha__ads_sync_reporting.ads_ad_context",
+    "ads_ad_daily": "t_tenant_alpha__ads_sync_reporting.ads_ad_daily",
+    "ads_campaign_daily": "t_tenant_alpha__ads_sync_reporting.ads_campaign_daily",
+    "ads_group_daily": "t_tenant_alpha__ads_sync_reporting.ads_group_daily",
+    "google_ads_keyword_daily": "t_tenant_alpha__ads_sync_reporting.google_ads_keyword_daily",
+    "google_ads_search_term_daily": "t_tenant_alpha__ads_sync_reporting.google_ads_search_term_daily",
+    "gsc_query_page_daily": "t_tenant_alpha__ads_sync_reporting.gsc_query_page_daily",
+    "meta_ad_creative_context": "t_tenant_alpha__ads_sync_reporting.meta_ad_creative_context"
+  },
+  "schemaName": "t_tenant_alpha__role",
+  "schemaPrefix": "t_tenant_alpha"
+}

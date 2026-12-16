@@ -1,0 +1,24 @@
+# Synthetic source image for the Ads Sync seam exit proof (#2512). It is
+# copied into a temporary image context and never built.
+FROM example/source-synthetic-ads:0.0.1@sha256:0000000000000000000000000000000000000000000000000000000000000000
+
+USER root
+WORKDIR /airbyte/integration_code
+
+COPY airbyte-source-server.py /app/airbyte-source-server.py
+# A build patch travels inside the Dockerfile, as the Wrangler build rule
+# requires (ADR 0070, 2026-11-30 amendment). The generator writes the body
+# from patch-synthetic-manifest.py.
+# ads-sync-inline: patch-synthetic-manifest.py
+COPY <<'ADS_SYNC_INLINE_EOF' /app/patch-synthetic-manifest.py
+"""A build patch the synthetic Dockerfile copies (#2512). Never run."""
+ADS_SYNC_INLINE_EOF
+
+ENV AIRBYTE_CONNECTOR_COMMAND="/entrypoint.sh"
+ENV AIRBYTE_CONNECTOR_IMAGE="example/source-synthetic-ads:0.0.1@sha256:0000000000000000000000000000000000000000000000000000000000000000"
+ENV AIRBYTE_CONNECTOR_SERVICE="airbyte-synthetic-ads-source"
+
+USER airbyte
+
+EXPOSE 8080
+ENTRYPOINT ["python3", "/app/airbyte-source-server.py"]

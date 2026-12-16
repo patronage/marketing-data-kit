@@ -1,0 +1,284 @@
+[
+  {
+    "config": "template",
+    "name": "no window",
+    "output": {
+      "authorization": {
+        "auth_type": "Client"
+      },
+      "custom_reports_array": [
+        {
+          "dimensions": [
+            "query",
+            "page"
+          ],
+          "name": "search_analytics_query_page"
+        }
+      ],
+      "data_state": "final",
+      "end_date": "2026-11-07",
+      "site_urls": [
+        "sc-domain:example.invalid",
+        "https://www.example.invalid/"
+      ],
+      "start_date": "2026-11-01"
+    }
+  },
+  {
+    "config": "hand-written",
+    "name": "no window",
+    "output": {
+      "end_date": "2026-02-01",
+      "site_urls": [
+        "sc-domain:example.invalid"
+      ],
+      "start_date": "2026-01-01"
+    }
+  },
+  {
+    "config": "empty catalog",
+    "name": "no window",
+    "output": {
+      "end_date": "2026-02-01",
+      "site_urls": [
+        "sc-domain:example.invalid"
+      ],
+      "start_date": "2026-01-01"
+    }
+  },
+  {
+    "config": "template",
+    "name": "start only",
+    "output": {
+      "authorization": {
+        "auth_type": "Client"
+      },
+      "custom_reports_array": [
+        {
+          "dimensions": [
+            "query",
+            "page"
+          ],
+          "name": "search_analytics_query_page"
+        }
+      ],
+      "data_state": "final",
+      "end_date": "2026-11-07",
+      "site_urls": [
+        "sc-domain:example.invalid",
+        "https://www.example.invalid/"
+      ],
+      "start_date": "2026-10-01"
+    }
+  },
+  {
+    "config": "hand-written",
+    "name": "start only",
+    "output": {
+      "end_date": "2026-02-01",
+      "site_urls": [
+        "sc-domain:example.invalid"
+      ],
+      "start_date": "2026-10-01"
+    }
+  },
+  {
+    "config": "empty catalog",
+    "name": "start only",
+    "output": {
+      "end_date": "2026-02-01",
+      "site_urls": [
+        "sc-domain:example.invalid"
+      ],
+      "start_date": "2026-10-01"
+    }
+  },
+  {
+    "config": "template",
+    "name": "seven days",
+    "output": {
+      "authorization": {
+        "auth_type": "Client"
+      },
+      "custom_reports_array": [
+        {
+          "dimensions": [
+            "query",
+            "page"
+          ],
+          "name": "search_analytics_query_page"
+        }
+      ],
+      "data_state": "final",
+      "end_date": "2026-10-07",
+      "site_urls": [
+        "sc-domain:example.invalid",
+        "https://www.example.invalid/"
+      ],
+      "start_date": "2026-10-01"
+    }
+  },
+  {
+    "config": "hand-written",
+    "name": "seven days",
+    "output": {
+      "end_date": "2026-10-07",
+      "site_urls": [
+        "sc-domain:example.invalid"
+      ],
+      "start_date": "2026-10-01"
+    }
+  },
+  {
+    "config": "empty catalog",
+    "name": "seven days",
+    "output": {
+      "end_date": "2026-10-07",
+      "site_urls": [
+        "sc-domain:example.invalid"
+      ],
+      "start_date": "2026-10-01"
+    }
+  },
+  {
+    "config": "template",
+    "name": "one day",
+    "output": {
+      "authorization": {
+        "auth_type": "Client"
+      },
+      "custom_reports_array": [
+        {
+          "dimensions": [
+            "query",
+            "page"
+          ],
+          "name": "search_analytics_query_page"
+        }
+      ],
+      "data_state": "final",
+      "end_date": "2026-10-01",
+      "site_urls": [
+        "sc-domain:example.invalid",
+        "https://www.example.invalid/"
+      ],
+      "start_date": "2026-09-30"
+    }
+  },
+  {
+    "config": "hand-written",
+    "name": "one day",
+    "output": {
+      "end_date": "2026-10-01",
+      "site_urls": [
+        "sc-domain:example.invalid"
+      ],
+      "start_date": "2026-09-30"
+    }
+  },
+  {
+    "config": "empty catalog",
+    "name": "one day",
+    "output": {
+      "end_date": "2026-10-01",
+      "site_urls": [
+        "sc-domain:example.invalid"
+      ],
+      "start_date": "2026-09-30"
+    }
+  },
+  {
+    "config": "template",
+    "name": "timestamps",
+    "output": {
+      "authorization": {
+        "auth_type": "Client"
+      },
+      "custom_reports_array": [
+        {
+          "dimensions": [
+            "query",
+            "page"
+          ],
+          "name": "search_analytics_query_page"
+        }
+      ],
+      "data_state": "final",
+      "end_date": "2026-10-07",
+      "site_urls": [
+        "sc-domain:example.invalid",
+        "https://www.example.invalid/"
+      ],
+      "start_date": "2026-10-01"
+    }
+  },
+  {
+    "config": "hand-written",
+    "name": "timestamps",
+    "output": {
+      "end_date": "2026-10-07",
+      "site_urls": [
+        "sc-domain:example.invalid"
+      ],
+      "start_date": "2026-10-01"
+    }
+  },
+  {
+    "config": "empty catalog",
+    "name": "timestamps",
+    "output": {
+      "end_date": "2026-10-07",
+      "site_urls": [
+        "sc-domain:example.invalid"
+      ],
+      "start_date": "2026-10-01"
+    }
+  },
+  {
+    "config": "template",
+    "name": "meta override",
+    "output": {
+      "authorization": {
+        "auth_type": "Client"
+      },
+      "custom_reports_array": [
+        {
+          "dimensions": [
+            "query",
+            "page"
+          ],
+          "name": "search_analytics_query_page"
+        }
+      ],
+      "data_state": "final",
+      "end_date": "2026-10-07",
+      "site_urls": [
+        "sc-domain:example.invalid",
+        "https://www.example.invalid/"
+      ],
+      "start_date": "2026-10-01"
+    }
+  },
+  {
+    "config": "hand-written",
+    "name": "meta override",
+    "output": {
+      "end_date": "2026-10-07",
+      "site_urls": [
+        "sc-domain:example.invalid"
+      ],
+      "start_date": "2026-10-01"
+    }
+  },
+  {
+    "config": "empty catalog",
+    "name": "meta override",
+    "output": {
+      "end_date": "2026-10-07",
+      "site_urls": [
+        "sc-domain:example.invalid"
+      ],
+      "start_date": "2026-10-01"
+    }
+  }
+]

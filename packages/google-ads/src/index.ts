@@ -21,10 +21,38 @@ export type {
 export {
   createGoogleAdsClient,
   DEFAULT_GOOGLE_ADS_API_VERSION,
+  GOOGLE_ADS_API_VERSION_POLICY,
+  type GoogleAdsApiVersionPolicy,
   GoogleAdsContractError,
   GoogleAdsRequestError,
 } from "./rest/index.js";
 export {
+  checkGoogleAdsWriteReadiness,
+  type CheckGoogleAdsWriteReadinessInput,
+  type GoogleAdsWriteReadiness,
+  type GoogleAdsWriteReadinessCheck,
+  type GoogleAdsWriteReadinessCheckName,
+  type GoogleAdsWriteReadinessStatus,
+} from "./write-readiness.js";
+export {
   runGoogleAdsReadCanary,
   type GoogleAdsReadCanaryResult,
 } from "./canary/index.js";
+export {
+  assertGoogleAdsMutationPlanFingerprint,
+  createGoogleAdsMutationPlan,
+  googleAdsMutationPlanEffectKey,
+  googleAdsMutationEffectKey,
+  googleAdsMutationOperationKindSchema,
+  googleAdsMutationOperationSchema,
+  googleAdsMutationPlanSchema,
+  googleAdsMutationSourceSchema,
+  googleAdsTargetAccountSchema,
+  type GoogleAdsMutationOperation,
+  type GoogleAdsMutationOperationKind,
+  type GoogleAdsMutationPlan,
+  type GoogleAdsMutationPlanInput,
+  type GoogleAdsMutationReceipt,
+  type GoogleAdsMutationSource,
+  type GoogleAdsTargetAccount,
+} from "./mutation-plan.js";

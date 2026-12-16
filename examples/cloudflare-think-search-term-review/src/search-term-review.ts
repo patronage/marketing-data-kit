@@ -24,7 +24,7 @@ export type SearchTermReviewInput = z.output<
   typeof searchTermReviewInputSchema
 >;
 
-export interface NegativeKeywordRecommendation {
+interface NegativeKeywordRecommendation {
   evidence: {
     clicks: number;
     conversions: number;
@@ -36,14 +36,14 @@ export interface NegativeKeywordRecommendation {
   text: string;
 }
 
-export interface NegativeKeywordValidation {
+interface NegativeKeywordValidation {
   mode: "validate";
   operationCount: number;
   requestId: string | null;
   validateOnly: true;
 }
 
-export type SearchTermReviewStatus = "approved" | "draft" | "reviewed";
+type SearchTermReviewStatus = "approved" | "draft" | "reviewed";
 
 export interface SearchTermReview {
   account: {
@@ -195,7 +195,6 @@ export function createDemoGoogleAdsClient(): GoogleAdsClient {
     auth: {
       getAccessToken: async () => "example-access-token",
     },
-    developerToken: "example-developer-token",
     fetch: fakeGoogleAdsFetch,
   });
 }

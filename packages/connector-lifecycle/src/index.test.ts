@@ -196,3 +196,52 @@ describe("connector mutation lifecycle conformance", () => {
     );
   });
 });
+
+describe("approved publication verification", () => {
+  it("requires independent readback for every touched resource before a receipt authorizes applied history", async () => {
+    const { assertVerifiedMutationReceipt } = await import("./index.js");
+    const planned = createPlannedMutationReceipt({
+      operationId: "synthetic",
+      operationKind: "rsa-bundle",
+      provider: "google-ads",
+      planFingerprint: await fingerprintMutationPlan({ synthetic: true }),
+    });
+    const executed = recordMutationExecution(
+      recordProviderValidation(planned, { providerRequestId: "validate" }),
+      { providerRequestId: "execute" }
+    );
+    expect(() => assertVerifiedMutationReceipt(executed)).toThrow(
+      "independent provider verification"
+    );
+    executed.verification = {
+      approvalReference: "approval",
+      priorState: {},
+      expectedResourceCount: 2,
+      resources: [
+        {
+          resourceName: "customers/1234567890/ads/1",
+          requestId: "read-copy",
+          result: [],
+        },
+      ],
+      status: "succeeded",
+    };
+    expect(() => assertVerifiedMutationReceipt(executed)).toThrow(
+      "every resource"
+    );
+    executed.verification.resources.push({
+      resourceName: "customers/1234567890/adGroupAds/2~1",
+      requestId: "read-status",
+      result: [],
+    });
+    expect(() => assertVerifiedMutationReceipt(executed)).not.toThrow();
+    const [firstReadback, secondReadback] = executed.verification.resources;
+    if (!firstReadback || !secondReadback) {
+      throw new Error("Missing fixture evidence.");
+    }
+    secondReadback.requestId = "";
+    expect(() => assertVerifiedMutationReceipt(executed)).toThrow(
+      "every resource"
+    );
+  });
+});

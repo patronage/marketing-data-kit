@@ -1,0 +1,168 @@
+{
+  "accessTokenSourceConfigProviders": [
+    "google_search_console",
+    "meta_ads"
+  ],
+  "defaultFinalDataLagDays": {
+    "google_ads": 2,
+    "google_search_console": 3,
+    "meta_ads": 3
+  },
+  "historicalComparisonStabilityPolicies": {
+    "google_ads": {
+      "minStableDays": 30,
+      "name": "google_ads_conversion_lag"
+    },
+    "google_search_console": {
+      "minStableDays": 7,
+      "name": "google_search_console_data_finalization"
+    },
+    "meta_ads": {
+      "minStableDays": 28,
+      "name": "meta_ads_attribution_restatement"
+    }
+  },
+  "historicalProviderApiReadSpecs": {
+    "google_ads": {
+      "entity": "campaign",
+      "metrics": [
+        "impressions",
+        "clicks",
+        "spend",
+        "conversions",
+        "conversionsValue"
+      ],
+      "notes": "Read campaign/day metrics from Google Ads over stable historical windows matching ads_sync_reporting.ads_campaign_daily.",
+      "reportingTimeZone": null,
+      "rowLimit": null,
+      "stableWindowGuidance": "Choose windows old enough for conversion lag to settle; document any accepted conversion restatement deltas."
+    },
+    "google_search_console": {
+      "entity": "query_page",
+      "metrics": [
+        "impressions",
+        "clicks",
+        "ctr",
+        "position"
+      ],
+      "notes": "Read one bounded Search Analytics request per property and search type with the date, query, and page dimensions, matching ads_sync_reporting.gsc_query_page_daily. Dates are Pacific reporting dates and are never converted. Organic rows have no spend or conversion metrics. Declare a source limitation whenever a paginated response reaches rowLimit, the provider withholds anonymized queries, or the interval is only partly covered.",
+      "reportingTimeZone": "America/Los_Angeles",
+      "rowLimit": 25000,
+      "stableWindowGuidance": "Choose windows at least 7 days old so Google's 2-3 day Search Analytics finalization lag has settled."
+    },
+    "meta_ads": {
+      "entity": "campaign",
+      "metrics": [
+        "impressions",
+        "clicks",
+        "spend",
+        "conversions",
+        "conversionsValue"
+      ],
+      "notes": "Read campaign-level Insights by date_start over stable historical windows matching ads_sync_reporting.ads_campaign_daily.",
+      "reportingTimeZone": null,
+      "rowLimit": null,
+      "stableWindowGuidance": "Choose windows outside Meta attribution restatement periods; document any accepted attribution-window deltas."
+    }
+  },
+  "managedSecretNames": [
+    "ADS_SYNC_RUNNER_TOKEN",
+    "POSTGRES_DESTINATION_CONFIG_JSON",
+    "GOOGLE_ADS_SOURCE_CONFIG_JSON",
+    "GOOGLE_ADS_SOURCE_STATE_JSON",
+    "GOOGLE_SEARCH_CONSOLE_SOURCE_CONFIG_JSON",
+    "GOOGLE_SEARCH_CONSOLE_SOURCE_STATE_JSON",
+    "META_ADS_SOURCE_CONFIG_JSON",
+    "META_ADS_SOURCE_STATE_JSON"
+  ],
+  "providerDefinitions": {
+    "google_ads": {
+      "defaultAirbyteSchema": "airbyte_google_ads",
+      "displayName": "Google Ads",
+      "sourceConfigSecret": "GOOGLE_ADS_SOURCE_CONFIG_JSON",
+      "stateSecret": "GOOGLE_ADS_SOURCE_STATE_JSON",
+      "streamName": "campaign_daily_performance"
+    },
+    "google_search_console": {
+      "defaultAirbyteSchema": "airbyte_google_search_console",
+      "displayName": "Google Search Console",
+      "sourceConfigSecret": "GOOGLE_SEARCH_CONSOLE_SOURCE_CONFIG_JSON",
+      "stateSecret": "GOOGLE_SEARCH_CONSOLE_SOURCE_STATE_JSON",
+      "streamName": "search_analytics_query_page"
+    },
+    "meta_ads": {
+      "defaultAirbyteSchema": "airbyte_meta_ads",
+      "displayName": "Meta Ads",
+      "sourceConfigSecret": "META_ADS_SOURCE_CONFIG_JSON",
+      "stateSecret": "META_ADS_SOURCE_STATE_JSON",
+      "streamName": "customcampaign_daily_performance"
+    }
+  },
+  "supportedImageVersions": {
+    "destination": "airbyte/destination-postgres:3.0.13@sha256:0b310bd46ba0e006757ea3dc1d3b8ef8e3bcf51c3a96f5460a836653b5ac4f4c",
+    "google_ads": "airbyte/source-google-ads:6.1.0@sha256:dea39deedba0a095f60159d808dfb47fa778e304846396d2ab2f04c951b480ed",
+    "google_search_console": "airbyte/source-google-search-console:2.1.9@sha256:3ee78d227a25ec01a31b9f131b1b8d80afd6e3aaf0c0c2f1b09c7973190465b3",
+    "meta_ads": "airbyte/source-facebook-marketing:5.2.11@sha256:4d6c916b29862ded4b5b94feea0b8ef75899f34c364e4884312e50414b6d447c"
+  },
+  "supportedProviderDefinitions": {
+    "google_ads": {
+      "backfillPolicy": {
+        "maxWindowsPerRun": 8,
+        "windowStepDays": 7
+      },
+      "defaultAirbyteSchema": "airbyte_google_ads",
+      "displayName": "Google Ads",
+      "id": "google_ads",
+      "rateLimitPolicy": {},
+      "reportingViews": [
+        "ads_sync_reporting.ads_campaign_daily",
+        "ads_sync_reporting.ads_group_daily",
+        "ads_sync_reporting.ads_ad_daily",
+        "ads_sync_reporting.ads_ad_context",
+        "ads_sync_reporting.google_ads_keyword_daily",
+        "ads_sync_reporting.google_ads_search_term_daily"
+      ],
+      "sourceImage": "airbyte/source-google-ads:6.1.0@sha256:dea39deedba0a095f60159d808dfb47fa778e304846396d2ab2f04c951b480ed"
+    },
+    "google_search_console": {
+      "backfillPolicy": {
+        "maxWindowsPerRun": 4,
+        "windowStepDays": 30
+      },
+      "defaultAirbyteSchema": "airbyte_google_search_console",
+      "displayName": "Google Search Console",
+      "id": "google_search_console",
+      "rateLimitPolicy": {},
+      "reportingViews": [
+        "ads_sync_reporting.gsc_query_page_daily"
+      ],
+      "sourceImage": "airbyte/source-google-search-console:2.1.9@sha256:3ee78d227a25ec01a31b9f131b1b8d80afd6e3aaf0c0c2f1b09c7973190465b3"
+    },
+    "meta_ads": {
+      "backfillPolicy": {
+        "maxWindowsPerRun": 4,
+        "windowStepDays": 3
+      },
+      "defaultAirbyteSchema": "airbyte_meta_ads",
+      "displayName": "Meta Ads",
+      "id": "meta_ads",
+      "rateLimitPolicy": {
+        "cooldownSeconds": 3600,
+        "stopOnCode": 17
+      },
+      "reportingViews": [
+        "ads_sync_reporting.ads_campaign_daily",
+        "ads_sync_reporting.ads_group_daily",
+        "ads_sync_reporting.ads_ad_daily",
+        "ads_sync_reporting.ads_ad_context",
+        "ads_sync_reporting.meta_ad_creative_context"
+      ],
+      "sourceImage": "airbyte/source-facebook-marketing:5.2.11@sha256:4d6c916b29862ded4b5b94feea0b8ef75899f34c364e4884312e50414b6d447c"
+    }
+  },
+  "supportedProviders": [
+    "google_ads",
+    "google_search_console",
+    "meta_ads"
+  ]
+}

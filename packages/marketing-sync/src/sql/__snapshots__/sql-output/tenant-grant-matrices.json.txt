@@ -1,0 +1,164 @@
+{
+  "matrices": {
+    "connection": [
+      {
+        "principal": "airbyteWriter",
+        "schema": "t_tenant_alpha__airbyte_google_ads",
+        "schemaPrivileges": [
+          "USAGE",
+          "CREATE"
+        ],
+        "selectOnAllTables": false
+      },
+      {
+        "principal": "airbyteWriter",
+        "schema": "t_tenant_alpha__airbyte_raw_google_ads",
+        "schemaPrivileges": [
+          "USAGE",
+          "CREATE"
+        ],
+        "selectOnAllTables": false
+      },
+      {
+        "principal": "airbyteWriter",
+        "schema": "t_tenant_alpha__airbyte_google_search_console",
+        "schemaPrivileges": [
+          "USAGE",
+          "CREATE"
+        ],
+        "selectOnAllTables": false
+      },
+      {
+        "principal": "airbyteWriter",
+        "schema": "t_tenant_alpha__airbyte_raw_google_search_console",
+        "schemaPrivileges": [
+          "USAGE",
+          "CREATE"
+        ],
+        "selectOnAllTables": false
+      },
+      {
+        "principal": "airbyteWriter",
+        "schema": "t_tenant_alpha__airbyte_meta_ads_metadata",
+        "schemaPrivileges": [
+          "USAGE",
+          "CREATE"
+        ],
+        "selectOnAllTables": false
+      },
+      {
+        "principal": "airbyteWriter",
+        "schema": "t_tenant_alpha__airbyte_raw_meta_ads_metadata",
+        "schemaPrivileges": [
+          "USAGE",
+          "CREATE"
+        ],
+        "selectOnAllTables": false
+      },
+      {
+        "principal": "airbyteWriter",
+        "schema": "t_tenant_alpha__airbyte_meta_ads_performance",
+        "schemaPrivileges": [
+          "USAGE",
+          "CREATE"
+        ],
+        "selectOnAllTables": false
+      },
+      {
+        "principal": "airbyteWriter",
+        "schema": "t_tenant_alpha__airbyte_raw_meta_ads_performance",
+        "schemaPrivileges": [
+          "USAGE",
+          "CREATE"
+        ],
+        "selectOnAllTables": false
+      }
+    ],
+    "destination": [
+      {
+        "principal": "airbyteWriter",
+        "schema": "t_tenant_alpha__airbyte_google_ads",
+        "schemaPrivileges": [
+          "USAGE",
+          "CREATE"
+        ],
+        "selectOnAllTables": false
+      },
+      {
+        "principal": "airbyteWriter",
+        "schema": "t_tenant_alpha__airbyte_raw_google_ads",
+        "schemaPrivileges": [
+          "USAGE",
+          "CREATE"
+        ],
+        "selectOnAllTables": false
+      },
+      {
+        "principal": "airbyteWriter",
+        "schema": "t_tenant_alpha__airbyte_google_search_console",
+        "schemaPrivileges": [
+          "USAGE",
+          "CREATE"
+        ],
+        "selectOnAllTables": false
+      },
+      {
+        "principal": "airbyteWriter",
+        "schema": "t_tenant_alpha__airbyte_raw_google_search_console",
+        "schemaPrivileges": [
+          "USAGE",
+          "CREATE"
+        ],
+        "selectOnAllTables": false
+      },
+      {
+        "principal": "airbyteWriter",
+        "schema": "t_tenant_alpha__airbyte_meta_ads_metadata",
+        "schemaPrivileges": [
+          "USAGE",
+          "CREATE"
+        ],
+        "selectOnAllTables": false
+      },
+      {
+        "principal": "airbyteWriter",
+        "schema": "t_tenant_alpha__airbyte_raw_meta_ads_metadata",
+        "schemaPrivileges": [
+          "USAGE",
+          "CREATE"
+        ],
+        "selectOnAllTables": false
+      },
+      {
+        "principal": "airbyteWriter",
+        "schema": "t_tenant_alpha__airbyte_meta_ads_performance",
+        "schemaPrivileges": [
+          "USAGE",
+          "CREATE"
+        ],
+        "selectOnAllTables": false
+      },
+      {
+        "principal": "airbyteWriter",
+        "schema": "t_tenant_alpha__airbyte_raw_meta_ads_performance",
+        "schemaPrivileges": [
+          "USAGE",
+          "CREATE"
+        ],
+        "selectOnAllTables": false
+      },
+      {
+        "principal": "reportingReader",
+        "schema": "t_tenant_alpha__ads_sync_reporting",
+        "schemaPrivileges": [
+          "USAGE"
+        ],
+        "selectOnAllTables": true
+      }
+    ]
+  },
+  "principals": [
+    "airbyteWriter",
+    "reportingReader"
+  ]
+}

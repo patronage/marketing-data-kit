@@ -1,0 +1,11 @@
+{
+  "capturedAt": "2026-11-08",
+  "provider": "microsoft_ads",
+  "streams": [
+    {
+      "records": 14,
+      "stream": "campaign_daily_performance"
+    }
+  ],
+  "synthetic": true
+}

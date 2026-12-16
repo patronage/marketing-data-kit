@@ -1,0 +1,27 @@
+{
+  "capturedAt": "2026-11-08",
+  "provider": "linkedin_ads",
+  "streams": [
+    {
+      "records": 1,
+      "stream": "accounts"
+    },
+    {
+      "records": 14,
+      "stream": "ad_campaign_analytics"
+    },
+    {
+      "records": 14,
+      "stream": "ad_creative_analytics"
+    },
+    {
+      "records": 2,
+      "stream": "campaigns"
+    },
+    {
+      "records": 2,
+      "stream": "creatives"
+    }
+  ],
+  "synthetic": true
+}

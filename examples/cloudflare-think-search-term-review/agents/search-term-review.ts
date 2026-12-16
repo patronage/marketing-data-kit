@@ -166,10 +166,10 @@ export class SearchTermReviewAgent extends Think<Cloudflare.Env> {
 }
 
 export async function getSearchTermReviewAgent(env: Cloudflare.Env) {
-  return (await getAgentByName(
+  return await getAgentByName(
     env.SearchTermReviewAgent,
     "demo-search-term-review"
-  )) as unknown as DurableObjectStub<SearchTermReviewAgent>;
+  );
 }
 
 function isApprovedReview(

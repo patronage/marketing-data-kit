@@ -1,0 +1,10 @@
+{
+  "account_ids": [9000000001],
+  "ad_analytics_reports": [],
+  "credentials": {
+    "access_token": "<linkedin-marketing-api-token>",
+    "auth_method": "access_token"
+  },
+  "lookback_window": 30,
+  "start_date": "2026-05-01"
+}

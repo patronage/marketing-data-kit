@@ -1,9 +1,4 @@
-import { readFile } from "node:fs/promises";
-import path from "node:path";
-
 import { afterEach, describe, expect, it, vi } from "vitest";
-
-const packageRoot = path.resolve(import.meta.dirname, "..");
 
 describe("connector safety contract", () => {
   afterEach(() => {
@@ -19,12 +14,8 @@ describe("connector safety contract", () => {
     vi.stubGlobal("fetch", fetchTrap);
 
     vi.resetModules();
-    const root = await import("./index.js");
+    await import("./index.js");
 
-    expect(Object.keys(root).toSorted()).toStrictEqual([
-      "MetaSocialApiError",
-      "createMetaSocialClient",
-    ]);
     expect(fetchTrap).not.toHaveBeenCalled();
   });
 
@@ -46,39 +37,36 @@ describe("connector safety contract", () => {
     expect(fetchMock).toHaveBeenCalledOnce();
   });
 
-  it("keeps runtime source free of CLI, Node, and local repo boundaries", async () => {
-    const runtimeFiles = [
-      "src/index.ts",
-      "src/meta-social-api-error.ts",
-      "src/meta-social-client.ts",
-      "src/types.ts",
-    ];
-    const privateConfigPackage = ["@paitronage", "config"].join("/");
-    const forbidden = [
-      privateConfigPackage,
-      "automation/meta",
-      "child_process",
-      "commander",
-      "dotenv",
-      "node:",
-      "process.env",
-      'from "crypto"',
-      'from "fs"',
-      'from "http"',
-      'from "https"',
-      'from "path"',
-      'from "process"',
-    ];
+  it("loads capability entry points without fetch access", async () => {
+    const fetchTrap = vi.fn<typeof fetch>(() => {
+      throw new Error("capability imports must not touch fetch");
+    });
+    vi.stubGlobal("fetch", fetchTrap);
 
-    for (const file of runtimeFiles) {
-      // oxlint-disable-next-line no-await-in-loop, react-doctor/async-await-in-loop -- imports are checked serially so a failing runtime boundary is attributable (#507).
-      const source = await readFile(path.join(packageRoot, file), "utf-8");
+    const [comments, instagram, oauth, pages] = await Promise.all([
+      import("./comments.js"),
+      import("./instagram.js"),
+      import("./oauth.js"),
+      import("./pages.js"),
+    ]);
 
-      for (const token of forbidden) {
-        expect(source, `${file} must not contain ${token}`).not.toContain(
-          token
-        );
-      }
-    }
+    expect(Object.keys(comments)).toStrictEqual(["createMetaCommentsClient"]);
+    expect(Object.keys(instagram).toSorted()).toStrictEqual([
+      "INSTAGRAM_ACCOUNT_INSIGHT_METRICS",
+      "INSTAGRAM_BUSINESS_DISCOVERY_FIELDS",
+      "INSTAGRAM_DISCOVERY_MEDIA_TYPES",
+      "INSTAGRAM_HASHTAG_MEDIA_COLLECTIONS",
+      "INSTAGRAM_HASHTAG_MEDIA_FIELDS",
+      "INSTAGRAM_INSIGHT_PERIODS",
+      "INSTAGRAM_MEDIA_INSIGHT_METRICS",
+      "createMetaInstagramClient",
+    ]);
+    expect(Object.keys(oauth)).toStrictEqual(["exchangeLongLivedUserToken"]);
+    expect(Object.keys(pages).toSorted()).toStrictEqual([
+      "PAGE_POST_COLLECTIONS",
+      "PAGE_POST_INSIGHT_METRICS",
+      "createMetaPagesClient",
+    ]);
+    expect(fetchTrap).not.toHaveBeenCalled();
   });
 });

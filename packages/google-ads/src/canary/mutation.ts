@@ -179,7 +179,7 @@ export function assertGoogleAdsMutationSmokeFixtures(
     }
   }
 
-  return value as GoogleAdsMutationSmokeFixtures;
+  return value;
 }
 
 /** Runs the mutation surfaces introduced by #442 without an execute path. */

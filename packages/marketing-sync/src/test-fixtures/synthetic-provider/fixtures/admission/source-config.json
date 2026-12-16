@@ -1,0 +1,7 @@
+{
+  "account_id": "1234567890",
+  "credentials": {
+    "api_token": "<synthetic-api-token>"
+  },
+  "start_date": "2026-05-01"
+}

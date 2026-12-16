@@ -1,9 +1,11 @@
 import { microsToCurrency } from "../core/index.js";
 import type { GoogleAdsRow } from "../core/index.js";
+import { GoogleAdsInputError } from "../internal/input-error.js";
 import type { GoogleAdsClient } from "../rest/index.js";
 
 export interface CampaignMetrics {
   avgCpc: number;
+  biddingStrategyType: string | null;
   channelType: string;
   clicks: number;
   conversions: number;
@@ -14,6 +16,50 @@ export interface CampaignMetrics {
   id: string;
   impressions: number;
   name: string;
+  status: string;
+}
+
+/** Current provider settings for a non-removed Search campaign. */
+export interface SearchCampaignSettings {
+  biddingStrategyResourceName: string | null;
+  biddingStrategyType: string | null;
+  dailyBudget: number | null;
+  endDate: string | null;
+  id: string;
+  maxCpcUsd: number | null;
+  name: string;
+  network: {
+    content: boolean | null;
+    googleSearch: boolean | null;
+    searchPartners: boolean | null;
+  };
+  startDate: string | null;
+  status: string;
+}
+
+export interface SearchAdGroupInventoryItem {
+  campaignId: string;
+  campaignName: string;
+  id: string;
+  name: string;
+  status: string;
+}
+
+export interface SearchAdInventoryItem {
+  adGroupId: string;
+  campaignId: string;
+  finalUrls: string[];
+  id: string;
+  status: string;
+  type: string;
+}
+
+export interface SearchCampaignLanguageCriterion {
+  campaignId: string;
+  campaignName: string;
+  criterionId: string;
+  languageConstant: string | null;
+  negative: boolean;
   status: string;
 }
 
@@ -73,6 +119,12 @@ export interface SearchTermMetrics {
   cost: number;
   ctr: number;
   impressions: number;
+  /**
+   * The keyword the search term matched (`segments.keyword.info`), present
+   * only when the report was asked for it with `matchedKeyword: true`.
+   */
+  matchedKeyword?: string | null;
+  matchedKeywordMatchType?: string | null;
   searchTerm: string;
   status: string;
 }
@@ -190,6 +242,69 @@ export interface CampaignLocationCriterionMetrics {
   negative: boolean;
   providerResourceName: string | null;
   status: string;
+}
+
+/** A campaign-level negative keyword (`campaign_criterion` with `negative = TRUE` and `type = 'KEYWORD'`) (#1818). */
+export interface CampaignNegativeKeywordCriterion {
+  campaignId: string;
+  criterionId: string;
+  matchType: string;
+  providerResourceName: string | null;
+  status: string;
+  text: string;
+}
+
+/** An account-level negative keyword (#1818). */
+export interface CustomerNegativeKeywordCriterion {
+  criterionId: string;
+  matchType: string;
+  sharedSetId: string;
+  sharedSetName: string;
+  sharedSetResourceName: string;
+  text: string;
+}
+
+/** A negative keyword reaching a campaign through an attached `NEGATIVE_KEYWORDS` shared set (#1818). */
+export interface SharedSetNegativeKeyword {
+  campaignId: string;
+  criterionId: string;
+  matchType: string;
+  sharedSetId: string;
+  sharedSetName: string;
+  sharedSetResourceName: string;
+  text: string;
+}
+
+/** A shared set attached to a campaign whose members this customer cannot read (#1818). */
+export interface UnresolvedSharedSet {
+  campaignId: string;
+  sharedSetResourceName: string;
+}
+
+/** Shared-set negative coverage for a customer: the members that were read, and the attached sets whose members could not be (#1818). */
+export interface SharedSetNegativeKeywordCoverage {
+  negatives: SharedSetNegativeKeyword[];
+  unresolvedSharedSets: UnresolvedSharedSet[];
+}
+export interface TargetSpendBiddingStrategy {
+  maxCpcUsd: number | null;
+  resourceName: string;
+}
+
+export interface BoundedReportRead {
+  itemCount: number;
+  key: string;
+  limit: number | null;
+  truncated: boolean;
+}
+
+export interface CustomerNegativeKeywordCoverage {
+  negatives: CustomerNegativeKeywordCriterion[];
+  reads: BoundedReportRead[];
+}
+
+export interface DetailedSharedSetNegativeKeywordCoverage extends SharedSetNegativeKeywordCoverage {
+  reads: BoundedReportRead[];
 }
 
 export interface LocationCriterionPerformanceMetrics {
@@ -407,6 +522,96 @@ export interface AssetPolicyDiagnostic {
   reviewStatus: string;
 }
 
+export interface ResponsiveSearchAdTextAsset {
+  pinnedField: string | null;
+  text: string;
+}
+
+export interface ResponsiveSearchAdDiagnostic {
+  actionItems: string[];
+  adGroupId: string | null;
+  adGroupName: string | null;
+  adGroupResourceName: string | null;
+  adGroupStatus: string;
+  adId: string | null;
+  adResourceName: string | null;
+  adStatus: string;
+  adStrength: string;
+  approvalStatus: string;
+  campaignId: string | null;
+  campaignName: string | null;
+  campaignResourceName: string | null;
+  campaignStatus: string;
+  descriptions: ResponsiveSearchAdTextAsset[];
+  finalUrls: string[];
+  headlines: ResponsiveSearchAdTextAsset[];
+  path1: string | null;
+  path2: string | null;
+  policyTopics: PolicyTopicDiagnostic[];
+  primaryStatus: string;
+  primaryStatusReasons: string[];
+  resourceName: string;
+  reviewStatus: string;
+}
+
+export interface ResponsiveSearchAdAssetPerformance {
+  adGroupAdResourceName: string;
+  adGroupId: string | null;
+  adGroupName: string | null;
+  adGroupResourceName: string | null;
+  adId: string | null;
+  approvalStatus: string;
+  assetId: string | null;
+  assetName: string | null;
+  assetResourceName: string;
+  assetText: string | null;
+  campaignId: string | null;
+  campaignName: string | null;
+  campaignResourceName: string | null;
+  clicks: number;
+  conversions: number;
+  cost: number;
+  enabled: boolean;
+  fieldType: string;
+  impressions: number;
+  performanceLabel: string;
+  pinnedField: string | null;
+  policyTopics: PolicyTopicDiagnostic[];
+  resourceName: string;
+  reviewStatus: string;
+  source: string | null;
+}
+
+export interface CustomerOptimizationScore {
+  customerId: string;
+  customerName: string | null;
+  manager: boolean;
+  score: number | null;
+  weight: number | null;
+}
+
+export interface CampaignOptimizationScore {
+  campaignId: string;
+  campaignName: string;
+  campaignResourceName: string | null;
+  channelType: string;
+  score: number | null;
+  status: string;
+}
+
+export interface ConversionActionMetrics {
+  allConversions: number;
+  campaignId?: string;
+  campaignName?: string;
+  category: string;
+  conversionActionName: string;
+  conversionActionResourceName: string;
+  conversions: number;
+  conversionsValue: number;
+}
+
+export type ConversionsByActionLevel = "account" | "campaign";
+
 export type ReportDateRangeInput =
   | { days: number; since?: never; until?: never }
   | { days?: never; since: string; until: string };
@@ -414,6 +619,111 @@ export type ReportDateRangeInput =
 export interface GoogleAdsReportRequestOptions {
   rowLimit?: number;
   signal?: AbortSignal;
+}
+
+export async function getSearchCampaignSettings(
+  client: GoogleAdsClient,
+  input: { customerId: string } & GoogleAdsReportRequestOptions
+): Promise<SearchCampaignSettings[]> {
+  const rows = await searchAllRows(client, {
+    customerId: input.customerId,
+    query: searchCampaignSettingsQuery(),
+    rowLimit: input.rowLimit,
+    signal: input.signal,
+  });
+  return rows.map(normalizeSearchCampaignSettingsRow);
+}
+
+export async function getSearchAdGroupInventory(
+  client: GoogleAdsClient,
+  input: { customerId: string } & GoogleAdsReportRequestOptions
+): Promise<SearchAdGroupInventoryItem[]> {
+  const rows = await searchAllRows(client, {
+    customerId: input.customerId,
+    query: searchAdGroupInventoryQuery(),
+    rowLimit: input.rowLimit,
+    signal: input.signal,
+  });
+  return rows.map(normalizeSearchAdGroupInventoryRow);
+}
+
+export async function getSearchAdInventory(
+  client: GoogleAdsClient,
+  input: { customerId: string } & GoogleAdsReportRequestOptions
+): Promise<SearchAdInventoryItem[]> {
+  const rows = await searchAllRows(client, {
+    customerId: input.customerId,
+    query: searchAdInventoryQuery(),
+    rowLimit: input.rowLimit,
+    signal: input.signal,
+  });
+  return rows.map(normalizeSearchAdInventoryRow);
+}
+
+export async function getSearchCampaignLanguageCriteria(
+  client: GoogleAdsClient,
+  input: { customerId: string } & GoogleAdsReportRequestOptions
+): Promise<SearchCampaignLanguageCriterion[]> {
+  const rows = await searchAllRows(client, {
+    customerId: input.customerId,
+    query: searchCampaignLanguageCriteriaQuery(),
+    rowLimit: input.rowLimit,
+    signal: input.signal,
+  });
+  return rows.map(normalizeSearchCampaignLanguageCriterionRow);
+}
+
+export async function getTargetSpendBiddingStrategies(
+  client: GoogleAdsClient,
+  input: { customerId: string } & GoogleAdsReportRequestOptions
+): Promise<TargetSpendBiddingStrategy[]> {
+  const rows = await searchAllRows(client, {
+    customerId: input.customerId,
+    query: targetSpendBiddingStrategiesQuery(),
+    rowLimit: input.rowLimit,
+    signal: input.signal,
+  });
+  return rows.map(normalizeTargetSpendBiddingStrategyRow);
+}
+
+export async function getSearchCampaignLocationCriteria(
+  client: GoogleAdsClient,
+  input: { customerId: string } & GoogleAdsReportRequestOptions
+): Promise<CampaignLocationCriterionMetrics[]> {
+  const rows = await searchAllRows(client, {
+    customerId: input.customerId,
+    query: searchCampaignLocationCriteriaQuery(),
+    rowLimit: input.rowLimit,
+    signal: input.signal,
+  });
+  return rows.map(normalizeCampaignLocationCriterionRow);
+}
+
+export async function getSearchCampaignPerformance(
+  client: GoogleAdsClient,
+  input: { customerId: string } & ReportDateRangeInput &
+    GoogleAdsReportRequestOptions
+): Promise<CampaignMetrics[]> {
+  const rows = await searchAllRows(client, {
+    customerId: input.customerId,
+    query: searchCampaignPerformanceQuery(input),
+    rowLimit: input.rowLimit,
+    signal: input.signal,
+  });
+  return rows.map(normalizeCampaignPerformanceRow);
+}
+
+export async function getSearchKeywordInventory(
+  client: GoogleAdsClient,
+  input: { customerId: string } & GoogleAdsReportRequestOptions
+): Promise<KeywordMetrics[]> {
+  const rows = await searchAllRows(client, {
+    customerId: input.customerId,
+    query: searchKeywordInventoryQuery(),
+    rowLimit: input.rowLimit,
+    signal: input.signal,
+  });
+  return rows.map(normalizeKeywordPerformanceRow);
 }
 
 export async function getCampaignPerformance(
@@ -429,6 +739,32 @@ export async function getCampaignPerformance(
   });
 
   return rows.map((row) => normalizeCampaignPerformanceRow(row));
+}
+
+/**
+ * Conversions segmented by conversion action. Account level reads
+ * `FROM customer`; campaign level (or any `campaignId`) reads `FROM campaign`.
+ * `conversions` counts only actions with include_in_conversions_metric, while
+ * `allConversions` counts every action:
+ * https://developers.google.com/google-ads/api/fields/v24/customer
+ */
+export async function getConversionsByAction(
+  client: GoogleAdsClient,
+  input: {
+    campaignId?: string;
+    customerId: string;
+    level?: ConversionsByActionLevel;
+  } & ReportDateRangeInput &
+    GoogleAdsReportRequestOptions
+): Promise<ConversionActionMetrics[]> {
+  const rows = await searchAllRows(client, {
+    customerId: input.customerId,
+    query: conversionsByActionQuery(input),
+    rowLimit: input.rowLimit,
+    signal: input.signal,
+  });
+
+  return rows.map((row) => normalizeConversionActionMetricsRow(row));
 }
 
 export async function getAdGroupPerformance(
@@ -478,19 +814,43 @@ export async function getKeywordPerformance(
   return rows.map((row) => normalizeKeywordPerformanceRow(row));
 }
 
+/**
+ * Search terms with impressions, by cost. With `matchedKeyword: true` each row
+ * also carries the keyword it matched; Google then returns one row per search
+ * term and matched keyword, so a term can appear more than once.
+ */
 export async function getSearchTerms(
   client: GoogleAdsClient,
-  input: { campaignId?: string; customerId: string } & ReportDateRangeInput &
+  input: {
+    campaignId?: string;
+    customerId: string;
+    matchedKeyword?: boolean;
+  } & ReportDateRangeInput &
     GoogleAdsReportRequestOptions
 ): Promise<SearchTermMetrics[]> {
   const rows = await searchAllRows(client, {
     customerId: input.customerId,
-    query: searchTermsQuery(input, input.campaignId),
+    query: searchTermsQuery(input, input.campaignId, input.matchedKeyword),
     rowLimit: input.rowLimit,
     signal: input.signal,
   });
 
-  return rows.map((row) => normalizeSearchTermRow(row));
+  return rows.map((row) =>
+    input.matchedKeyword
+      ? { ...normalizeSearchTermRow(row), ...matchedKeywordOf(row) }
+      : normalizeSearchTermRow(row)
+  );
+}
+
+function matchedKeywordOf(row: unknown) {
+  const segments = asRecord(asRecord(row).segments);
+  const info = asRecord(asRecord(segments.keyword).info);
+  return {
+    matchedKeyword: toNullableString(readFirst(info, ["text"])),
+    matchedKeywordMatchType: toNullableString(
+      readFirst(info, ["matchType", "match_type"])
+    ),
+  };
 }
 
 export async function getCampaignSearchTerms(
@@ -618,6 +978,187 @@ export async function getCampaignLocationCriteria(
   });
 
   return rows.map((row) => normalizeCampaignLocationCriterionRow(row));
+}
+
+export async function getCampaignNegativeKeywords(
+  client: GoogleAdsClient,
+  input: {
+    campaignId?: string;
+    customerId: string;
+  } & GoogleAdsReportRequestOptions
+): Promise<CampaignNegativeKeywordCriterion[]> {
+  const rows = await searchAllRows(client, {
+    customerId: input.customerId,
+    query: campaignNegativeKeywordsQuery(input.campaignId),
+    rowLimit: input.rowLimit,
+    signal: input.signal,
+  });
+
+  return rows.map((row) => normalizeCampaignNegativeKeywordRow(row));
+}
+
+export async function getCustomerNegativeKeywordCoverage(
+  client: GoogleAdsClient,
+  input: { customerId: string } & GoogleAdsReportRequestOptions
+): Promise<CustomerNegativeKeywordCoverage> {
+  const linkRows = await searchAllRows(client, {
+    customerId: input.customerId,
+    query: customerNegativeKeywordListsQuery(),
+    rowLimit: input.rowLimit,
+    signal: input.signal,
+  });
+  const linkedSharedSets = new Set(
+    linkRows
+      .map((row) => customerNegativeKeywordListSharedSet(row))
+      .filter((value): value is string => value !== null)
+  );
+  if (linkedSharedSets.size === 0) {
+    return {
+      negatives: [],
+      reads: [
+        boundedRead("account-negative-links", linkRows.length, input.rowLimit),
+      ],
+    };
+  }
+  const criterionRows = await searchAllRows(client, {
+    customerId: input.customerId,
+    query: sharedSetNegativeKeywordMembersQuery(
+      "ACCOUNT_LEVEL_NEGATIVE_KEYWORDS"
+    ),
+    rowLimit: input.rowLimit,
+    signal: input.signal,
+  });
+
+  return {
+    negatives: criterionRows.flatMap((row) => {
+      const member = normalizeSharedSetNegativeKeywordMemberRow(row);
+      // Only a set the customer actually links suppresses anything.
+      return linkedSharedSets.has(member.sharedSetResourceName) ? [member] : [];
+    }),
+    reads: [
+      boundedRead("account-negative-links", linkRows.length, input.rowLimit),
+      boundedRead(
+        "account-negative-members",
+        criterionRows.length,
+        input.rowLimit
+      ),
+    ],
+  };
+}
+
+export async function getCustomerNegativeKeywords(
+  client: GoogleAdsClient,
+  input: { customerId: string } & GoogleAdsReportRequestOptions
+): Promise<CustomerNegativeKeywordCriterion[]> {
+  const coverage = await getCustomerNegativeKeywordCoverage(client, input);
+  return coverage.negatives;
+}
+
+export async function getDetailedSharedSetNegativeKeywords(
+  client: GoogleAdsClient,
+  input: {
+    campaignId?: string;
+    customerId: string;
+  } & GoogleAdsReportRequestOptions
+): Promise<DetailedSharedSetNegativeKeywordCoverage> {
+  const attachmentRows = await searchAllRows(client, {
+    customerId: input.customerId,
+    query: campaignNegativeKeywordSharedSetsQuery(input.campaignId),
+    rowLimit: input.rowLimit,
+    signal: input.signal,
+  });
+  const attachments = attachmentRows.map((row) =>
+    normalizeCampaignSharedSetRow(row)
+  );
+  if (attachments.length === 0) {
+    return {
+      negatives: [],
+      reads: [
+        boundedRead(
+          "campaign-negative-attachments",
+          attachmentRows.length,
+          input.rowLimit
+        ),
+      ],
+      unresolvedSharedSets: [],
+    };
+  }
+  const criterionRows = await searchAllRows(client, {
+    customerId: input.customerId,
+    query: sharedSetNegativeKeywordMembersQuery("NEGATIVE_KEYWORDS"),
+    rowLimit: input.rowLimit,
+    signal: input.signal,
+  });
+  // Index members by their shared set once instead of rescanning every member row for every attachment (#1818).
+  const membersBySharedSet = new Map<
+    string,
+    CustomerNegativeKeywordCriterion[]
+  >();
+  for (const row of criterionRows) {
+    const member = normalizeSharedSetNegativeKeywordMemberRow(row);
+    const existing = membersBySharedSet.get(member.sharedSetResourceName);
+    if (existing === undefined) {
+      membersBySharedSet.set(member.sharedSetResourceName, [member]);
+    } else {
+      existing.push(member);
+    }
+  }
+
+  const negatives: SharedSetNegativeKeyword[] = [];
+  const unresolvedSharedSets: UnresolvedSharedSet[] = [];
+  for (const attachment of attachments) {
+    const members = membersBySharedSet.get(attachment.sharedSetResourceName);
+    // A manager-owned list is invisible to this customer's member query, so an attachment that joins to nothing is unresolved coverage, never proof that the list e… (#1818).
+    if (members === undefined) {
+      unresolvedSharedSets.push({
+        campaignId: attachment.campaignId,
+        sharedSetResourceName: attachment.sharedSetResourceName,
+      });
+      continue;
+    }
+    for (const member of members) {
+      negatives.push({
+        campaignId: attachment.campaignId,
+        criterionId: member.criterionId,
+        matchType: member.matchType,
+        sharedSetId: member.sharedSetId,
+        sharedSetName: member.sharedSetName,
+        sharedSetResourceName: member.sharedSetResourceName,
+        text: member.text,
+      });
+    }
+  }
+
+  return {
+    negatives,
+    reads: [
+      boundedRead(
+        "campaign-negative-attachments",
+        attachmentRows.length,
+        input.rowLimit
+      ),
+      boundedRead(
+        "campaign-negative-members",
+        criterionRows.length,
+        input.rowLimit
+      ),
+    ],
+    unresolvedSharedSets,
+  };
+}
+
+export async function getSharedSetNegativeKeywords(
+  client: GoogleAdsClient,
+  input: {
+    campaignId?: string;
+    customerId: string;
+  } & GoogleAdsReportRequestOptions
+): Promise<SharedSetNegativeKeywordCoverage> {
+  const coverage = await getDetailedSharedSetNegativeKeywords(client, input);
+  return {
+    negatives: coverage.negatives,
+    unresolvedSharedSets: coverage.unresolvedSharedSets,
+  };
 }
 
 export async function getLocationCriterionPerformance(
@@ -781,6 +1322,75 @@ export async function getAssetPolicyDiagnostics(
   return rows.map((row) => normalizeAssetPolicyDiagnosticRow(row));
 }
 
+export async function getResponsiveSearchAdDiagnostics(
+  client: GoogleAdsClient,
+  input: {
+    adGroupId?: string;
+    campaignId?: string;
+    customerId: string;
+  } & GoogleAdsReportRequestOptions
+): Promise<ResponsiveSearchAdDiagnostic[]> {
+  const rows = await searchAllRows(client, {
+    customerId: input.customerId,
+    query: responsiveSearchAdDiagnosticsQuery(input),
+    rowLimit: input.rowLimit,
+    signal: input.signal,
+  });
+
+  return rows.map((row) => normalizeResponsiveSearchAdDiagnosticRow(row));
+}
+
+export async function getResponsiveSearchAdAssetPerformance(
+  client: GoogleAdsClient,
+  input: {
+    adGroupId?: string;
+    campaignId?: string;
+    customerId: string;
+  } & ReportDateRangeInput &
+    GoogleAdsReportRequestOptions
+): Promise<ResponsiveSearchAdAssetPerformance[]> {
+  const rows = await searchAllRows(client, {
+    customerId: input.customerId,
+    query: responsiveSearchAdAssetPerformanceQuery(input),
+    rowLimit: input.rowLimit,
+    signal: input.signal,
+  });
+
+  return rows.map((row) => normalizeResponsiveSearchAdAssetPerformanceRow(row));
+}
+
+export async function getCustomerOptimizationScore(
+  client: GoogleAdsClient,
+  input: { customerId: string; signal?: AbortSignal }
+): Promise<CustomerOptimizationScore | null> {
+  const rows = await searchAllRows(client, {
+    customerId: input.customerId,
+    query: customerOptimizationScoreQuery(),
+    rowLimit: 1,
+    signal: input.signal,
+  });
+  const [row] = rows;
+
+  return row ? normalizeCustomerOptimizationScoreRow(row) : null;
+}
+
+export async function getCampaignOptimizationScores(
+  client: GoogleAdsClient,
+  input: {
+    campaignId?: string;
+    customerId: string;
+  } & GoogleAdsReportRequestOptions
+): Promise<CampaignOptimizationScore[]> {
+  const rows = await searchAllRows(client, {
+    customerId: input.customerId,
+    query: campaignOptimizationScoresQuery(input),
+    rowLimit: input.rowLimit,
+    signal: input.signal,
+  });
+
+  return rows.map((row) => normalizeCampaignOptimizationScoreRow(row));
+}
+
 export function normalizeCampaignPerformanceRow(row: unknown): CampaignMetrics {
   const record = asRecord(row);
   const campaign = asRecord(record.campaign);
@@ -791,6 +1401,9 @@ export function normalizeCampaignPerformanceRow(row: unknown): CampaignMetrics {
 
   return {
     avgCpc: microsToCurrency(readFirst(metrics, ["averageCpc", "average_cpc"])),
+    biddingStrategyType: toNullableString(
+      readFirst(campaign, ["biddingStrategyType", "bidding_strategy_type"])
+    ),
     channelType: toStringValue(
       readFirst(campaign, [
         "advertisingChannelType",
@@ -812,6 +1425,190 @@ export function normalizeCampaignPerformanceRow(row: unknown): CampaignMetrics {
     impressions: toNumber(readFirst(metrics, ["impressions"])),
     name: toStringValue(readFirst(campaign, ["name"]), "Unknown"),
     status: toStringValue(readFirst(campaign, ["status"]), "UNKNOWN"),
+  };
+}
+
+function normalizeCampaignDate(value: unknown): string | null {
+  const raw = toNullableString(value);
+  if (raw === null) {
+    return null;
+  }
+  if (/^\d{4}-\d{2}-\d{2}$/u.test(raw)) {
+    return raw;
+  }
+  const compact = /^(?<year>\d{4})(?<month>\d{2})(?<day>\d{2})$/u.exec(raw);
+  if (compact?.groups) {
+    return `${compact.groups.year}-${compact.groups.month}-${compact.groups.day}`;
+  }
+  const dateTime = /^(?<date>\d{4}-\d{2}-\d{2}) \d{2}:\d{2}:\d{2}$/u.exec(raw);
+  if (dateTime?.groups?.date) {
+    return dateTime.groups.date;
+  }
+  throw new Error("Search campaign date has an unsupported format.");
+}
+
+export function normalizeSearchCampaignSettingsRow(
+  row: unknown
+): SearchCampaignSettings {
+  const record = asRecord(row);
+  const campaign = asRecord(record.campaign);
+  const budget = asRecord(
+    readFirst(record, ["campaignBudget", "campaign_budget"])
+  );
+  const network = asRecord(
+    readFirst(campaign, ["networkSettings", "network_settings"])
+  );
+  const amountMicros = readFirst(budget, ["amountMicros", "amount_micros"]);
+  const targetSpend = asRecord(
+    readFirst(campaign, ["targetSpend", "target_spend"])
+  );
+  const maxCpcMicros = readFirst(targetSpend, [
+    "cpcBidCeilingMicros",
+    "cpc_bid_ceiling_micros",
+  ]);
+  return {
+    biddingStrategyResourceName: toNullableString(
+      readFirst(campaign, ["biddingStrategy", "bidding_strategy"])
+    ),
+    biddingStrategyType: toNullableString(
+      readFirst(campaign, ["biddingStrategyType", "bidding_strategy_type"])
+    ),
+    dailyBudget:
+      amountMicros === null || amountMicros === undefined
+        ? null
+        : microsToCurrency(amountMicros),
+    endDate: normalizeCampaignDate(
+      readFirst(campaign, [
+        "endDateTime",
+        "end_date_time",
+        "endDate",
+        "end_date",
+      ])
+    ),
+    id: toStringValue(campaign.id, ""),
+    maxCpcUsd:
+      maxCpcMicros === null || maxCpcMicros === undefined
+        ? null
+        : microsToCurrency(maxCpcMicros),
+    name: toStringValue(campaign.name, "Unknown"),
+    network: {
+      content: toNullableBoolean(
+        readFirst(network, ["targetContentNetwork", "target_content_network"])
+      ),
+      googleSearch: toNullableBoolean(
+        readFirst(network, ["targetGoogleSearch", "target_google_search"])
+      ),
+      searchPartners: toNullableBoolean(
+        readFirst(network, ["targetSearchNetwork", "target_search_network"])
+      ),
+    },
+    startDate: normalizeCampaignDate(
+      readFirst(campaign, [
+        "startDateTime",
+        "start_date_time",
+        "startDate",
+        "start_date",
+      ])
+    ),
+    status: toStringValue(campaign.status, "UNKNOWN"),
+  };
+}
+
+export function normalizeSearchAdGroupInventoryRow(
+  row: unknown
+): SearchAdGroupInventoryItem {
+  const record = asRecord(row);
+  const campaign = asRecord(record.campaign);
+  const adGroup = asRecord(readFirst(record, ["adGroup", "ad_group"]));
+  return {
+    campaignId: toStringValue(campaign.id, ""),
+    campaignName: toStringValue(campaign.name, "Unknown"),
+    id: toStringValue(adGroup.id, ""),
+    name: toStringValue(adGroup.name, "Unknown"),
+    status: toStringValue(adGroup.status, "UNKNOWN"),
+  };
+}
+
+export function normalizeSearchAdInventoryRow(
+  row: unknown
+): SearchAdInventoryItem {
+  const record = asRecord(row);
+  const campaign = asRecord(record.campaign);
+  const adGroup = asRecord(readFirst(record, ["adGroup", "ad_group"]));
+  const adGroupAd = asRecord(readFirst(record, ["adGroupAd", "ad_group_ad"]));
+  const ad = asRecord(adGroupAd.ad);
+  return {
+    adGroupId: toStringValue(adGroup.id, ""),
+    campaignId: toStringValue(campaign.id, ""),
+    finalUrls: toStringArray(readFirst(ad, ["finalUrls", "final_urls"])),
+    id: toStringValue(ad.id, ""),
+    status: toStringValue(adGroupAd.status, "UNKNOWN"),
+    type: toStringValue(ad.type, "UNKNOWN"),
+  };
+}
+
+export function normalizeSearchCampaignLanguageCriterionRow(
+  row: unknown
+): SearchCampaignLanguageCriterion {
+  const record = asRecord(row);
+  const campaign = asRecord(record.campaign);
+  const criterion = asRecord(
+    readFirst(record, ["campaignCriterion", "campaign_criterion"])
+  );
+  const language = asRecord(criterion.language);
+  return {
+    campaignId: toStringValue(campaign.id, ""),
+    campaignName: toStringValue(campaign.name, "Unknown"),
+    criterionId: toStringValue(
+      readFirst(criterion, ["criterionId", "criterion_id"]),
+      ""
+    ),
+    languageConstant: toNullableString(
+      readFirst(language, ["languageConstant", "language_constant"])
+    ),
+    negative: toBoolean(criterion.negative),
+    status: toStringValue(criterion.status, "UNKNOWN"),
+  };
+}
+
+export function normalizeConversionActionMetricsRow(
+  row: unknown
+): ConversionActionMetrics {
+  const record = asRecord(row);
+  const segments = asRecord(record.segments);
+  const metrics = asRecord(record.metrics);
+  const campaign =
+    record.campaign === undefined ? null : asRecord(record.campaign);
+
+  return {
+    allConversions: toNumber(
+      readFirst(metrics, ["allConversions", "all_conversions"])
+    ),
+    ...(campaign
+      ? {
+          campaignId: toStringValue(readFirst(campaign, ["id"]), ""),
+          campaignName: toStringValue(readFirst(campaign, ["name"]), "Unknown"),
+        }
+      : {}),
+    category: toStringValue(
+      readFirst(segments, [
+        "conversionActionCategory",
+        "conversion_action_category",
+      ]),
+      "UNKNOWN"
+    ),
+    conversionActionName: toStringValue(
+      readFirst(segments, ["conversionActionName", "conversion_action_name"]),
+      "Unknown"
+    ),
+    conversionActionResourceName: toStringValue(
+      readFirst(segments, ["conversionAction", "conversion_action"]),
+      ""
+    ),
+    conversions: toNumber(readFirst(metrics, ["conversions"])),
+    conversionsValue: toNumber(
+      readFirst(metrics, ["conversionsValue", "conversions_value"])
+    ),
   };
 }
 
@@ -1271,6 +2068,99 @@ export function normalizeCampaignLocationCriterionRow(
   };
 }
 
+export function normalizeCampaignNegativeKeywordRow(
+  row: unknown
+): CampaignNegativeKeywordCriterion {
+  const record = asRecord(row);
+  const campaign = asRecord(record.campaign);
+  const criterion = asRecord(
+    readFirst(record, ["campaignCriterion", "campaign_criterion"])
+  );
+  const keyword = asRecord(criterion.keyword);
+  const providerResourceName = toNullableString(
+    readFirst(criterion, ["resourceName", "resource_name"])
+  );
+
+  return {
+    campaignId: toStringValue(readFirst(campaign, ["id"]), ""),
+    criterionId:
+      toNullableString(readFirst(criterion, ["criterionId", "criterion_id"])) ??
+      criterionIdFromResourceName(providerResourceName) ??
+      "",
+    matchType: toStringValue(
+      readFirst(keyword, ["matchType", "match_type"]),
+      "UNKNOWN"
+    ),
+    providerResourceName,
+    status: toStringValue(readFirst(criterion, ["status"]), "UNKNOWN"),
+    text: toStringValue(readFirst(keyword, ["text"]), ""),
+  };
+}
+
+function customerNegativeKeywordListSharedSet(row: unknown): string | null {
+  const record = asRecord(row);
+  const criterion = asRecord(
+    readFirst(record, [
+      "customerNegativeCriterion",
+      "customer_negative_criterion",
+    ])
+  );
+  const list = asRecord(
+    readFirst(criterion, ["negativeKeywordList", "negative_keyword_list"])
+  );
+  return toNullableString(readFirst(list, ["sharedSet", "shared_set"]));
+}
+
+export function normalizeSharedSetNegativeKeywordMemberRow(
+  row: unknown
+): CustomerNegativeKeywordCriterion {
+  const record = asRecord(row);
+  const sharedSet = asRecord(readFirst(record, ["sharedSet", "shared_set"]));
+  const criterion = asRecord(
+    readFirst(record, ["sharedCriterion", "shared_criterion"])
+  );
+  const keyword = asRecord(criterion.keyword);
+  const sharedSetResourceName = toStringValue(
+    readFirst(sharedSet, ["resourceName", "resource_name"]),
+    ""
+  );
+
+  return {
+    criterionId: toStringValue(
+      readFirst(criterion, ["criterionId", "criterion_id"]),
+      ""
+    ),
+    matchType: toStringValue(
+      readFirst(keyword, ["matchType", "match_type"]),
+      "UNKNOWN"
+    ),
+    sharedSetId: toStringValue(readFirst(sharedSet, ["id"]), ""),
+    sharedSetName: toStringValue(readFirst(sharedSet, ["name"]), ""),
+    sharedSetResourceName,
+    text: toStringValue(readFirst(keyword, ["text"]), ""),
+  };
+}
+
+// The attachment status is deliberately not carried: the query already filters `campaign_shared_set.status != 'REMOVED'`, and the v25 enum for that field is EN… (#1818).
+function normalizeCampaignSharedSetRow(row: unknown): {
+  campaignId: string;
+  sharedSetResourceName: string;
+} {
+  const record = asRecord(row);
+  const campaign = asRecord(record.campaign);
+  const attachment = asRecord(
+    readFirst(record, ["campaignSharedSet", "campaign_shared_set"])
+  );
+
+  return {
+    campaignId: toStringValue(readFirst(campaign, ["id"]), ""),
+    sharedSetResourceName: toStringValue(
+      readFirst(attachment, ["sharedSet", "shared_set"]),
+      ""
+    ),
+  };
+}
+
 export function normalizeLocationCriterionPerformanceRow(
   row: unknown
 ): LocationCriterionPerformanceMetrics {
@@ -1726,6 +2616,399 @@ export function normalizeAssetPolicyDiagnosticRow(
   };
 }
 
+export function normalizeResponsiveSearchAdDiagnosticRow(
+  row: unknown
+): ResponsiveSearchAdDiagnostic {
+  const record = asRecord(row);
+  const campaign = asRecord(record.campaign);
+  const adGroup = asRecord(readFirst(record, ["adGroup", "ad_group"]));
+  const adGroupAd = asRecord(readFirst(record, ["adGroupAd", "ad_group_ad"]));
+  const ad = asRecord(adGroupAd.ad);
+  const responsiveSearchAd = asRecord(
+    readFirst(ad, ["responsiveSearchAd", "responsive_search_ad"])
+  );
+  const policySummary = asRecord(
+    readFirst(adGroupAd, ["policySummary", "policy_summary"])
+  );
+
+  return {
+    actionItems: normalizeStringArray(
+      readFirst(adGroupAd, ["actionItems", "action_items"])
+    ),
+    adGroupId: toNullableString(adGroup.id),
+    adGroupName: toNullableString(adGroup.name),
+    adGroupResourceName: toNullableString(
+      readFirst(adGroup, ["resourceName", "resource_name"])
+    ),
+    adGroupStatus: toStringValue(adGroup.status, "UNKNOWN"),
+    adId: toNullableString(ad.id),
+    adResourceName: toNullableString(
+      readFirst(ad, ["resourceName", "resource_name"])
+    ),
+    adStatus: toStringValue(adGroupAd.status, "UNKNOWN"),
+    adStrength: toStringValue(
+      readFirst(adGroupAd, ["adStrength", "ad_strength"]),
+      "UNKNOWN"
+    ),
+    approvalStatus: toStringValue(
+      readFirst(policySummary, ["approvalStatus", "approval_status"]),
+      "UNKNOWN"
+    ),
+    campaignId: toNullableString(campaign.id),
+    campaignName: toNullableString(campaign.name),
+    campaignResourceName: toNullableString(
+      readFirst(campaign, ["resourceName", "resource_name"])
+    ),
+    campaignStatus: toStringValue(campaign.status, "UNKNOWN"),
+    descriptions: normalizeResponsiveSearchAdTextAssets(
+      responsiveSearchAd.descriptions
+    ),
+    finalUrls: normalizeStringArray(readFirst(ad, ["finalUrls", "final_urls"])),
+    headlines: normalizeResponsiveSearchAdTextAssets(
+      responsiveSearchAd.headlines
+    ),
+    path1: toNullableString(responsiveSearchAd.path1),
+    path2: toNullableString(responsiveSearchAd.path2),
+    policyTopics: normalizePolicyTopicEntries(
+      readFirst(policySummary, ["policyTopicEntries", "policy_topic_entries"])
+    ),
+    primaryStatus: toStringValue(
+      readFirst(adGroupAd, ["primaryStatus", "primary_status"]),
+      "UNKNOWN"
+    ),
+    primaryStatusReasons: normalizeStringArray(
+      readFirst(adGroupAd, ["primaryStatusReasons", "primary_status_reasons"])
+    ),
+    resourceName: toStringValue(
+      readFirst(adGroupAd, ["resourceName", "resource_name"]),
+      ""
+    ),
+    reviewStatus: toStringValue(
+      readFirst(policySummary, ["reviewStatus", "review_status"]),
+      "UNKNOWN"
+    ),
+  };
+}
+
+export function normalizeTargetSpendBiddingStrategyRow(
+  row: unknown
+): TargetSpendBiddingStrategy {
+  const strategy = asRecord(
+    readFirst(asRecord(row), ["biddingStrategy", "bidding_strategy"])
+  );
+  const targetSpend = asRecord(
+    readFirst(strategy, ["targetSpend", "target_spend"])
+  );
+  const ceiling = readFirst(targetSpend, [
+    "cpcBidCeilingMicros",
+    "cpc_bid_ceiling_micros",
+  ]);
+  return {
+    maxCpcUsd:
+      ceiling === null || ceiling === undefined
+        ? null
+        : microsToCurrency(ceiling),
+    resourceName: toStringValue(
+      readFirst(strategy, ["resourceName", "resource_name"]),
+      ""
+    ),
+  };
+}
+
+export function normalizeResponsiveSearchAdAssetPerformanceRow(
+  row: unknown
+): ResponsiveSearchAdAssetPerformance {
+  const record = asRecord(row);
+  const campaign = asRecord(record.campaign);
+  const adGroup = asRecord(readFirst(record, ["adGroup", "ad_group"]));
+  const adGroupAd = asRecord(readFirst(record, ["adGroupAd", "ad_group_ad"]));
+  const ad = asRecord(adGroupAd.ad);
+  const view = asRecord(
+    readFirst(record, ["adGroupAdAssetView", "ad_group_ad_asset_view"])
+  );
+  const policySummary = asRecord(
+    readFirst(view, ["policySummary", "policy_summary"])
+  );
+  const asset = asRecord(record.asset);
+  const textAsset = asRecord(readFirst(asset, ["textAsset", "text_asset"]));
+  const metrics = asRecord(record.metrics);
+
+  return {
+    adGroupAdResourceName: toStringValue(
+      readFirst(view, ["adGroupAd", "ad_group_ad"]),
+      ""
+    ),
+    adGroupId: toNullableString(adGroup.id),
+    adGroupName: toNullableString(adGroup.name),
+    adGroupResourceName: toNullableString(
+      readFirst(adGroup, ["resourceName", "resource_name"])
+    ),
+    adId: toNullableString(ad.id),
+    approvalStatus: toStringValue(
+      readFirst(policySummary, ["approvalStatus", "approval_status"]),
+      "UNKNOWN"
+    ),
+    assetId: toNullableString(asset.id),
+    assetName: toNullableString(asset.name),
+    assetResourceName: toStringValue(
+      readFirst(asset, ["resourceName", "resource_name"]),
+      toStringValue(view.asset, "")
+    ),
+    assetText: toNullableString(textAsset.text),
+    campaignId: toNullableString(campaign.id),
+    campaignName: toNullableString(campaign.name),
+    campaignResourceName: toNullableString(
+      readFirst(campaign, ["resourceName", "resource_name"])
+    ),
+    clicks: toNumber(metrics.clicks),
+    conversions: toNumber(metrics.conversions),
+    cost: microsToCurrency(readFirst(metrics, ["costMicros", "cost_micros"])),
+    enabled: toBoolean(view.enabled),
+    fieldType: toStringValue(
+      readFirst(view, ["fieldType", "field_type"]),
+      "UNKNOWN"
+    ),
+    impressions: toNumber(metrics.impressions),
+    performanceLabel: toStringValue(
+      readFirst(view, ["performanceLabel", "performance_label"]),
+      "UNKNOWN"
+    ),
+    pinnedField: toNullableString(
+      readFirst(view, ["pinnedField", "pinned_field"])
+    ),
+    policyTopics: normalizePolicyTopicEntries(
+      readFirst(policySummary, ["policyTopicEntries", "policy_topic_entries"])
+    ),
+    resourceName: toStringValue(
+      readFirst(view, ["resourceName", "resource_name"]),
+      ""
+    ),
+    reviewStatus: toStringValue(
+      readFirst(policySummary, ["reviewStatus", "review_status"]),
+      "UNKNOWN"
+    ),
+    source: toNullableString(view.source),
+  };
+}
+
+export function normalizeCustomerOptimizationScoreRow(
+  row: unknown
+): CustomerOptimizationScore {
+  const customer = asRecord(asRecord(row).customer);
+
+  return {
+    customerId: toStringValue(customer.id, ""),
+    customerName: toNullableString(
+      readFirst(customer, ["descriptiveName", "descriptive_name"])
+    ),
+    manager: toBoolean(customer.manager),
+    score: toNullableNumber(
+      readFirst(customer, ["optimizationScore", "optimization_score"])
+    ),
+    weight: toNullableNumber(
+      readFirst(customer, [
+        "optimizationScoreWeight",
+        "optimization_score_weight",
+      ])
+    ),
+  };
+}
+
+export function normalizeCampaignOptimizationScoreRow(
+  row: unknown
+): CampaignOptimizationScore {
+  const campaign = asRecord(asRecord(row).campaign);
+
+  return {
+    campaignId: toStringValue(campaign.id, ""),
+    campaignName: toStringValue(campaign.name, ""),
+    campaignResourceName: toNullableString(
+      readFirst(campaign, ["resourceName", "resource_name"])
+    ),
+    channelType: toStringValue(
+      readFirst(campaign, [
+        "advertisingChannelType",
+        "advertising_channel_type",
+      ]),
+      "UNKNOWN"
+    ),
+    score: toNullableNumber(
+      readFirst(campaign, ["optimizationScore", "optimization_score"])
+    ),
+    status: toStringValue(campaign.status, "UNKNOWN"),
+  };
+}
+
+function boundedRead(
+  key: string,
+  itemCount: number,
+  limit: number | undefined
+): BoundedReportRead {
+  return {
+    itemCount,
+    key,
+    limit: limit ?? null,
+    truncated: limit !== undefined && itemCount >= limit,
+  };
+}
+
+function targetSpendBiddingStrategiesQuery(): string {
+  return `
+    SELECT
+      bidding_strategy.id,
+      bidding_strategy.resource_name,
+      bidding_strategy.target_spend.cpc_bid_ceiling_micros
+    FROM bidding_strategy
+    WHERE bidding_strategy.type = 'TARGET_SPEND'
+    ORDER BY bidding_strategy.id
+  `;
+}
+
+function searchCampaignLocationCriteriaQuery(): string {
+  return `
+    SELECT
+      campaign.id,
+      campaign.name,
+      campaign.resource_name,
+      campaign.status,
+      campaign.advertising_channel_type,
+      campaign_criterion.resource_name,
+      campaign_criterion.criterion_id,
+      campaign_criterion.type,
+      campaign_criterion.status,
+      campaign_criterion.negative,
+      campaign_criterion.bid_modifier,
+      campaign_criterion.location.geo_target_constant
+    FROM campaign_criterion
+    WHERE campaign.status != 'REMOVED'
+      AND campaign.advertising_channel_type = 'SEARCH'
+      AND campaign_criterion.type = 'LOCATION'
+      AND campaign_criterion.status != 'REMOVED'
+    ORDER BY campaign.id, campaign_criterion.criterion_id
+  `;
+}
+
+function searchCampaignPerformanceQuery(input: ReportDateRangeInput): string {
+  return `
+    SELECT
+      campaign.id,
+      campaign.name,
+      campaign.status,
+      campaign.advertising_channel_type,
+      campaign.bidding_strategy_type,
+      campaign_budget.amount_micros,
+      metrics.impressions,
+      metrics.clicks,
+      metrics.ctr,
+      metrics.average_cpc,
+      metrics.cost_micros,
+      metrics.conversions,
+      metrics.conversions_value,
+      metrics.cost_per_conversion,
+      metrics.search_impression_share
+    FROM campaign
+    WHERE ${dateRangeClause(input)}
+      AND campaign.status != 'REMOVED'
+      AND campaign.advertising_channel_type = 'SEARCH'
+    ORDER BY campaign.id
+  `;
+}
+
+function searchKeywordInventoryQuery(): string {
+  return `
+    SELECT
+      campaign.id,
+      campaign.name,
+      ad_group.id,
+      ad_group.name,
+      ad_group_criterion.criterion_id,
+      ad_group_criterion.keyword.text,
+      ad_group_criterion.keyword.match_type,
+      ad_group_criterion.negative,
+      ad_group_criterion.status
+    FROM keyword_view
+    WHERE campaign.advertising_channel_type = 'SEARCH'
+      AND campaign.status != 'REMOVED'
+      AND ad_group.status != 'REMOVED'
+      AND ad_group_criterion.status != 'REMOVED'
+    ORDER BY campaign.id, ad_group.id, ad_group_criterion.criterion_id
+  `;
+}
+
+function searchCampaignSettingsQuery(): string {
+  return `
+    SELECT
+      campaign.id,
+      campaign.name,
+      campaign.status,
+      campaign.start_date_time,
+      campaign.end_date_time,
+      campaign.bidding_strategy_type,
+      campaign.bidding_strategy,
+      campaign.target_spend.cpc_bid_ceiling_micros,
+      campaign.network_settings.target_google_search,
+      campaign.network_settings.target_search_network,
+      campaign.network_settings.target_content_network,
+      campaign_budget.amount_micros
+    FROM campaign
+    WHERE campaign.advertising_channel_type = 'SEARCH'
+      AND campaign.status != 'REMOVED'
+    ORDER BY campaign.id
+  `;
+}
+
+function searchAdGroupInventoryQuery(): string {
+  return `
+    SELECT
+      campaign.id,
+      campaign.name,
+      ad_group.id,
+      ad_group.name,
+      ad_group.status
+    FROM ad_group
+    WHERE campaign.advertising_channel_type = 'SEARCH'
+      AND campaign.status != 'REMOVED'
+      AND ad_group.status != 'REMOVED'
+    ORDER BY campaign.id, ad_group.id
+  `;
+}
+
+function searchAdInventoryQuery(): string {
+  return `
+    SELECT
+      campaign.id,
+      ad_group.id,
+      ad_group_ad.status,
+      ad_group_ad.ad.id,
+      ad_group_ad.ad.type,
+      ad_group_ad.ad.final_urls
+    FROM ad_group_ad
+    WHERE campaign.advertising_channel_type = 'SEARCH'
+      AND campaign.status != 'REMOVED'
+      AND ad_group.status != 'REMOVED'
+      AND ad_group_ad.status != 'REMOVED'
+    ORDER BY campaign.id, ad_group.id, ad_group_ad.ad.id
+  `;
+}
+
+function searchCampaignLanguageCriteriaQuery(): string {
+  return `
+    SELECT
+      campaign.id,
+      campaign.name,
+      campaign_criterion.criterion_id,
+      campaign_criterion.status,
+      campaign_criterion.negative,
+      campaign_criterion.language.language_constant
+    FROM campaign_criterion
+    WHERE campaign.advertising_channel_type = 'SEARCH'
+      AND campaign.status != 'REMOVED'
+      AND campaign_criterion.type = 'LANGUAGE'
+      AND campaign_criterion.status != 'REMOVED'
+    ORDER BY campaign.id, campaign_criterion.criterion_id
+  `;
+}
+
 function campaignPerformanceQuery(
   input: ReportDateRangeInput & { campaignId?: string }
 ): string {
@@ -1738,6 +3021,7 @@ function campaignPerformanceQuery(
       campaign.name,
       campaign.status,
       campaign.advertising_channel_type,
+      campaign.bidding_strategy_type,
       campaign_budget.amount_micros,
       metrics.impressions,
       metrics.clicks,
@@ -1751,6 +3035,55 @@ function campaignPerformanceQuery(
       AND campaign.status != 'REMOVED'
       ${campaignFilter}
     ORDER BY metrics.impressions DESC
+  `;
+}
+
+function conversionsByActionQuery(
+  input: ReportDateRangeInput & {
+    campaignId?: string;
+    level?: ConversionsByActionLevel;
+  }
+): string {
+  if (
+    input.level !== undefined &&
+    input.level !== "account" &&
+    input.level !== "campaign"
+  ) {
+    throw new Error('level must be "account" or "campaign".');
+  }
+  const campaignLevel =
+    input.level === "campaign" || input.campaignId !== undefined;
+  if (input.level === "account" && input.campaignId !== undefined) {
+    throw new Error("campaignId requires campaign level.");
+  }
+  const segmentsAndMetrics = `
+      segments.conversion_action,
+      segments.conversion_action_name,
+      segments.conversion_action_category,
+      metrics.conversions,
+      metrics.all_conversions,
+      metrics.conversions_value`;
+
+  if (!campaignLevel) {
+    return `
+    SELECT${segmentsAndMetrics}
+    FROM customer
+    WHERE ${dateRangeClause(input)}
+    ORDER BY metrics.all_conversions DESC
+  `;
+  }
+
+  const campaignFilter = input.campaignId
+    ? `AND campaign.id = ${normalizeCampaignId(input.campaignId)}`
+    : "";
+  return `
+    SELECT
+      campaign.id,
+      campaign.name,${segmentsAndMetrics}
+    FROM campaign
+    WHERE ${dateRangeClause(input)}
+      ${campaignFilter}
+    ORDER BY metrics.all_conversions DESC
   `;
 }
 
@@ -2046,6 +3379,7 @@ function adPolicyDiagnosticsQuery(input: {
       ad_group_ad.ad.id,
       ad_group_ad.ad.resource_name,
       ad_group_ad.ad.type,
+      ad_group_ad.ad.final_urls,
       ad_group_ad.policy_summary.approval_status,
       ad_group_ad.policy_summary.review_status,
       ad_group_ad.policy_summary.policy_topic_entries
@@ -2094,6 +3428,151 @@ function assetPolicyDiagnosticsQuery(input: {
     FROM asset
     ${filters.length > 0 ? `WHERE ${filters.join("\n      AND ")}` : ""}
     ORDER BY asset.policy_summary.approval_status, asset.id
+  `;
+}
+
+function responsiveSearchAdDiagnosticsQuery(input: {
+  adGroupId?: string;
+  campaignId?: string;
+}): string {
+  const filters = [
+    "ad_group_ad.ad.type = 'RESPONSIVE_SEARCH_AD'",
+    "ad_group_ad.status != 'REMOVED'",
+    "campaign.status != 'REMOVED'",
+    "ad_group.status != 'REMOVED'",
+  ];
+
+  if (input.campaignId) {
+    filters.push(`campaign.id = ${normalizeCampaignId(input.campaignId)}`);
+  }
+  if (input.adGroupId) {
+    filters.push(`ad_group.id = ${normalizeAdGroupId(input.adGroupId)}`);
+  }
+
+  return `
+    SELECT
+      campaign.id,
+      campaign.name,
+      campaign.resource_name,
+      campaign.status,
+      ad_group.id,
+      ad_group.name,
+      ad_group.resource_name,
+      ad_group.status,
+      ad_group_ad.resource_name,
+      ad_group_ad.status,
+      ad_group_ad.primary_status,
+      ad_group_ad.primary_status_reasons,
+      ad_group_ad.ad_strength,
+      ad_group_ad.action_items,
+      ad_group_ad.ad.id,
+      ad_group_ad.ad.final_urls,
+      ad_group_ad.ad.resource_name,
+      ad_group_ad.ad.type,
+      ad_group_ad.ad.responsive_search_ad.headlines,
+      ad_group_ad.ad.responsive_search_ad.descriptions,
+      ad_group_ad.ad.responsive_search_ad.path1,
+      ad_group_ad.ad.responsive_search_ad.path2,
+      ad_group_ad.policy_summary.approval_status,
+      ad_group_ad.policy_summary.review_status,
+      ad_group_ad.policy_summary.policy_topic_entries
+    FROM ad_group_ad
+    WHERE ${filters.join("\n      AND ")}
+    ORDER BY campaign.id, ad_group.id, ad_group_ad.ad.id
+  `;
+}
+
+function responsiveSearchAdAssetPerformanceQuery(
+  input: ReportDateRangeInput & {
+    adGroupId?: string;
+    campaignId?: string;
+  }
+): string {
+  const filters = [
+    dateRangeClause(input),
+    "ad_group_ad.ad.type = 'RESPONSIVE_SEARCH_AD'",
+    "ad_group_ad.status != 'REMOVED'",
+    "campaign.status != 'REMOVED'",
+    "ad_group.status != 'REMOVED'",
+  ];
+
+  if (input.campaignId) {
+    filters.push(`campaign.id = ${normalizeCampaignId(input.campaignId)}`);
+  }
+  if (input.adGroupId) {
+    filters.push(`ad_group.id = ${normalizeAdGroupId(input.adGroupId)}`);
+  }
+
+  return `
+    SELECT
+      campaign.id,
+      campaign.name,
+      campaign.resource_name,
+      campaign.status,
+      ad_group.id,
+      ad_group.name,
+      ad_group.resource_name,
+      ad_group.status,
+      ad_group_ad.status,
+      ad_group_ad.ad.id,
+      ad_group_ad.ad.type,
+      ad_group_ad_asset_view.resource_name,
+      ad_group_ad_asset_view.ad_group_ad,
+      ad_group_ad_asset_view.asset,
+      ad_group_ad_asset_view.enabled,
+      ad_group_ad_asset_view.field_type,
+      ad_group_ad_asset_view.performance_label,
+      ad_group_ad_asset_view.pinned_field,
+      ad_group_ad_asset_view.policy_summary,
+      ad_group_ad_asset_view.source,
+      asset.id,
+      asset.name,
+      asset.resource_name,
+      asset.text_asset.text,
+      metrics.impressions,
+      metrics.clicks,
+      metrics.cost_micros,
+      metrics.conversions
+    FROM ad_group_ad_asset_view
+    WHERE ${filters.join("\n      AND ")}
+    ORDER BY campaign.id, ad_group.id, ad_group_ad.ad.id,
+      ad_group_ad_asset_view.field_type,
+      ad_group_ad_asset_view.performance_label
+  `;
+}
+
+function customerOptimizationScoreQuery(): string {
+  return `
+    SELECT
+      customer.id,
+      customer.descriptive_name,
+      customer.manager,
+      customer.optimization_score,
+      customer.optimization_score_weight
+    FROM customer
+  `;
+}
+
+function campaignOptimizationScoresQuery(input: {
+  campaignId?: string;
+}): string {
+  const filters = ["campaign.status != 'REMOVED'"];
+
+  if (input.campaignId) {
+    filters.push(`campaign.id = ${normalizeCampaignId(input.campaignId)}`);
+  }
+
+  return `
+    SELECT
+      campaign.id,
+      campaign.name,
+      campaign.resource_name,
+      campaign.status,
+      campaign.advertising_channel_type,
+      campaign.optimization_score
+    FROM campaign
+    WHERE ${filters.join("\n      AND ")}
+    ORDER BY campaign.id
   `;
 }
 
@@ -2239,6 +3718,89 @@ function campaignLocationCriteriaQuery(campaignId?: string): string {
   `;
 }
 
+// Field names verified against the live Google Ads API v25 reference (developers.google.com/google-ads/api/fields/v25/campaign_criterion) (#1818).
+function campaignNegativeKeywordsQuery(campaignId?: string): string {
+  const campaignFilter = campaignId
+    ? `AND campaign.id = ${normalizeCampaignId(campaignId)}`
+    : "";
+
+  return `
+    SELECT
+      campaign.id,
+      campaign_criterion.resource_name,
+      campaign_criterion.criterion_id,
+      campaign_criterion.type,
+      campaign_criterion.status,
+      campaign_criterion.negative,
+      campaign_criterion.keyword.text,
+      campaign_criterion.keyword.match_type
+    FROM campaign_criterion
+    WHERE campaign_criterion.negative = TRUE
+      AND campaign_criterion.type = 'KEYWORD'
+      AND campaign_criterion.status != 'REMOVED'
+      ${campaignFilter}
+    ORDER BY campaign.id, campaign_criterion.criterion_id
+  `;
+}
+
+// `customer_negative_criterion` carries no keyword sub-field; an account-level negative keyword is a NEGATIVE_KEYWORD_LIST criterion pointing at a shared set,… (#1818).
+function customerNegativeKeywordListsQuery(): string {
+  return `
+    SELECT
+      customer_negative_criterion.resource_name,
+      customer_negative_criterion.id,
+      customer_negative_criterion.type,
+      customer_negative_criterion.negative_keyword_list.shared_set
+    FROM customer_negative_criterion
+    WHERE customer_negative_criterion.type = 'NEGATIVE_KEYWORD_LIST'
+    ORDER BY customer_negative_criterion.id
+  `;
+}
+
+function campaignNegativeKeywordSharedSetsQuery(campaignId?: string): string {
+  const campaignFilter = campaignId
+    ? `AND campaign.id = ${normalizeCampaignId(campaignId)}`
+    : "";
+
+  return `
+    SELECT
+      campaign.id,
+      campaign_shared_set.shared_set,
+      campaign_shared_set.status,
+      shared_set.type,
+      shared_set.status
+    FROM campaign_shared_set
+    WHERE campaign_shared_set.status != 'REMOVED'
+      AND shared_set.type = 'NEGATIVE_KEYWORDS'
+      AND shared_set.status != 'REMOVED'
+      ${campaignFilter}
+    ORDER BY campaign.id
+  `;
+}
+
+// `shared_criterion` has no status of its own; membership currency comes from the joined shared set, verified against the live v25 reference (developers.google… (#1818).
+function sharedSetNegativeKeywordMembersQuery(
+  sharedSetType: "ACCOUNT_LEVEL_NEGATIVE_KEYWORDS" | "NEGATIVE_KEYWORDS"
+): string {
+  return `
+    SELECT
+      shared_set.id,
+      shared_set.name,
+      shared_set.type,
+      shared_set.status,
+      shared_set.resource_name,
+      shared_criterion.criterion_id,
+      shared_criterion.type,
+      shared_criterion.keyword.text,
+      shared_criterion.keyword.match_type
+    FROM shared_criterion
+    WHERE shared_criterion.type = 'KEYWORD'
+      AND shared_set.type = '${sharedSetType}'
+      AND shared_set.status != 'REMOVED'
+    ORDER BY shared_set.id, shared_criterion.criterion_id
+  `;
+}
+
 function locationCriterionPerformanceQuery(
   input: ReportDateRangeInput,
   campaignId?: string
@@ -2348,16 +3910,22 @@ function keywordPerformanceQuery(
 
 function searchTermsQuery(
   input: ReportDateRangeInput,
-  campaignId?: string
+  campaignId?: string,
+  matchedKeyword = false
 ): string {
   const campaignFilter = campaignId
     ? `AND campaign.id = ${normalizeCampaignId(campaignId)}`
+    : "";
+  const keywordFields = matchedKeyword
+    ? `
+      segments.keyword.info.text,
+      segments.keyword.info.match_type,`
     : "";
 
   return `
     SELECT
       search_term_view.search_term,
-      search_term_view.status,
+      search_term_view.status,${keywordFields}
       campaign.id,
       campaign.name,
       ad_group.id,
@@ -2463,21 +4031,20 @@ function clickDetailsQuery(input: {
   `;
 }
 
-function daysToRange(days: number): string {
-  if (days === 7) {
-    return "LAST_7_DAYS";
-  }
-
-  if (days === 14) {
-    return "LAST_14_DAYS";
-  }
-
-  if (days === 30) {
-    return "LAST_30_DAYS";
+/**
+ * GAQL `DURING` only accepts LAST_7_DAYS, LAST_14_DAYS, and LAST_30_DAYS for
+ * rolling day windows; LAST_90_DAYS is rejected with INVALID_VALUE_WITH_DURING.
+ * Longer windows become an explicit BETWEEN that matches Google's LAST_N_DAYS
+ * semantics: the N full days ending yesterday, excluding today. Dates are UTC,
+ * so the window can shift by a day relative to the account time zone.
+ */
+function daysToRangeClause(fieldName: string, days: number): string {
+  if (days === 7 || days === 14 || days === 30) {
+    return `${fieldName} DURING LAST_${days}_DAYS`;
   }
 
   if (days === 90) {
-    return "LAST_90_DAYS";
+    return `${fieldName} BETWEEN '${dateDaysAgo(days)}' AND '${dateDaysAgo(1)}'`;
   }
 
   throw new Error("days must be one of 7, 14, 30, or 90.");
@@ -2567,7 +4134,7 @@ function dateRangeClauseForField(
     throw new Error(`days must be one of ${formatAllowedDays(allowedDays)}.`);
   }
 
-  return `${fieldName} DURING ${daysToRange(input.days)}`;
+  return daysToRangeClause(fieldName, input.days);
 }
 
 function dateRangeClauseForChangeHistory(
@@ -2582,20 +4149,22 @@ function dateRangeClauseForChangeHistory(
     const { until } = input;
 
     if (!since || !until) {
-      throw new Error("Explicit date ranges require both since and until.");
+      throw new GoogleAdsInputError(
+        "Explicit date ranges require both since and until."
+      );
     }
 
     assertDate(since, "since");
     assertDate(until, "until");
 
     if (since > until) {
-      throw new Error("since must be on or before until.");
+      throw new GoogleAdsInputError("since must be on or before until.");
     }
 
     const spanDays = daysBetweenDates(since, until);
 
     if (spanDays > maxPastDays) {
-      throw new Error(
+      throw new GoogleAdsInputError(
         `Explicit change history date ranges must span at most ${maxPastDays} days.`
       );
     }
@@ -2604,23 +4173,25 @@ function dateRangeClauseForChangeHistory(
     const today = dateDaysAgo(0);
 
     if (since < earliestDate || until < earliestDate) {
-      throw new Error(
+      throw new GoogleAdsInputError(
         `Explicit change history date ranges must be within the past ${maxPastDays} days.`
       );
     }
 
     if (until > today) {
-      throw new Error("until must not be in the future.");
+      throw new GoogleAdsInputError("until must not be in the future.");
     }
 
     return `${fieldName} BETWEEN '${since}' AND '${until}'`;
   }
 
   if (!allowedDays.includes(input.days)) {
-    throw new Error(`days must be one of ${formatAllowedDays(allowedDays)}.`);
+    throw new GoogleAdsInputError(
+      `days must be one of ${formatAllowedDays(allowedDays)}.`
+    );
   }
 
-  return `${fieldName} DURING ${daysToRange(input.days)}`;
+  return daysToRangeClause(fieldName, input.days);
 }
 
 function formatAllowedDays(days: number[]): string {
@@ -2668,9 +4239,10 @@ function changeResourceTypesFilter(
     return "";
   }
 
+  const allowedTypeSet = new Set(allowedTypes);
   const types = resourceTypes.map((type) => {
     assertEnumLiteral(type, "resourceTypes");
-    if (!allowedTypes.includes(type)) {
+    if (!allowedTypeSet.has(type)) {
       throw new Error(`${type} is not a supported change resource type.`);
     }
     return `'${type}'`;
@@ -2689,9 +4261,10 @@ function policyStatusFilter(
     return "";
   }
 
+  const allowedStatusSet = new Set(allowedStatuses);
   const normalizedStatuses = statuses.map((status) => {
     assertEnumLiteral(status, fieldLabel);
-    if (!allowedStatuses.includes(status)) {
+    if (!allowedStatusSet.has(status)) {
       throw new Error(`${status} is not a supported policy status.`);
     }
     return `'${status}'`;
@@ -2889,6 +4462,24 @@ function normalizePolicyTopicEntries(value: unknown): PolicyTopicDiagnostic[] {
   });
 }
 
+function normalizeResponsiveSearchAdTextAssets(
+  value: unknown
+): ResponsiveSearchAdTextAsset[] {
+  if (!Array.isArray(value)) {
+    return [];
+  }
+
+  return value.map((entry) => {
+    const asset = asRecord(entry);
+    return {
+      pinnedField: toNullableString(
+        readFirst(asset, ["pinnedField", "pinned_field"])
+      ),
+      text: toStringValue(asset.text, ""),
+    };
+  });
+}
+
 function normalizeRecordArray(value: unknown): Record<string, unknown>[] {
   if (!Array.isArray(value)) {
     return [];
@@ -3013,6 +4604,624 @@ function changeStatusChangedResourceName(
   return null;
 }
 
+// Per-day, per-ad, ad creative and keyword status reads (#3124). Each was
+// reachable only through raw GAQL before #3121; the fields mirror the
+// ads-sync custom queries, which already run them against live accounts.
+
+export type DailyPerformanceLevel =
+  | "ad"
+  | "adGroup"
+  | "campaign"
+  | "keyword"
+  | "searchTerm";
+
+export const DAILY_PERFORMANCE_LEVELS = [
+  "ad",
+  "adGroup",
+  "campaign",
+  "keyword",
+  "searchTerm",
+] as const satisfies readonly DailyPerformanceLevel[];
+
+/**
+ * One day of one entity's metrics. Fields of a level the row is not at are
+ * null: a campaign row has no ad group, an ad group row no ad or keyword.
+ */
+export interface DailyPerformanceRow {
+  adGroupId: string | null;
+  adGroupName: string | null;
+  adId: string | null;
+  adName: string | null;
+  campaignId: string;
+  campaignName: string;
+  clicks: number;
+  conversions: number;
+  conversionsValue: number;
+  cost: number;
+  criterionId: string | null;
+  /** The account's currency, which cost and conversion value are in. */
+  currencyCode: string | null;
+  date: string;
+  impressions: number;
+  keyword: string | null;
+  level: DailyPerformanceLevel;
+  matchType: string | null;
+  searchTerm: string | null;
+  /** The status of the row's own entity: campaign, ad group, ad, keyword or search term. */
+  status: string;
+}
+
+export interface AdPerformanceRow {
+  adGroupId: string;
+  adGroupName: string;
+  adId: string;
+  adName: string | null;
+  adType: string;
+  avgCpc: number;
+  campaignId: string;
+  campaignName: string;
+  clicks: number;
+  conversions: number;
+  conversionsValue: number;
+  cost: number;
+  ctr: number;
+  currencyCode: string | null;
+  impressions: number;
+  status: string;
+}
+
+export interface AdInventoryItem {
+  adGroupId: string;
+  adGroupName: string;
+  adId: string;
+  adName: string | null;
+  adType: string;
+  campaignId: string;
+  campaignName: string;
+  channelType: string;
+  expandedTextAd: {
+    description: string | null;
+    headlinePart1: string | null;
+    headlinePart2: string | null;
+  } | null;
+  finalUrls: string[];
+  imageAd: { imageUrl: string | null } | null;
+  responsiveDisplayAd: {
+    descriptions: string[];
+    headlines: string[];
+    longHeadline: string | null;
+  } | null;
+  responsiveSearchAd: {
+    descriptions: ResponsiveSearchAdTextAsset[];
+    headlines: ResponsiveSearchAdTextAsset[];
+    path1: string | null;
+    path2: string | null;
+  } | null;
+  status: string;
+}
+
+export interface KeywordInventoryItem {
+  adGroupId: string;
+  adGroupName: string;
+  approvalStatus: string;
+  campaignId: string;
+  campaignName: string;
+  channelType: string;
+  criterionId: string;
+  keyword: string;
+  matchType: string;
+  negative: boolean;
+  status: string;
+  systemServingStatus: string;
+}
+
+interface AdScopeInput {
+  adGroupId?: string;
+  campaignId?: string;
+  customerId: string;
+}
+
+/**
+ * Daily rows at one level, oldest day first. Every status is included, so a
+ * period's rows total the selected view's own figures for it. The searchTerm
+ * level reads search_term_view, which leaves out Performance Max.
+ */
+export async function getDailyPerformance(
+  client: GoogleAdsClient,
+  input: {
+    campaignId?: string;
+    customerId: string;
+    level: DailyPerformanceLevel;
+  } & ReportDateRangeInput &
+    GoogleAdsReportRequestOptions
+): Promise<DailyPerformanceRow[]> {
+  const rows = await searchAllRows(client, {
+    customerId: input.customerId,
+    query: dailyPerformanceQuery(input),
+    rowLimit: input.rowLimit,
+    signal: input.signal,
+  });
+  return rows.map((row) => normalizeDailyPerformanceRow(row, input.level));
+}
+
+/** Ad-level metrics for ads that are not removed, by impressions. */
+export async function getAdPerformance(
+  client: GoogleAdsClient,
+  input: AdScopeInput & ReportDateRangeInput & GoogleAdsReportRequestOptions
+): Promise<AdPerformanceRow[]> {
+  const rows = await searchAllRows(client, {
+    customerId: input.customerId,
+    query: adPerformanceQuery(input),
+    rowLimit: input.rowLimit,
+    signal: input.signal,
+  });
+  return rows.map(normalizeAdPerformanceRow);
+}
+
+/** Ad creative fields across channel types, for ads that are not removed. */
+export async function getAdInventory(
+  client: GoogleAdsClient,
+  input: AdScopeInput & GoogleAdsReportRequestOptions
+): Promise<AdInventoryItem[]> {
+  const rows = await searchAllRows(client, {
+    customerId: input.customerId,
+    query: adInventoryQuery(input),
+    rowLimit: input.rowLimit,
+    signal: input.signal,
+  });
+  return rows.map(normalizeAdInventoryRow);
+}
+
+/**
+ * Keywords of every channel with approval and serving status, negatives
+ * included, for keywords that are not removed.
+ */
+export async function getKeywordInventory(
+  client: GoogleAdsClient,
+  input: AdScopeInput & GoogleAdsReportRequestOptions
+): Promise<KeywordInventoryItem[]> {
+  const rows = await searchAllRows(client, {
+    customerId: input.customerId,
+    query: keywordInventoryQuery(input),
+    rowLimit: input.rowLimit,
+    signal: input.signal,
+  });
+  return rows.map(normalizeKeywordInventoryRow);
+}
+
+const DAILY_METRICS = [
+  "metrics.impressions",
+  "metrics.clicks",
+  "metrics.cost_micros",
+  "metrics.conversions",
+  "metrics.conversions_value",
+];
+
+/** Each level's resource, its own fields after campaign's, and its order. */
+const DAILY_LEVEL_QUERIES = {
+  ad: {
+    fields: [
+      "ad_group.id",
+      "ad_group.name",
+      "ad_group_ad.ad.id",
+      "ad_group_ad.ad.name",
+      "ad_group_ad.status",
+    ],
+    order: "ad_group.id, ad_group_ad.ad.id",
+    resource: "ad_group_ad",
+  },
+  adGroup: {
+    fields: ["ad_group.id", "ad_group.name", "ad_group.status"],
+    order: "ad_group.id",
+    resource: "ad_group",
+  },
+  campaign: {
+    fields: ["campaign.status"],
+    order: null,
+    resource: "campaign",
+  },
+  keyword: {
+    fields: [
+      "ad_group.id",
+      "ad_group.name",
+      "ad_group_criterion.criterion_id",
+      "ad_group_criterion.keyword.text",
+      "ad_group_criterion.keyword.match_type",
+      "ad_group_criterion.status",
+    ],
+    order: "ad_group.id, ad_group_criterion.criterion_id",
+    resource: "keyword_view",
+  },
+  searchTerm: {
+    fields: [
+      "ad_group.id",
+      "ad_group.name",
+      "search_term_view.search_term",
+      "search_term_view.status",
+    ],
+    order: "ad_group.id, search_term_view.search_term",
+    resource: "search_term_view",
+  },
+} as const satisfies Record<
+  DailyPerformanceLevel,
+  // The order after date and campaign; null when campaign is the entity.
+  { fields: readonly string[]; order: string | null; resource: string }
+>;
+
+function dailyPerformanceQuery(
+  input: ReportDateRangeInput & {
+    campaignId?: string;
+    level: DailyPerformanceLevel;
+  }
+): string {
+  if (!Object.hasOwn(DAILY_LEVEL_QUERIES, input.level)) {
+    throw new GoogleAdsInputError(
+      "level must be one of ad, adGroup, campaign, keyword or searchTerm."
+    );
+  }
+  const level = DAILY_LEVEL_QUERIES[input.level];
+  const campaignFilter = input.campaignId
+    ? `AND campaign.id = ${normalizeCampaignId(input.campaignId)}`
+    : "";
+  const fields = [
+    "segments.date",
+    "customer.currency_code",
+    "campaign.id",
+    "campaign.name",
+    ...level.fields,
+    ...DAILY_METRICS,
+  ];
+  return `
+    SELECT
+      ${fields.join(",\n      ")}
+    FROM ${level.resource}
+    WHERE ${dateRangeClause(input)}
+      ${campaignFilter}
+    ORDER BY ${["segments.date", "campaign.id", ...(level.order ? [level.order] : [])].join(", ")}
+  `;
+}
+
+function adScopeFilters(input: AdScopeInput): string[] {
+  return [
+    ...(input.campaignId
+      ? [`campaign.id = ${normalizeCampaignId(input.campaignId)}`]
+      : []),
+    ...(input.adGroupId
+      ? [`ad_group.id = ${normalizeAdGroupId(input.adGroupId)}`]
+      : []),
+  ];
+}
+
+function adPerformanceQuery(
+  input: AdScopeInput & ReportDateRangeInput
+): string {
+  const filters = [
+    dateRangeClause(input),
+    "campaign.status != 'REMOVED'",
+    "ad_group.status != 'REMOVED'",
+    "ad_group_ad.status != 'REMOVED'",
+    ...adScopeFilters(input),
+  ];
+  return `
+    SELECT
+      customer.currency_code,
+      campaign.id,
+      campaign.name,
+      campaign.status,
+      ad_group.id,
+      ad_group.name,
+      ad_group.status,
+      ad_group_ad.ad.id,
+      ad_group_ad.ad.name,
+      ad_group_ad.ad.type,
+      ad_group_ad.status,
+      metrics.impressions,
+      metrics.clicks,
+      metrics.ctr,
+      metrics.average_cpc,
+      metrics.cost_micros,
+      metrics.conversions,
+      metrics.conversions_value
+    FROM ad_group_ad
+    WHERE ${filters.join("\n      AND ")}
+    ORDER BY metrics.impressions DESC, ad_group_ad.ad.id
+  `;
+}
+
+function adInventoryQuery(input: AdScopeInput): string {
+  const filters = [
+    "campaign.status != 'REMOVED'",
+    "ad_group.status != 'REMOVED'",
+    "ad_group_ad.status != 'REMOVED'",
+    ...adScopeFilters(input),
+  ];
+  return `
+    SELECT
+      campaign.id,
+      campaign.name,
+      campaign.status,
+      campaign.advertising_channel_type,
+      ad_group.id,
+      ad_group.name,
+      ad_group.status,
+      ad_group_ad.ad.id,
+      ad_group_ad.ad.name,
+      ad_group_ad.ad.type,
+      ad_group_ad.status,
+      ad_group_ad.ad.final_urls,
+      ad_group_ad.ad.responsive_search_ad.headlines,
+      ad_group_ad.ad.responsive_search_ad.descriptions,
+      ad_group_ad.ad.responsive_search_ad.path1,
+      ad_group_ad.ad.responsive_search_ad.path2,
+      ad_group_ad.ad.responsive_display_ad.headlines,
+      ad_group_ad.ad.responsive_display_ad.long_headline,
+      ad_group_ad.ad.responsive_display_ad.descriptions,
+      ad_group_ad.ad.expanded_text_ad.headline_part1,
+      ad_group_ad.ad.expanded_text_ad.headline_part2,
+      ad_group_ad.ad.expanded_text_ad.description,
+      ad_group_ad.ad.image_ad.image_url
+    FROM ad_group_ad
+    WHERE ${filters.join("\n      AND ")}
+    ORDER BY campaign.id, ad_group.id, ad_group_ad.ad.id
+  `;
+}
+
+function keywordInventoryQuery(input: AdScopeInput): string {
+  const filters = [
+    "ad_group_criterion.type = 'KEYWORD'",
+    "campaign.status != 'REMOVED'",
+    "ad_group.status != 'REMOVED'",
+    "ad_group_criterion.status != 'REMOVED'",
+    ...adScopeFilters(input),
+  ];
+  return `
+    SELECT
+      campaign.id,
+      campaign.name,
+      campaign.status,
+      campaign.advertising_channel_type,
+      ad_group.id,
+      ad_group.name,
+      ad_group.status,
+      ad_group_criterion.criterion_id,
+      ad_group_criterion.type,
+      ad_group_criterion.keyword.text,
+      ad_group_criterion.keyword.match_type,
+      ad_group_criterion.negative,
+      ad_group_criterion.status,
+      ad_group_criterion.approval_status,
+      ad_group_criterion.system_serving_status
+    FROM ad_group_criterion
+    WHERE ${filters.join("\n      AND ")}
+    ORDER BY campaign.id, ad_group.id, ad_group_criterion.criterion_id
+  `;
+}
+
+const nullableId = (record: Record<string, unknown>) =>
+  toNullableString(readFirst(record, ["id"]));
+
+function normalizeDailyPerformanceRow(
+  row: unknown,
+  level: DailyPerformanceLevel
+): DailyPerformanceRow {
+  const record = asRecord(row);
+  const segments = asRecord(record.segments);
+  const customer = asRecord(record.customer);
+  const campaign = asRecord(record.campaign);
+  const adGroup = asRecord(readFirst(record, ["adGroup", "ad_group"]));
+  const adGroupAd = asRecord(readFirst(record, ["adGroupAd", "ad_group_ad"]));
+  const ad = asRecord(adGroupAd.ad);
+  const criterion = asRecord(
+    readFirst(record, ["adGroupCriterion", "ad_group_criterion"])
+  );
+  const keyword = asRecord(criterion.keyword);
+  const searchTermView = asRecord(
+    readFirst(record, ["searchTermView", "search_term_view"])
+  );
+  const metrics = asRecord(record.metrics);
+  const own = {
+    ad: adGroupAd,
+    adGroup,
+    campaign,
+    keyword: criterion,
+    searchTerm: searchTermView,
+  }[level];
+
+  return {
+    adGroupId: level === "campaign" ? null : nullableId(adGroup),
+    adGroupName:
+      level === "campaign"
+        ? null
+        : toNullableString(readFirst(adGroup, ["name"])),
+    adId: level === "ad" ? nullableId(ad) : null,
+    adName: level === "ad" ? toNullableString(readFirst(ad, ["name"])) : null,
+    campaignId: toStringValue(readFirst(campaign, ["id"]), ""),
+    campaignName: toStringValue(readFirst(campaign, ["name"]), "Unknown"),
+    clicks: toNumber(readFirst(metrics, ["clicks"])),
+    conversions: toNumber(readFirst(metrics, ["conversions"])),
+    conversionsValue: toNumber(
+      readFirst(metrics, ["conversionsValue", "conversions_value"])
+    ),
+    cost: microsToCurrency(readFirst(metrics, ["costMicros", "cost_micros"])),
+    criterionId:
+      level === "keyword"
+        ? toNullableString(
+            readFirst(criterion, ["criterionId", "criterion_id"])
+          )
+        : null,
+    currencyCode: toNullableString(
+      readFirst(customer, ["currencyCode", "currency_code"])
+    ),
+    date: toStringValue(readFirst(segments, ["date"]), ""),
+    impressions: toNumber(readFirst(metrics, ["impressions"])),
+    keyword:
+      level === "keyword"
+        ? toNullableString(readFirst(keyword, ["text"]))
+        : null,
+    level,
+    matchType:
+      level === "keyword"
+        ? toNullableString(readFirst(keyword, ["matchType", "match_type"]))
+        : null,
+    searchTerm:
+      level === "searchTerm"
+        ? toNullableString(
+            readFirst(searchTermView, ["searchTerm", "search_term"])
+          )
+        : null,
+    status: toStringValue(readFirst(own, ["status"]), "UNKNOWN"),
+  };
+}
+
+function normalizeAdPerformanceRow(row: unknown): AdPerformanceRow {
+  const record = asRecord(row);
+  const customer = asRecord(record.customer);
+  const campaign = asRecord(record.campaign);
+  const adGroup = asRecord(readFirst(record, ["adGroup", "ad_group"]));
+  const adGroupAd = asRecord(readFirst(record, ["adGroupAd", "ad_group_ad"]));
+  const ad = asRecord(adGroupAd.ad);
+  const metrics = asRecord(record.metrics);
+  return {
+    adGroupId: toStringValue(readFirst(adGroup, ["id"]), ""),
+    adGroupName: toStringValue(readFirst(adGroup, ["name"]), "Unknown"),
+    adId: toStringValue(readFirst(ad, ["id"]), ""),
+    adName: toNullableString(readFirst(ad, ["name"])),
+    adType: toStringValue(readFirst(ad, ["type"]), "UNKNOWN"),
+    avgCpc: microsToCurrency(readFirst(metrics, ["averageCpc", "average_cpc"])),
+    campaignId: toStringValue(readFirst(campaign, ["id"]), ""),
+    campaignName: toStringValue(readFirst(campaign, ["name"]), "Unknown"),
+    clicks: toNumber(readFirst(metrics, ["clicks"])),
+    conversions: toNumber(readFirst(metrics, ["conversions"])),
+    conversionsValue: toNumber(
+      readFirst(metrics, ["conversionsValue", "conversions_value"])
+    ),
+    cost: microsToCurrency(readFirst(metrics, ["costMicros", "cost_micros"])),
+    ctr: toNumber(readFirst(metrics, ["ctr"])),
+    currencyCode: toNullableString(
+      readFirst(customer, ["currencyCode", "currency_code"])
+    ),
+    impressions: toNumber(readFirst(metrics, ["impressions"])),
+    status: toStringValue(readFirst(adGroupAd, ["status"]), "UNKNOWN"),
+  };
+}
+
+/** A responsive display ad's text assets, as their text. */
+function adTextAssetTexts(value: unknown): string[] {
+  return Array.isArray(value)
+    ? value.flatMap((entry) => {
+        const text = toNullableString(asRecord(entry).text);
+        return text === null ? [] : [text];
+      })
+    : [];
+}
+
+function normalizeAdInventoryRow(row: unknown): AdInventoryItem {
+  const record = asRecord(row);
+  const campaign = asRecord(record.campaign);
+  const adGroup = asRecord(readFirst(record, ["adGroup", "ad_group"]));
+  const adGroupAd = asRecord(readFirst(record, ["adGroupAd", "ad_group_ad"]));
+  const ad = asRecord(adGroupAd.ad);
+  const rsa = readFirst(ad, ["responsiveSearchAd", "responsive_search_ad"]);
+  const rda = readFirst(ad, ["responsiveDisplayAd", "responsive_display_ad"]);
+  const eta = readFirst(ad, ["expandedTextAd", "expanded_text_ad"]);
+  const image = readFirst(ad, ["imageAd", "image_ad"]);
+  const responsiveSearchAd = rsa === undefined ? null : asRecord(rsa);
+  const responsiveDisplayAd = rda === undefined ? null : asRecord(rda);
+  const expandedTextAd = eta === undefined ? null : asRecord(eta);
+  const imageAd = image === undefined ? null : asRecord(image);
+  return {
+    adGroupId: toStringValue(readFirst(adGroup, ["id"]), ""),
+    adGroupName: toStringValue(readFirst(adGroup, ["name"]), "Unknown"),
+    adId: toStringValue(readFirst(ad, ["id"]), ""),
+    adName: toNullableString(readFirst(ad, ["name"])),
+    adType: toStringValue(readFirst(ad, ["type"]), "UNKNOWN"),
+    campaignId: toStringValue(readFirst(campaign, ["id"]), ""),
+    campaignName: toStringValue(readFirst(campaign, ["name"]), "Unknown"),
+    channelType: toStringValue(
+      readFirst(campaign, [
+        "advertisingChannelType",
+        "advertising_channel_type",
+      ]),
+      "UNKNOWN"
+    ),
+    expandedTextAd: expandedTextAd && {
+      description: toNullableString(readFirst(expandedTextAd, ["description"])),
+      headlinePart1: toNullableString(
+        readFirst(expandedTextAd, ["headlinePart1", "headline_part1"])
+      ),
+      headlinePart2: toNullableString(
+        readFirst(expandedTextAd, ["headlinePart2", "headline_part2"])
+      ),
+    },
+    finalUrls: toStringArray(readFirst(ad, ["finalUrls", "final_urls"])),
+    imageAd: imageAd && {
+      imageUrl: toNullableString(readFirst(imageAd, ["imageUrl", "image_url"])),
+    },
+    responsiveDisplayAd: responsiveDisplayAd && {
+      descriptions: adTextAssetTexts(responsiveDisplayAd.descriptions),
+      headlines: adTextAssetTexts(responsiveDisplayAd.headlines),
+      longHeadline: toNullableString(
+        asRecord(
+          readFirst(responsiveDisplayAd, ["longHeadline", "long_headline"])
+        ).text
+      ),
+    },
+    responsiveSearchAd: responsiveSearchAd && {
+      descriptions: normalizeResponsiveSearchAdTextAssets(
+        responsiveSearchAd.descriptions
+      ),
+      headlines: normalizeResponsiveSearchAdTextAssets(
+        responsiveSearchAd.headlines
+      ),
+      path1: toNullableString(readFirst(responsiveSearchAd, ["path1"])),
+      path2: toNullableString(readFirst(responsiveSearchAd, ["path2"])),
+    },
+    status: toStringValue(readFirst(adGroupAd, ["status"]), "UNKNOWN"),
+  };
+}
+
+function normalizeKeywordInventoryRow(row: unknown): KeywordInventoryItem {
+  const record = asRecord(row);
+  const campaign = asRecord(record.campaign);
+  const adGroup = asRecord(readFirst(record, ["adGroup", "ad_group"]));
+  const criterion = asRecord(
+    readFirst(record, ["adGroupCriterion", "ad_group_criterion"])
+  );
+  const keyword = asRecord(criterion.keyword);
+  return {
+    adGroupId: toStringValue(readFirst(adGroup, ["id"]), ""),
+    adGroupName: toStringValue(readFirst(adGroup, ["name"]), "Unknown"),
+    approvalStatus: toStringValue(
+      readFirst(criterion, ["approvalStatus", "approval_status"]),
+      "UNKNOWN"
+    ),
+    campaignId: toStringValue(readFirst(campaign, ["id"]), ""),
+    campaignName: toStringValue(readFirst(campaign, ["name"]), "Unknown"),
+    channelType: toStringValue(
+      readFirst(campaign, [
+        "advertisingChannelType",
+        "advertising_channel_type",
+      ]),
+      "UNKNOWN"
+    ),
+    criterionId: toStringValue(
+      readFirst(criterion, ["criterionId", "criterion_id"]),
+      ""
+    ),
+    keyword: toStringValue(readFirst(keyword, ["text"]), ""),
+    matchType: toStringValue(
+      readFirst(keyword, ["matchType", "match_type"]),
+      "UNKNOWN"
+    ),
+    negative: toBoolean(readFirst(criterion, ["negative"])),
+    status: toStringValue(readFirst(criterion, ["status"]), "UNKNOWN"),
+    systemServingStatus: toStringValue(
+      readFirst(criterion, ["systemServingStatus", "system_serving_status"]),
+      "UNKNOWN"
+    ),
+  };
+}
+
 async function searchAllRows(
   client: GoogleAdsClient,
   input: {
@@ -3098,6 +5307,13 @@ function toBoolean(value: unknown): boolean {
   return value === true || value === "true";
 }
 
+function toNullableBoolean(value: unknown): boolean | null {
+  if (value === null || value === undefined || value === "") {
+    return null;
+  }
+  return toBoolean(value);
+}
+
 function millisToSecondsOrNull(value: unknown): number | null {
   const millis = toNullableNumber(value);
   return millis === null ? null : millis / 1000;
@@ -3113,6 +5329,15 @@ function toNullableString(value: unknown): string | null {
   }
 
   return null;
+}
+
+function toStringArray(value: unknown): string[] {
+  if (!Array.isArray(value)) {
+    return [];
+  }
+  return value.flatMap((item) =>
+    typeof item === "string" && item.length > 0 ? [item] : []
+  );
 }
 
 function toStringValue(value: unknown, fallback: string): string {

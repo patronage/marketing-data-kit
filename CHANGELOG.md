@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.4.0 - 2026-12-15
+
+`@patronage/marketing-sync` 0.4.0, the new name of `@patronage/ads-sync`. The package, its folder (`packages/marketing-sync`) and its command change name. Exported names, `ADS_SYNC_*` settings, the `ads_sync` and `ads_sync_reporting` schemas and every deployed resource keep theirs. `@patronage/ads-sync` 0.3.0 stays on npm and is not unpublished. New releases come out only under the new name.
+
+- A `marketing-sync` command: `sources`, `status`, `report campaigns`, and a local `demo` with made-up data for every source.
+- Six sources: Google Ads, Google Search Console, LinkedIn Ads, Meta Ads, Microsoft Ads and TikTok Ads.
+- Report views show only rows from committed runs. Connector images report `ads-sync-wrapper-v0.6`.
+- `examples/marketing-sync` replays one synthetic week and checks every row.
+
+Breaking: `googleAdsProvider`, `googleSearchConsoleProvider`, `metaAdsProvider`, `AdsSyncProviderModule`, the v1 and v2 instance spec schemas, `historicalComparisonMetrics` (use `historicalComparisonEntityMetrics.campaign`), `SourceReportingWindow` (use `SourceWindow`) and `ConnectorContainerResponse` are removed. The schema upgrade drops three tables 0.4.0 no longer uses. Upgrade, rollback and replacements: https://adsync.patronage.com/how-to/migrate-from-ads-sync
+
 ## 0.3.0 - 2026-08-20
 
 `@patronage/ads-sync` 0.3.0. Qualified Run seam at `@patronage/ads-sync/run` (`createQualifiedRunAdapter`, `workerSecretsCustodyAdapter`). Seam invariants: exact `connectorImage` + `wrapperVersion` metadata pin, bounded unavailable-only cold-start retry, artifact bounds and redaction, destination write, and state commit only after destination success. Named contracts for `compileDestinationInput`, `enforceTextArtifactLimits`, `committedStateAfterSuccessfulDestinationWrite`, `destinationConfigForProvider`, and `supportedImageVersions`. Configured catalogs and token-only source-config builders. Dockerfiles-first images and wrapper HTTP contract. Reference Deployment Cron-scheduled Qualified Runs with watermark discipline. `provider-admission`. Quickstart, Ejection Path, and Google Search Console caveats.

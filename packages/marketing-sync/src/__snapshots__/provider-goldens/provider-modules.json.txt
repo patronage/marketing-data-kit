@@ -1,0 +1,3895 @@
+{
+  "google_ads": {
+    "backfillPolicy": {
+      "maxWindowsPerRun": 8,
+      "windowStepDays": 7
+    },
+    "configuredCatalog": {
+      "streams": [
+        {
+          "cursor_field": [],
+          "destination_sync_mode": "append",
+          "generation_id": 0,
+          "minimum_generation_id": 0,
+          "primary_key": [],
+          "stream": {
+            "is_file_based": false,
+            "is_resumable": false,
+            "json_schema": {
+              "$schema": "http://json-schema.org/draft-07/schema#",
+              "additionalProperties": true,
+              "properties": {
+                "campaign.advertising_channel_type": {
+                  "enum": [
+                    "DEMAND_GEN",
+                    "DISPLAY",
+                    "HOTEL",
+                    "LOCAL",
+                    "LOCAL_SERVICES",
+                    "MULTI_CHANNEL",
+                    "PERFORMANCE_MAX",
+                    "SEARCH",
+                    "SHOPPING",
+                    "SMART",
+                    "TRAVEL",
+                    "UNKNOWN",
+                    "UNSPECIFIED",
+                    "VIDEO"
+                  ],
+                  "type": "string"
+                },
+                "campaign.id": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "campaign.name": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "campaign.status": {
+                  "enum": [
+                    "ENABLED",
+                    "PAUSED",
+                    "REMOVED",
+                    "UNKNOWN",
+                    "UNSPECIFIED"
+                  ],
+                  "type": "string"
+                },
+                "customer.currency_code": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "customer.descriptive_name": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "customer.id": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "metrics.clicks": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "metrics.conversions": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "metrics.conversions_value": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "metrics.cost_micros": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "metrics.impressions": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "segments.date": {
+                  "format": "date",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "type": "object"
+            },
+            "name": "campaign_daily_performance",
+            "supported_sync_modes": [
+              "full_refresh"
+            ]
+          },
+          "sync_id": 0,
+          "sync_mode": "full_refresh"
+        },
+        {
+          "cursor_field": [],
+          "destination_sync_mode": "append",
+          "generation_id": 0,
+          "minimum_generation_id": 0,
+          "primary_key": [],
+          "stream": {
+            "is_file_based": false,
+            "is_resumable": false,
+            "json_schema": {
+              "$schema": "http://json-schema.org/draft-07/schema#",
+              "additionalProperties": true,
+              "properties": {
+                "ad_group.id": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "ad_group.name": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "ad_group.status": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "ad_group.type": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "campaign.id": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "campaign.name": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "customer.currency_code": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "customer.descriptive_name": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "customer.id": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "metrics.clicks": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "metrics.conversions": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "metrics.conversions_value": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "metrics.cost_micros": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "metrics.impressions": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "segments.date": {
+                  "format": "date",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "type": "object"
+            },
+            "name": "ad_group_daily_performance",
+            "supported_sync_modes": [
+              "full_refresh"
+            ]
+          },
+          "sync_id": 0,
+          "sync_mode": "full_refresh"
+        },
+        {
+          "cursor_field": [],
+          "destination_sync_mode": "append",
+          "generation_id": 0,
+          "minimum_generation_id": 0,
+          "primary_key": [],
+          "stream": {
+            "is_file_based": false,
+            "is_resumable": false,
+            "json_schema": {
+              "$schema": "http://json-schema.org/draft-07/schema#",
+              "additionalProperties": true,
+              "properties": {
+                "ad_group.id": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "ad_group.name": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "ad_group_ad.ad.id": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "ad_group_ad.ad.name": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "ad_group_ad.status": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "campaign.id": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "campaign.name": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "customer.currency_code": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "customer.descriptive_name": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "customer.id": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "metrics.clicks": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "metrics.conversions": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "metrics.conversions_value": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "metrics.cost_micros": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "metrics.impressions": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "segments.date": {
+                  "format": "date",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "type": "object"
+            },
+            "name": "ad_daily_performance",
+            "supported_sync_modes": [
+              "full_refresh"
+            ]
+          },
+          "sync_id": 0,
+          "sync_mode": "full_refresh"
+        },
+        {
+          "cursor_field": [],
+          "destination_sync_mode": "append",
+          "generation_id": 0,
+          "minimum_generation_id": 0,
+          "primary_key": [],
+          "stream": {
+            "is_file_based": false,
+            "is_resumable": false,
+            "json_schema": {
+              "$schema": "http://json-schema.org/draft-07/schema#",
+              "additionalProperties": true,
+              "properties": {
+                "ad_group.id": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "ad_group.name": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "ad_group_criterion.approval_status": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "ad_group_criterion.criterion_id": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "ad_group_criterion.keyword.match_type": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "ad_group_criterion.keyword.text": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "ad_group_criterion.status": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "ad_group_criterion.system_serving_status": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "campaign.id": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "campaign.name": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "customer.currency_code": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "customer.descriptive_name": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "customer.id": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "metrics.clicks": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "metrics.conversions": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "metrics.conversions_value": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "metrics.cost_micros": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "metrics.impressions": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "segments.date": {
+                  "format": "date",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "type": "object"
+            },
+            "name": "keyword_daily_performance",
+            "supported_sync_modes": [
+              "full_refresh"
+            ]
+          },
+          "sync_id": 0,
+          "sync_mode": "full_refresh"
+        },
+        {
+          "cursor_field": [],
+          "destination_sync_mode": "append",
+          "generation_id": 0,
+          "minimum_generation_id": 0,
+          "primary_key": [],
+          "stream": {
+            "is_file_based": false,
+            "is_resumable": false,
+            "json_schema": {
+              "$schema": "http://json-schema.org/draft-07/schema#",
+              "additionalProperties": true,
+              "properties": {
+                "ad_group.id": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "ad_group.name": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "campaign.id": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "campaign.name": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "customer.currency_code": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "customer.descriptive_name": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "customer.id": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "metrics.clicks": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "metrics.conversions": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "metrics.conversions_value": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "metrics.cost_micros": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "metrics.impressions": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "search_term_view.search_term": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "search_term_view.status": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "segments.date": {
+                  "format": "date",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "segments.keyword.info.match_type": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "segments.keyword.info.text": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "type": "object"
+            },
+            "name": "search_term_daily_performance",
+            "supported_sync_modes": [
+              "full_refresh"
+            ]
+          },
+          "sync_id": 0,
+          "sync_mode": "full_refresh"
+        },
+        {
+          "cursor_field": [],
+          "destination_sync_mode": "append",
+          "generation_id": 0,
+          "minimum_generation_id": 0,
+          "primary_key": [],
+          "stream": {
+            "is_file_based": false,
+            "is_resumable": false,
+            "json_schema": {
+              "$schema": "http://json-schema.org/draft-07/schema#",
+              "additionalProperties": true,
+              "properties": {
+                "ad_group.id": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "ad_group_ad.ad.expanded_text_ad.description": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "ad_group_ad.ad.expanded_text_ad.headline_part1": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "ad_group_ad.ad.expanded_text_ad.headline_part2": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "ad_group_ad.ad.final_urls": {
+                  "items": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "type": [
+                    "null",
+                    "array"
+                  ]
+                },
+                "ad_group_ad.ad.id": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "ad_group_ad.ad.image_ad.image_url": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "ad_group_ad.ad.name": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "ad_group_ad.ad.responsive_display_ad.descriptions": {
+                  "items": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "type": [
+                    "null",
+                    "array"
+                  ]
+                },
+                "ad_group_ad.ad.responsive_display_ad.headlines": {
+                  "items": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "type": [
+                    "null",
+                    "array"
+                  ]
+                },
+                "ad_group_ad.ad.responsive_display_ad.long_headline": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "ad_group_ad.ad.responsive_search_ad.descriptions": {
+                  "items": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "type": [
+                    "null",
+                    "array"
+                  ]
+                },
+                "ad_group_ad.ad.responsive_search_ad.headlines": {
+                  "items": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "type": [
+                    "null",
+                    "array"
+                  ]
+                },
+                "ad_group_ad.ad.type": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "ad_group_ad.status": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "campaign.id": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "customer.id": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                }
+              },
+              "type": "object"
+            },
+            "name": "ads",
+            "supported_sync_modes": [
+              "full_refresh"
+            ]
+          },
+          "sync_id": 0,
+          "sync_mode": "full_refresh"
+        }
+      ]
+    },
+    "defaultAirbyteSchema": "airbyte_google_ads",
+    "defaultScheduleEveryMinutes": 360,
+    "displayName": "Google Ads",
+    "id": "google_ads",
+    "rateLimitPolicy": {},
+    "reportingStreamRequirements": [
+      {
+        "fields": [
+          {
+            "allowedTypes": [
+              "string",
+              "number"
+            ],
+            "field": "customer_id"
+          },
+          {
+            "allowedTypes": [
+              "string"
+            ],
+            "field": "segments_date"
+          },
+          {
+            "allowedTypes": [
+              "string",
+              "number"
+            ],
+            "field": "campaign_id"
+          },
+          {
+            "allowedTypes": [
+              "string"
+            ],
+            "field": "campaign_name"
+          },
+          {
+            "allowedTypes": [
+              "string"
+            ],
+            "field": "campaign_status"
+          },
+          {
+            "allowedTypes": [
+              "string",
+              "number"
+            ],
+            "field": "metrics_impressions"
+          },
+          {
+            "allowedTypes": [
+              "string",
+              "number"
+            ],
+            "field": "metrics_clicks"
+          },
+          {
+            "allowedTypes": [
+              "string",
+              "number"
+            ],
+            "field": "metrics_cost_micros"
+          },
+          {
+            "allowedTypes": [
+              "string",
+              "number"
+            ],
+            "field": "metrics_conversions"
+          },
+          {
+            "allowedTypes": [
+              "string",
+              "number"
+            ],
+            "field": "metrics_conversions_value"
+          }
+        ],
+        "streamName": "campaign_daily_performance"
+      },
+      {
+        "fields": [
+          {
+            "allowedTypes": [
+              "string",
+              "number"
+            ],
+            "field": "customer_id"
+          },
+          {
+            "allowedTypes": [
+              "string"
+            ],
+            "field": "segments_date"
+          },
+          {
+            "allowedTypes": [
+              "string",
+              "number"
+            ],
+            "field": "campaign_id"
+          },
+          {
+            "allowedTypes": [
+              "string"
+            ],
+            "field": "campaign_name"
+          },
+          {
+            "allowedTypes": [
+              "string",
+              "number"
+            ],
+            "field": "metrics_impressions"
+          },
+          {
+            "allowedTypes": [
+              "string",
+              "number"
+            ],
+            "field": "metrics_clicks"
+          },
+          {
+            "allowedTypes": [
+              "string",
+              "number"
+            ],
+            "field": "metrics_cost_micros"
+          },
+          {
+            "allowedTypes": [
+              "string",
+              "number"
+            ],
+            "field": "metrics_conversions"
+          },
+          {
+            "allowedTypes": [
+              "string",
+              "number"
+            ],
+            "field": "metrics_conversions_value"
+          },
+          {
+            "allowedTypes": [
+              "string",
+              "number"
+            ],
+            "field": "ad_group_id"
+          },
+          {
+            "allowedTypes": [
+              "string"
+            ],
+            "field": "ad_group_name"
+          },
+          {
+            "allowedTypes": [
+              "string"
+            ],
+            "field": "ad_group_status"
+          }
+        ],
+        "streamName": "ad_group_daily_performance"
+      },
+      {
+        "fields": [
+          {
+            "allowedTypes": [
+              "string",
+              "number"
+            ],
+            "field": "customer_id"
+          },
+          {
+            "allowedTypes": [
+              "string"
+            ],
+            "field": "segments_date"
+          },
+          {
+            "allowedTypes": [
+              "string",
+              "number"
+            ],
+            "field": "campaign_id"
+          },
+          {
+            "allowedTypes": [
+              "string"
+            ],
+            "field": "campaign_name"
+          },
+          {
+            "allowedTypes": [
+              "string",
+              "number"
+            ],
+            "field": "metrics_impressions"
+          },
+          {
+            "allowedTypes": [
+              "string",
+              "number"
+            ],
+            "field": "metrics_clicks"
+          },
+          {
+            "allowedTypes": [
+              "string",
+              "number"
+            ],
+            "field": "metrics_cost_micros"
+          },
+          {
+            "allowedTypes": [
+              "string",
+              "number"
+            ],
+            "field": "metrics_conversions"
+          },
+          {
+            "allowedTypes": [
+              "string",
+              "number"
+            ],
+            "field": "metrics_conversions_value"
+          },
+          {
+            "allowedTypes": [
+              "string",
+              "number"
+            ],
+            "field": "ad_group_id"
+          },
+          {
+            "allowedTypes": [
+              "string"
+            ],
+            "field": "ad_group_name"
+          },
+          {
+            "allowedTypes": [
+              "string",
+              "number"
+            ],
+            "field": "ad_group_ad_ad_id"
+          },
+          {
+            "allowedTypes": [
+              "string"
+            ],
+            "field": "ad_group_ad_status"
+          }
+        ],
+        "streamName": "ad_daily_performance"
+      },
+      {
+        "fields": [
+          {
+            "allowedTypes": [
+              "string",
+              "number"
+            ],
+            "field": "customer_id"
+          },
+          {
+            "allowedTypes": [
+              "string",
+              "number"
+            ],
+            "field": "ad_group_id"
+          },
+          {
+            "allowedTypes": [
+              "string",
+              "number"
+            ],
+            "field": "ad_group_ad_ad_id"
+          },
+          {
+            "allowedTypes": [
+              "array"
+            ],
+            "field": "ad_group_ad_ad_final_urls"
+          },
+          {
+            "allowedTypes": [
+              "array"
+            ],
+            "field": "ad_group_ad_ad_responsive_search_ad_headlines"
+          },
+          {
+            "allowedTypes": [
+              "array"
+            ],
+            "field": "ad_group_ad_ad_responsive_search_ad_descriptions"
+          }
+        ],
+        "streamName": "ads"
+      },
+      {
+        "fields": [
+          {
+            "allowedTypes": [
+              "string",
+              "number"
+            ],
+            "field": "customer_id"
+          },
+          {
+            "allowedTypes": [
+              "string"
+            ],
+            "field": "segments_date"
+          },
+          {
+            "allowedTypes": [
+              "string",
+              "number"
+            ],
+            "field": "campaign_id"
+          },
+          {
+            "allowedTypes": [
+              "string"
+            ],
+            "field": "campaign_name"
+          },
+          {
+            "allowedTypes": [
+              "string",
+              "number"
+            ],
+            "field": "metrics_impressions"
+          },
+          {
+            "allowedTypes": [
+              "string",
+              "number"
+            ],
+            "field": "metrics_clicks"
+          },
+          {
+            "allowedTypes": [
+              "string",
+              "number"
+            ],
+            "field": "metrics_cost_micros"
+          },
+          {
+            "allowedTypes": [
+              "string",
+              "number"
+            ],
+            "field": "metrics_conversions"
+          },
+          {
+            "allowedTypes": [
+              "string",
+              "number"
+            ],
+            "field": "metrics_conversions_value"
+          },
+          {
+            "allowedTypes": [
+              "string",
+              "number"
+            ],
+            "field": "ad_group_id"
+          },
+          {
+            "allowedTypes": [
+              "string",
+              "number"
+            ],
+            "field": "ad_group_criterion_criterion_id"
+          },
+          {
+            "allowedTypes": [
+              "string"
+            ],
+            "field": "ad_group_criterion_keyword_text"
+          },
+          {
+            "allowedTypes": [
+              "string"
+            ],
+            "field": "ad_group_criterion_keyword_match_type"
+          }
+        ],
+        "streamName": "keyword_daily_performance"
+      },
+      {
+        "fields": [
+          {
+            "allowedTypes": [
+              "string",
+              "number"
+            ],
+            "field": "customer_id"
+          },
+          {
+            "allowedTypes": [
+              "string"
+            ],
+            "field": "segments_date"
+          },
+          {
+            "allowedTypes": [
+              "string",
+              "number"
+            ],
+            "field": "campaign_id"
+          },
+          {
+            "allowedTypes": [
+              "string"
+            ],
+            "field": "campaign_name"
+          },
+          {
+            "allowedTypes": [
+              "string",
+              "number"
+            ],
+            "field": "metrics_impressions"
+          },
+          {
+            "allowedTypes": [
+              "string",
+              "number"
+            ],
+            "field": "metrics_clicks"
+          },
+          {
+            "allowedTypes": [
+              "string",
+              "number"
+            ],
+            "field": "metrics_cost_micros"
+          },
+          {
+            "allowedTypes": [
+              "string",
+              "number"
+            ],
+            "field": "metrics_conversions"
+          },
+          {
+            "allowedTypes": [
+              "string",
+              "number"
+            ],
+            "field": "metrics_conversions_value"
+          },
+          {
+            "allowedTypes": [
+              "string",
+              "number"
+            ],
+            "field": "ad_group_id"
+          },
+          {
+            "allowedTypes": [
+              "string"
+            ],
+            "field": "search_term_view_search_term"
+          }
+        ],
+        "streamName": "search_term_daily_performance"
+      }
+    ],
+    "reportingViews": [
+      "ads_sync_reporting.ads_campaign_daily",
+      "ads_sync_reporting.ads_group_daily",
+      "ads_sync_reporting.ads_ad_daily",
+      "ads_sync_reporting.ads_ad_context",
+      "ads_sync_reporting.google_ads_keyword_daily",
+      "ads_sync_reporting.google_ads_search_term_daily"
+    ],
+    "sourceAccountId": "1234567890",
+    "sourceConfigSecret": "GOOGLE_ADS_SOURCE_CONFIG_JSON",
+    "sourceIdentity": {
+      "customer_id": "1234567890",
+      "login_customer_id": "9876543210"
+    },
+    "sourceImage": "airbyte/source-google-ads:6.1.0@sha256:dea39deedba0a095f60159d808dfb47fa778e304846396d2ab2f04c951b480ed",
+    "stateSecret": "GOOGLE_ADS_SOURCE_STATE_JSON",
+    "streamName": "campaign_daily_performance"
+  },
+  "google_search_console": {
+    "backfillPolicy": {
+      "maxWindowsPerRun": 4,
+      "windowStepDays": 30
+    },
+    "configuredCatalog": {
+      "streams": [
+        {
+          "cursor_field": [
+            "date"
+          ],
+          "destination_sync_mode": "append_dedup",
+          "generation_id": 0,
+          "minimum_generation_id": 0,
+          "primary_key": [
+            [
+              "site_url"
+            ],
+            [
+              "search_type"
+            ],
+            [
+              "date"
+            ],
+            [
+              "query"
+            ],
+            [
+              "page"
+            ]
+          ],
+          "stream": {
+            "json_schema": {
+              "$schema": "http://json-schema.org/draft-07/schema#",
+              "additionalProperties": true,
+              "properties": {
+                "clicks": {
+                  "type": [
+                    "null",
+                    "integer"
+                  ]
+                },
+                "ctr": {
+                  "type": [
+                    "null",
+                    "number"
+                  ]
+                },
+                "date": {
+                  "format": "date",
+                  "type": [
+                    "null",
+                    "string"
+                  ]
+                },
+                "impressions": {
+                  "type": [
+                    "null",
+                    "integer"
+                  ]
+                },
+                "page": {
+                  "type": [
+                    "null",
+                    "string"
+                  ]
+                },
+                "position": {
+                  "type": [
+                    "null",
+                    "number"
+                  ]
+                },
+                "query": {
+                  "type": [
+                    "null",
+                    "string"
+                  ]
+                },
+                "search_type": {
+                  "type": [
+                    "null",
+                    "string"
+                  ]
+                },
+                "site_url": {
+                  "type": [
+                    "null",
+                    "string"
+                  ]
+                }
+              },
+              "type": "object"
+            },
+            "name": "search_analytics_query_page",
+            "supported_sync_modes": [
+              "full_refresh",
+              "incremental"
+            ]
+          },
+          "sync_id": 0,
+          "sync_mode": "incremental"
+        }
+      ]
+    },
+    "defaultAirbyteSchema": "airbyte_google_search_console",
+    "defaultScheduleEveryMinutes": 1440,
+    "displayName": "Google Search Console",
+    "id": "google_search_console",
+    "rateLimitPolicy": {},
+    "reportingStreamRequirements": [
+      {
+        "fields": [
+          {
+            "allowedTypes": [
+              "string"
+            ],
+            "field": "site_url"
+          },
+          {
+            "allowedTypes": [
+              "string"
+            ],
+            "field": "search_type"
+          },
+          {
+            "allowedTypes": [
+              "string"
+            ],
+            "field": "date"
+          },
+          {
+            "allowedTypes": [
+              "string"
+            ],
+            "field": "query"
+          },
+          {
+            "allowedTypes": [
+              "string"
+            ],
+            "field": "page"
+          },
+          {
+            "allowedTypes": [
+              "string",
+              "number"
+            ],
+            "field": "clicks"
+          },
+          {
+            "allowedTypes": [
+              "string",
+              "number"
+            ],
+            "field": "impressions"
+          },
+          {
+            "allowedTypes": [
+              "string",
+              "number"
+            ],
+            "field": "ctr"
+          },
+          {
+            "allowedTypes": [
+              "string",
+              "number"
+            ],
+            "field": "position"
+          }
+        ],
+        "streamName": "search_analytics_query_page"
+      }
+    ],
+    "reportingViews": [
+      "ads_sync_reporting.gsc_query_page_daily"
+    ],
+    "sourceAccountId": "sc-domain:example.invalid",
+    "sourceConfigSecret": "GOOGLE_SEARCH_CONSOLE_SOURCE_CONFIG_JSON",
+    "sourceIdentity": {
+      "site_urls": [
+        "sc-domain:example.invalid",
+        "https://www.example.invalid/"
+      ]
+    },
+    "sourceImage": "airbyte/source-google-search-console:2.1.9@sha256:3ee78d227a25ec01a31b9f131b1b8d80afd6e3aaf0c0c2f1b09c7973190465b3",
+    "stateSecret": "GOOGLE_SEARCH_CONSOLE_SOURCE_STATE_JSON",
+    "streamName": "search_analytics_query_page"
+  },
+  "meta_ads": {
+    "backfillPolicy": {
+      "maxWindowsPerRun": 4,
+      "windowStepDays": 3
+    },
+    "configuredCatalog": {
+      "streams": [
+        {
+          "cursor_field": [
+            "date_start"
+          ],
+          "destination_sync_mode": "append_dedup",
+          "generation_id": 0,
+          "minimum_generation_id": 0,
+          "primary_key": [
+            [
+              "date_start"
+            ],
+            [
+              "account_id"
+            ],
+            [
+              "campaign_id"
+            ]
+          ],
+          "stream": {
+            "json_schema": {
+              "properties": {
+                "account_currency": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "account_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "account_name": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "action_values": {
+                  "type": [
+                    "array",
+                    "null"
+                  ]
+                },
+                "actions": {
+                  "type": [
+                    "array",
+                    "null"
+                  ]
+                },
+                "campaign_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "campaign_name": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "clicks": {
+                  "type": [
+                    "string",
+                    "number",
+                    "null"
+                  ]
+                },
+                "cost_per_action_type": {
+                  "type": [
+                    "array",
+                    "null"
+                  ]
+                },
+                "cost_per_inline_link_click": {
+                  "type": [
+                    "string",
+                    "number",
+                    "null"
+                  ]
+                },
+                "cost_per_outbound_click": {
+                  "type": [
+                    "array",
+                    "null"
+                  ]
+                },
+                "cost_per_thruplay": {
+                  "type": [
+                    "array",
+                    "null"
+                  ]
+                },
+                "cost_per_unique_action_type": {
+                  "type": [
+                    "array",
+                    "null"
+                  ]
+                },
+                "cpc": {
+                  "type": [
+                    "string",
+                    "number",
+                    "null"
+                  ]
+                },
+                "cpm": {
+                  "type": [
+                    "string",
+                    "number",
+                    "null"
+                  ]
+                },
+                "ctr": {
+                  "type": [
+                    "string",
+                    "number",
+                    "null"
+                  ]
+                },
+                "date_start": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "date_stop": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "frequency": {
+                  "type": [
+                    "string",
+                    "number",
+                    "null"
+                  ]
+                },
+                "impressions": {
+                  "type": [
+                    "string",
+                    "number",
+                    "null"
+                  ]
+                },
+                "inline_link_click_ctr": {
+                  "type": [
+                    "string",
+                    "number",
+                    "null"
+                  ]
+                },
+                "inline_link_clicks": {
+                  "type": [
+                    "string",
+                    "number",
+                    "null"
+                  ]
+                },
+                "inline_post_engagement": {
+                  "type": [
+                    "string",
+                    "number",
+                    "null"
+                  ]
+                },
+                "objective": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "outbound_clicks": {
+                  "type": [
+                    "array",
+                    "null"
+                  ]
+                },
+                "outbound_clicks_ctr": {
+                  "type": [
+                    "array",
+                    "null"
+                  ]
+                },
+                "reach": {
+                  "type": [
+                    "string",
+                    "number",
+                    "null"
+                  ]
+                },
+                "spend": {
+                  "type": [
+                    "string",
+                    "number",
+                    "null"
+                  ]
+                },
+                "unique_actions": {
+                  "type": [
+                    "array",
+                    "null"
+                  ]
+                },
+                "video_avg_time_watched_actions": {
+                  "type": [
+                    "array",
+                    "null"
+                  ]
+                },
+                "video_continuous_2_sec_watched_actions": {
+                  "type": [
+                    "array",
+                    "null"
+                  ]
+                },
+                "video_p25_watched_actions": {
+                  "type": [
+                    "array",
+                    "null"
+                  ]
+                },
+                "video_p50_watched_actions": {
+                  "type": [
+                    "array",
+                    "null"
+                  ]
+                },
+                "video_p75_watched_actions": {
+                  "type": [
+                    "array",
+                    "null"
+                  ]
+                },
+                "video_p95_watched_actions": {
+                  "type": [
+                    "array",
+                    "null"
+                  ]
+                },
+                "video_p100_watched_actions": {
+                  "type": [
+                    "array",
+                    "null"
+                  ]
+                },
+                "video_play_actions": {
+                  "type": [
+                    "array",
+                    "null"
+                  ]
+                },
+                "video_thruplay_watched_actions": {
+                  "type": [
+                    "array",
+                    "null"
+                  ]
+                },
+                "website_purchase_roas": {
+                  "type": [
+                    "array",
+                    "null"
+                  ]
+                }
+              },
+              "type": "object"
+            },
+            "name": "customcampaign_daily_performance",
+            "supported_sync_modes": [
+              "full_refresh",
+              "incremental"
+            ]
+          },
+          "sync_id": 0,
+          "sync_mode": "incremental"
+        },
+        {
+          "cursor_field": [
+            "date_start"
+          ],
+          "destination_sync_mode": "append_dedup",
+          "generation_id": 0,
+          "minimum_generation_id": 0,
+          "primary_key": [
+            [
+              "date_start"
+            ],
+            [
+              "account_id"
+            ],
+            [
+              "adset_id"
+            ]
+          ],
+          "stream": {
+            "json_schema": {
+              "properties": {
+                "account_currency": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "account_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "account_name": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "action_values": {
+                  "type": [
+                    "array",
+                    "null"
+                  ]
+                },
+                "actions": {
+                  "type": [
+                    "array",
+                    "null"
+                  ]
+                },
+                "adset_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "adset_name": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "campaign_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "campaign_name": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "clicks": {
+                  "type": [
+                    "string",
+                    "number",
+                    "null"
+                  ]
+                },
+                "cost_per_action_type": {
+                  "type": [
+                    "array",
+                    "null"
+                  ]
+                },
+                "cost_per_inline_link_click": {
+                  "type": [
+                    "string",
+                    "number",
+                    "null"
+                  ]
+                },
+                "cost_per_outbound_click": {
+                  "type": [
+                    "array",
+                    "null"
+                  ]
+                },
+                "cost_per_thruplay": {
+                  "type": [
+                    "array",
+                    "null"
+                  ]
+                },
+                "cost_per_unique_action_type": {
+                  "type": [
+                    "array",
+                    "null"
+                  ]
+                },
+                "cpc": {
+                  "type": [
+                    "string",
+                    "number",
+                    "null"
+                  ]
+                },
+                "cpm": {
+                  "type": [
+                    "string",
+                    "number",
+                    "null"
+                  ]
+                },
+                "ctr": {
+                  "type": [
+                    "string",
+                    "number",
+                    "null"
+                  ]
+                },
+                "date_start": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "date_stop": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "frequency": {
+                  "type": [
+                    "string",
+                    "number",
+                    "null"
+                  ]
+                },
+                "impressions": {
+                  "type": [
+                    "string",
+                    "number",
+                    "null"
+                  ]
+                },
+                "inline_link_click_ctr": {
+                  "type": [
+                    "string",
+                    "number",
+                    "null"
+                  ]
+                },
+                "inline_link_clicks": {
+                  "type": [
+                    "string",
+                    "number",
+                    "null"
+                  ]
+                },
+                "inline_post_engagement": {
+                  "type": [
+                    "string",
+                    "number",
+                    "null"
+                  ]
+                },
+                "optimization_goal": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "outbound_clicks": {
+                  "type": [
+                    "array",
+                    "null"
+                  ]
+                },
+                "outbound_clicks_ctr": {
+                  "type": [
+                    "array",
+                    "null"
+                  ]
+                },
+                "reach": {
+                  "type": [
+                    "string",
+                    "number",
+                    "null"
+                  ]
+                },
+                "spend": {
+                  "type": [
+                    "string",
+                    "number",
+                    "null"
+                  ]
+                },
+                "unique_actions": {
+                  "type": [
+                    "array",
+                    "null"
+                  ]
+                },
+                "video_avg_time_watched_actions": {
+                  "type": [
+                    "array",
+                    "null"
+                  ]
+                },
+                "video_continuous_2_sec_watched_actions": {
+                  "type": [
+                    "array",
+                    "null"
+                  ]
+                },
+                "video_p25_watched_actions": {
+                  "type": [
+                    "array",
+                    "null"
+                  ]
+                },
+                "video_p50_watched_actions": {
+                  "type": [
+                    "array",
+                    "null"
+                  ]
+                },
+                "video_p75_watched_actions": {
+                  "type": [
+                    "array",
+                    "null"
+                  ]
+                },
+                "video_p95_watched_actions": {
+                  "type": [
+                    "array",
+                    "null"
+                  ]
+                },
+                "video_p100_watched_actions": {
+                  "type": [
+                    "array",
+                    "null"
+                  ]
+                },
+                "video_play_actions": {
+                  "type": [
+                    "array",
+                    "null"
+                  ]
+                },
+                "video_thruplay_watched_actions": {
+                  "type": [
+                    "array",
+                    "null"
+                  ]
+                },
+                "website_purchase_roas": {
+                  "type": [
+                    "array",
+                    "null"
+                  ]
+                }
+              },
+              "type": "object"
+            },
+            "name": "customadset_daily_performance",
+            "supported_sync_modes": [
+              "full_refresh",
+              "incremental"
+            ]
+          },
+          "sync_id": 0,
+          "sync_mode": "incremental"
+        },
+        {
+          "cursor_field": [
+            "date_start"
+          ],
+          "destination_sync_mode": "append_dedup",
+          "generation_id": 0,
+          "minimum_generation_id": 0,
+          "primary_key": [
+            [
+              "date_start"
+            ],
+            [
+              "account_id"
+            ],
+            [
+              "ad_id"
+            ]
+          ],
+          "stream": {
+            "json_schema": {
+              "properties": {
+                "account_currency": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "account_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "account_name": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "action_values": {
+                  "type": [
+                    "array",
+                    "null"
+                  ]
+                },
+                "actions": {
+                  "type": [
+                    "array",
+                    "null"
+                  ]
+                },
+                "ad_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "ad_name": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "adset_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "adset_name": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "campaign_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "campaign_name": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "clicks": {
+                  "type": [
+                    "string",
+                    "number",
+                    "null"
+                  ]
+                },
+                "conversion_rate_ranking": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "cost_per_action_type": {
+                  "type": [
+                    "array",
+                    "null"
+                  ]
+                },
+                "cost_per_inline_link_click": {
+                  "type": [
+                    "string",
+                    "number",
+                    "null"
+                  ]
+                },
+                "cost_per_outbound_click": {
+                  "type": [
+                    "array",
+                    "null"
+                  ]
+                },
+                "cost_per_thruplay": {
+                  "type": [
+                    "array",
+                    "null"
+                  ]
+                },
+                "cost_per_unique_action_type": {
+                  "type": [
+                    "array",
+                    "null"
+                  ]
+                },
+                "cpc": {
+                  "type": [
+                    "string",
+                    "number",
+                    "null"
+                  ]
+                },
+                "cpm": {
+                  "type": [
+                    "string",
+                    "number",
+                    "null"
+                  ]
+                },
+                "ctr": {
+                  "type": [
+                    "string",
+                    "number",
+                    "null"
+                  ]
+                },
+                "date_start": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "date_stop": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "engagement_rate_ranking": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "frequency": {
+                  "type": [
+                    "string",
+                    "number",
+                    "null"
+                  ]
+                },
+                "impressions": {
+                  "type": [
+                    "string",
+                    "number",
+                    "null"
+                  ]
+                },
+                "inline_link_click_ctr": {
+                  "type": [
+                    "string",
+                    "number",
+                    "null"
+                  ]
+                },
+                "inline_link_clicks": {
+                  "type": [
+                    "string",
+                    "number",
+                    "null"
+                  ]
+                },
+                "inline_post_engagement": {
+                  "type": [
+                    "string",
+                    "number",
+                    "null"
+                  ]
+                },
+                "outbound_clicks": {
+                  "type": [
+                    "array",
+                    "null"
+                  ]
+                },
+                "outbound_clicks_ctr": {
+                  "type": [
+                    "array",
+                    "null"
+                  ]
+                },
+                "quality_ranking": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "reach": {
+                  "type": [
+                    "string",
+                    "number",
+                    "null"
+                  ]
+                },
+                "spend": {
+                  "type": [
+                    "string",
+                    "number",
+                    "null"
+                  ]
+                },
+                "unique_actions": {
+                  "type": [
+                    "array",
+                    "null"
+                  ]
+                },
+                "video_avg_time_watched_actions": {
+                  "type": [
+                    "array",
+                    "null"
+                  ]
+                },
+                "video_continuous_2_sec_watched_actions": {
+                  "type": [
+                    "array",
+                    "null"
+                  ]
+                },
+                "video_p25_watched_actions": {
+                  "type": [
+                    "array",
+                    "null"
+                  ]
+                },
+                "video_p50_watched_actions": {
+                  "type": [
+                    "array",
+                    "null"
+                  ]
+                },
+                "video_p75_watched_actions": {
+                  "type": [
+                    "array",
+                    "null"
+                  ]
+                },
+                "video_p95_watched_actions": {
+                  "type": [
+                    "array",
+                    "null"
+                  ]
+                },
+                "video_p100_watched_actions": {
+                  "type": [
+                    "array",
+                    "null"
+                  ]
+                },
+                "video_play_actions": {
+                  "type": [
+                    "array",
+                    "null"
+                  ]
+                },
+                "video_thruplay_watched_actions": {
+                  "type": [
+                    "array",
+                    "null"
+                  ]
+                },
+                "website_purchase_roas": {
+                  "type": [
+                    "array",
+                    "null"
+                  ]
+                }
+              },
+              "type": "object"
+            },
+            "name": "customad_daily_performance",
+            "supported_sync_modes": [
+              "full_refresh",
+              "incremental"
+            ]
+          },
+          "sync_id": 0,
+          "sync_mode": "incremental"
+        },
+        {
+          "cursor_field": [],
+          "destination_sync_mode": "append",
+          "generation_id": 0,
+          "minimum_generation_id": 0,
+          "primary_key": [
+            [
+              "id"
+            ]
+          ],
+          "stream": {
+            "json_schema": {
+              "additionalProperties": true,
+              "properties": {
+                "account_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "adset_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "campaign_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "configured_status": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "created_time": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "creative": {
+                  "additionalProperties": true,
+                  "properties": {
+                    "creative_id": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "id": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "type": [
+                    "object",
+                    "null"
+                  ]
+                },
+                "effective_status": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "name": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "preview_shareable_link": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "source_ad_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "status": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "tracking_specs": {
+                  "type": [
+                    "array",
+                    "null"
+                  ]
+                },
+                "updated_time": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "type": "object"
+            },
+            "name": "ads",
+            "supported_sync_modes": [
+              "full_refresh",
+              "incremental"
+            ]
+          },
+          "sync_id": 0,
+          "sync_mode": "full_refresh"
+        },
+        {
+          "cursor_field": [],
+          "destination_sync_mode": "append",
+          "generation_id": 0,
+          "minimum_generation_id": 0,
+          "primary_key": [
+            [
+              "id"
+            ]
+          ],
+          "stream": {
+            "json_schema": {
+              "additionalProperties": true,
+              "properties": {
+                "account_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "actor_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "asset_feed_spec": {
+                  "type": [
+                    "object",
+                    "null"
+                  ]
+                },
+                "body": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "call_to_action_type": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "effective_instagram_media_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "effective_object_story_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "image_hash": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "image_url": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "instagram_permalink_url": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "instagram_user_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "link_url": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "name": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "object_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "object_story_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "object_story_spec": {
+                  "type": [
+                    "object",
+                    "null"
+                  ]
+                },
+                "object_type": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "object_url": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "source_instagram_media_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "status": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "thumbnail_data_url": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "thumbnail_url": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "title": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "url_tags": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "video_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "type": "object"
+            },
+            "name": "ad_creatives",
+            "supported_sync_modes": [
+              "full_refresh",
+              "incremental"
+            ]
+          },
+          "sync_id": 0,
+          "sync_mode": "full_refresh"
+        },
+        {
+          "cursor_field": [],
+          "destination_sync_mode": "append",
+          "generation_id": 0,
+          "minimum_generation_id": 0,
+          "primary_key": [
+            [
+              "hash"
+            ]
+          ],
+          "stream": {
+            "json_schema": {
+              "additionalProperties": true,
+              "properties": {
+                "account_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "creatives": {
+                  "type": [
+                    "array",
+                    "null"
+                  ]
+                },
+                "created_time": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "hash": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "height": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "name": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "permalink_url": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "updated_time": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "url": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "url_128": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "width": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                }
+              },
+              "type": "object"
+            },
+            "name": "images",
+            "supported_sync_modes": [
+              "full_refresh",
+              "incremental"
+            ]
+          },
+          "sync_id": 0,
+          "sync_mode": "full_refresh"
+        },
+        {
+          "cursor_field": [],
+          "destination_sync_mode": "append",
+          "generation_id": 0,
+          "minimum_generation_id": 0,
+          "primary_key": [
+            [
+              "id"
+            ]
+          ],
+          "stream": {
+            "json_schema": {
+              "additionalProperties": true,
+              "properties": {
+                "account_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "created_time": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "description": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "format": {
+                  "type": [
+                    "array",
+                    "null"
+                  ]
+                },
+                "id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "length": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "permalink_url": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "picture": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "source": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "thumbnails": {
+                  "type": [
+                    "array",
+                    "null"
+                  ]
+                },
+                "title": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "updated_time": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "views": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                }
+              },
+              "type": "object"
+            },
+            "name": "videos",
+            "supported_sync_modes": [
+              "full_refresh",
+              "incremental"
+            ]
+          },
+          "sync_id": 0,
+          "sync_mode": "full_refresh"
+        }
+      ]
+    },
+    "defaultAirbyteSchema": "airbyte_meta_ads",
+    "defaultScheduleEveryMinutes": 360,
+    "displayName": "Meta Ads",
+    "id": "meta_ads",
+    "rateLimitPolicy": {
+      "cooldownSeconds": 3600,
+      "stopOnCode": 17
+    },
+    "reportingStreamRequirements": [
+      {
+        "fields": [
+          {
+            "allowedTypes": [
+              "string"
+            ],
+            "field": "account_id"
+          },
+          {
+            "allowedTypes": [
+              "string"
+            ],
+            "field": "account_name"
+          },
+          {
+            "allowedTypes": [
+              "string"
+            ],
+            "field": "account_currency"
+          },
+          {
+            "allowedTypes": [
+              "string"
+            ],
+            "field": "date_start"
+          },
+          {
+            "allowedTypes": [
+              "string"
+            ],
+            "field": "campaign_id"
+          },
+          {
+            "allowedTypes": [
+              "string"
+            ],
+            "field": "campaign_name"
+          },
+          {
+            "allowedTypes": [
+              "string",
+              "number"
+            ],
+            "field": "impressions"
+          },
+          {
+            "allowedTypes": [
+              "string",
+              "number"
+            ],
+            "field": "reach"
+          },
+          {
+            "allowedTypes": [
+              "string",
+              "number"
+            ],
+            "field": "frequency"
+          },
+          {
+            "allowedTypes": [
+              "string",
+              "number"
+            ],
+            "field": "clicks"
+          },
+          {
+            "allowedTypes": [
+              "string",
+              "number"
+            ],
+            "field": "ctr"
+          },
+          {
+            "allowedTypes": [
+              "string",
+              "number"
+            ],
+            "field": "cpc"
+          },
+          {
+            "allowedTypes": [
+              "string",
+              "number"
+            ],
+            "field": "cpm"
+          },
+          {
+            "allowedTypes": [
+              "string",
+              "number"
+            ],
+            "field": "spend"
+          },
+          {
+            "allowedTypes": [
+              "array"
+            ],
+            "field": "actions"
+          },
+          {
+            "allowedTypes": [
+              "array"
+            ],
+            "field": "action_values"
+          },
+          {
+            "allowedTypes": [
+              "array"
+            ],
+            "field": "cost_per_action_type"
+          },
+          {
+            "allowedTypes": [
+              "array"
+            ],
+            "field": "unique_actions"
+          },
+          {
+            "allowedTypes": [
+              "array"
+            ],
+            "field": "cost_per_unique_action_type"
+          },
+          {
+            "allowedTypes": [
+              "string",
+              "number"
+            ],
+            "field": "inline_link_clicks"
+          },
+          {
+            "allowedTypes": [
+              "string",
+              "number"
+            ],
+            "field": "inline_link_click_ctr"
+          },
+          {
+            "allowedTypes": [
+              "array"
+            ],
+            "field": "outbound_clicks"
+          },
+          {
+            "allowedTypes": [
+              "array"
+            ],
+            "field": "outbound_clicks_ctr"
+          },
+          {
+            "allowedTypes": [
+              "string",
+              "number"
+            ],
+            "field": "cost_per_inline_link_click"
+          },
+          {
+            "allowedTypes": [
+              "array"
+            ],
+            "field": "cost_per_outbound_click"
+          },
+          {
+            "allowedTypes": [
+              "string",
+              "number"
+            ],
+            "field": "inline_post_engagement"
+          },
+          {
+            "allowedTypes": [
+              "array"
+            ],
+            "field": "video_thruplay_watched_actions"
+          },
+          {
+            "allowedTypes": [
+              "array"
+            ],
+            "field": "cost_per_thruplay"
+          },
+          {
+            "allowedTypes": [
+              "array"
+            ],
+            "field": "video_play_actions"
+          },
+          {
+            "allowedTypes": [
+              "array"
+            ],
+            "field": "video_continuous_2_sec_watched_actions"
+          },
+          {
+            "allowedTypes": [
+              "array"
+            ],
+            "field": "video_avg_time_watched_actions"
+          },
+          {
+            "allowedTypes": [
+              "array"
+            ],
+            "field": "video_p25_watched_actions"
+          },
+          {
+            "allowedTypes": [
+              "array"
+            ],
+            "field": "video_p50_watched_actions"
+          },
+          {
+            "allowedTypes": [
+              "array"
+            ],
+            "field": "video_p75_watched_actions"
+          },
+          {
+            "allowedTypes": [
+              "array"
+            ],
+            "field": "video_p95_watched_actions"
+          },
+          {
+            "allowedTypes": [
+              "array"
+            ],
+            "field": "video_p100_watched_actions"
+          },
+          {
+            "allowedTypes": [
+              "array"
+            ],
+            "field": "website_purchase_roas"
+          },
+          {
+            "allowedTypes": [
+              "string"
+            ],
+            "field": "objective"
+          }
+        ],
+        "streamName": "customcampaign_daily_performance"
+      },
+      {
+        "fields": [
+          {
+            "allowedTypes": [
+              "string"
+            ],
+            "field": "account_id"
+          },
+          {
+            "allowedTypes": [
+              "string"
+            ],
+            "field": "account_name"
+          },
+          {
+            "allowedTypes": [
+              "string"
+            ],
+            "field": "account_currency"
+          },
+          {
+            "allowedTypes": [
+              "string"
+            ],
+            "field": "date_start"
+          },
+          {
+            "allowedTypes": [
+              "string"
+            ],
+            "field": "campaign_id"
+          },
+          {
+            "allowedTypes": [
+              "string"
+            ],
+            "field": "campaign_name"
+          },
+          {
+            "allowedTypes": [
+              "string",
+              "number"
+            ],
+            "field": "impressions"
+          },
+          {
+            "allowedTypes": [
+              "string",
+              "number"
+            ],
+            "field": "reach"
+          },
+          {
+            "allowedTypes": [
+              "string",
+              "number"
+            ],
+            "field": "frequency"
+          },
+          {
+            "allowedTypes": [
+              "string",
+              "number"
+            ],
+            "field": "clicks"
+          },
+          {
+            "allowedTypes": [
+              "string",
+              "number"
+            ],
+            "field": "ctr"
+          },
+          {
+            "allowedTypes": [
+              "string",
+              "number"
+            ],
+            "field": "cpc"
+          },
+          {
+            "allowedTypes": [
+              "string",
+              "number"
+            ],
+            "field": "cpm"
+          },
+          {
+            "allowedTypes": [
+              "string",
+              "number"
+            ],
+            "field": "spend"
+          },
+          {
+            "allowedTypes": [
+              "array"
+            ],
+            "field": "actions"
+          },
+          {
+            "allowedTypes": [
+              "array"
+            ],
+            "field": "action_values"
+          },
+          {
+            "allowedTypes": [
+              "array"
+            ],
+            "field": "cost_per_action_type"
+          },
+          {
+            "allowedTypes": [
+              "array"
+            ],
+            "field": "unique_actions"
+          },
+          {
+            "allowedTypes": [
+              "array"
+            ],
+            "field": "cost_per_unique_action_type"
+          },
+          {
+            "allowedTypes": [
+              "string",
+              "number"
+            ],
+            "field": "inline_link_clicks"
+          },
+          {
+            "allowedTypes": [
+              "string",
+              "number"
+            ],
+            "field": "inline_link_click_ctr"
+          },
+          {
+            "allowedTypes": [
+              "array"
+            ],
+            "field": "outbound_clicks"
+          },
+          {
+            "allowedTypes": [
+              "array"
+            ],
+            "field": "outbound_clicks_ctr"
+          },
+          {
+            "allowedTypes": [
+              "string",
+              "number"
+            ],
+            "field": "cost_per_inline_link_click"
+          },
+          {
+            "allowedTypes": [
+              "array"
+            ],
+            "field": "cost_per_outbound_click"
+          },
+          {
+            "allowedTypes": [
+              "string",
+              "number"
+            ],
+            "field": "inline_post_engagement"
+          },
+          {
+            "allowedTypes": [
+              "array"
+            ],
+            "field": "video_thruplay_watched_actions"
+          },
+          {
+            "allowedTypes": [
+              "array"
+            ],
+            "field": "cost_per_thruplay"
+          },
+          {
+            "allowedTypes": [
+              "array"
+            ],
+            "field": "video_play_actions"
+          },
+          {
+            "allowedTypes": [
+              "array"
+            ],
+            "field": "video_continuous_2_sec_watched_actions"
+          },
+          {
+            "allowedTypes": [
+              "array"
+            ],
+            "field": "video_avg_time_watched_actions"
+          },
+          {
+            "allowedTypes": [
+              "array"
+            ],
+            "field": "video_p25_watched_actions"
+          },
+          {
+            "allowedTypes": [
+              "array"
+            ],
+            "field": "video_p50_watched_actions"
+          },
+          {
+            "allowedTypes": [
+              "array"
+            ],
+            "field": "video_p75_watched_actions"
+          },
+          {
+            "allowedTypes": [
+              "array"
+            ],
+            "field": "video_p95_watched_actions"
+          },
+          {
+            "allowedTypes": [
+              "array"
+            ],
+            "field": "video_p100_watched_actions"
+          },
+          {
+            "allowedTypes": [
+              "array"
+            ],
+            "field": "website_purchase_roas"
+          },
+          {
+            "allowedTypes": [
+              "string"
+            ],
+            "field": "adset_id"
+          },
+          {
+            "allowedTypes": [
+              "string"
+            ],
+            "field": "adset_name"
+          },
+          {
+            "allowedTypes": [
+              "string"
+            ],
+            "field": "optimization_goal"
+          }
+        ],
+        "streamName": "customadset_daily_performance"
+      },
+      {
+        "fields": [
+          {
+            "allowedTypes": [
+              "string"
+            ],
+            "field": "account_id"
+          },
+          {
+            "allowedTypes": [
+              "string"
+            ],
+            "field": "account_name"
+          },
+          {
+            "allowedTypes": [
+              "string"
+            ],
+            "field": "account_currency"
+          },
+          {
+            "allowedTypes": [
+              "string"
+            ],
+            "field": "date_start"
+          },
+          {
+            "allowedTypes": [
+              "string"
+            ],
+            "field": "campaign_id"
+          },
+          {
+            "allowedTypes": [
+              "string"
+            ],
+            "field": "campaign_name"
+          },
+          {
+            "allowedTypes": [
+              "string",
+              "number"
+            ],
+            "field": "impressions"
+          },
+          {
+            "allowedTypes": [
+              "string",
+              "number"
+            ],
+            "field": "reach"
+          },
+          {
+            "allowedTypes": [
+              "string",
+              "number"
+            ],
+            "field": "frequency"
+          },
+          {
+            "allowedTypes": [
+              "string",
+              "number"
+            ],
+            "field": "clicks"
+          },
+          {
+            "allowedTypes": [
+              "string",
+              "number"
+            ],
+            "field": "ctr"
+          },
+          {
+            "allowedTypes": [
+              "string",
+              "number"
+            ],
+            "field": "cpc"
+          },
+          {
+            "allowedTypes": [
+              "string",
+              "number"
+            ],
+            "field": "cpm"
+          },
+          {
+            "allowedTypes": [
+              "string",
+              "number"
+            ],
+            "field": "spend"
+          },
+          {
+            "allowedTypes": [
+              "array"
+            ],
+            "field": "actions"
+          },
+          {
+            "allowedTypes": [
+              "array"
+            ],
+            "field": "action_values"
+          },
+          {
+            "allowedTypes": [
+              "array"
+            ],
+            "field": "cost_per_action_type"
+          },
+          {
+            "allowedTypes": [
+              "array"
+            ],
+            "field": "unique_actions"
+          },
+          {
+            "allowedTypes": [
+              "array"
+            ],
+            "field": "cost_per_unique_action_type"
+          },
+          {
+            "allowedTypes": [
+              "string",
+              "number"
+            ],
+            "field": "inline_link_clicks"
+          },
+          {
+            "allowedTypes": [
+              "string",
+              "number"
+            ],
+            "field": "inline_link_click_ctr"
+          },
+          {
+            "allowedTypes": [
+              "array"
+            ],
+            "field": "outbound_clicks"
+          },
+          {
+            "allowedTypes": [
+              "array"
+            ],
+            "field": "outbound_clicks_ctr"
+          },
+          {
+            "allowedTypes": [
+              "string",
+              "number"
+            ],
+            "field": "cost_per_inline_link_click"
+          },
+          {
+            "allowedTypes": [
+              "array"
+            ],
+            "field": "cost_per_outbound_click"
+          },
+          {
+            "allowedTypes": [
+              "string",
+              "number"
+            ],
+            "field": "inline_post_engagement"
+          },
+          {
+            "allowedTypes": [
+              "array"
+            ],
+            "field": "video_thruplay_watched_actions"
+          },
+          {
+            "allowedTypes": [
+              "array"
+            ],
+            "field": "cost_per_thruplay"
+          },
+          {
+            "allowedTypes": [
+              "array"
+            ],
+            "field": "video_play_actions"
+          },
+          {
+            "allowedTypes": [
+              "array"
+            ],
+            "field": "video_continuous_2_sec_watched_actions"
+          },
+          {
+            "allowedTypes": [
+              "array"
+            ],
+            "field": "video_avg_time_watched_actions"
+          },
+          {
+            "allowedTypes": [
+              "array"
+            ],
+            "field": "video_p25_watched_actions"
+          },
+          {
+            "allowedTypes": [
+              "array"
+            ],
+            "field": "video_p50_watched_actions"
+          },
+          {
+            "allowedTypes": [
+              "array"
+            ],
+            "field": "video_p75_watched_actions"
+          },
+          {
+            "allowedTypes": [
+              "array"
+            ],
+            "field": "video_p95_watched_actions"
+          },
+          {
+            "allowedTypes": [
+              "array"
+            ],
+            "field": "video_p100_watched_actions"
+          },
+          {
+            "allowedTypes": [
+              "array"
+            ],
+            "field": "website_purchase_roas"
+          },
+          {
+            "allowedTypes": [
+              "string"
+            ],
+            "field": "adset_id"
+          },
+          {
+            "allowedTypes": [
+              "string"
+            ],
+            "field": "adset_name"
+          },
+          {
+            "allowedTypes": [
+              "string"
+            ],
+            "field": "ad_id"
+          },
+          {
+            "allowedTypes": [
+              "string"
+            ],
+            "field": "ad_name"
+          },
+          {
+            "allowedTypes": [
+              "string"
+            ],
+            "field": "quality_ranking"
+          },
+          {
+            "allowedTypes": [
+              "string"
+            ],
+            "field": "engagement_rate_ranking"
+          },
+          {
+            "allowedTypes": [
+              "string"
+            ],
+            "field": "conversion_rate_ranking"
+          }
+        ],
+        "streamName": "customad_daily_performance"
+      },
+      {
+        "fields": [
+          {
+            "allowedTypes": [
+              "string"
+            ],
+            "field": "id",
+            "topLevel": true
+          },
+          {
+            "allowedTypes": [
+              "string"
+            ],
+            "field": "account_id"
+          },
+          {
+            "allowedTypes": [
+              "string"
+            ],
+            "field": "name"
+          },
+          {
+            "allowedTypes": [
+              "object"
+            ],
+            "field": "creative",
+            "alternatives": [
+              {
+                "allowedTypes": [
+                  "string"
+                ],
+                "field": "creative_id",
+                "topLevel": true
+              },
+              {
+                "allowedTypes": [
+                  "string"
+                ],
+                "field": "ad_creative_id",
+                "topLevel": true
+              }
+            ]
+          }
+        ],
+        "streamName": "ads"
+      },
+      {
+        "fields": [
+          {
+            "allowedTypes": [
+              "string"
+            ],
+            "field": "id",
+            "topLevel": true
+          },
+          {
+            "allowedTypes": [
+              "string"
+            ],
+            "field": "name"
+          },
+          {
+            "allowedTypes": [
+              "string"
+            ],
+            "field": "object_story_id"
+          },
+          {
+            "allowedTypes": [
+              "string"
+            ],
+            "field": "effective_object_story_id"
+          },
+          {
+            "allowedTypes": [
+              "object"
+            ],
+            "field": "object_story_spec"
+          },
+          {
+            "allowedTypes": [
+              "object"
+            ],
+            "field": "asset_feed_spec"
+          },
+          {
+            "allowedTypes": [
+              "string"
+            ],
+            "field": "thumbnail_url"
+          }
+        ],
+        "streamName": "ad_creatives"
+      },
+      {
+        "fields": [
+          {
+            "allowedTypes": [
+              "string"
+            ],
+            "field": "id",
+            "topLevel": true
+          },
+          {
+            "allowedTypes": [
+              "string"
+            ],
+            "field": "account_id"
+          },
+          {
+            "allowedTypes": [
+              "string"
+            ],
+            "field": "name"
+          },
+          {
+            "allowedTypes": [
+              "object"
+            ],
+            "field": "creative",
+            "alternatives": [
+              {
+                "allowedTypes": [
+                  "string"
+                ],
+                "field": "creative_id",
+                "topLevel": true
+              },
+              {
+                "allowedTypes": [
+                  "string"
+                ],
+                "field": "ad_creative_id",
+                "topLevel": true
+              }
+            ]
+          }
+        ],
+        "streamName": "ads"
+      },
+      {
+        "fields": [
+          {
+            "allowedTypes": [
+              "string"
+            ],
+            "field": "id",
+            "topLevel": true
+          },
+          {
+            "allowedTypes": [
+              "string"
+            ],
+            "field": "name"
+          },
+          {
+            "allowedTypes": [
+              "string"
+            ],
+            "field": "object_story_id"
+          },
+          {
+            "allowedTypes": [
+              "string"
+            ],
+            "field": "effective_object_story_id"
+          },
+          {
+            "allowedTypes": [
+              "object"
+            ],
+            "field": "object_story_spec"
+          },
+          {
+            "allowedTypes": [
+              "object"
+            ],
+            "field": "asset_feed_spec"
+          },
+          {
+            "allowedTypes": [
+              "string"
+            ],
+            "field": "thumbnail_url"
+          }
+        ],
+        "streamName": "ad_creatives"
+      },
+      {
+        "fields": [
+          {
+            "allowedTypes": [
+              "string"
+            ],
+            "field": "hash",
+            "topLevel": true
+          }
+        ],
+        "streamName": "images"
+      },
+      {
+        "fields": [
+          {
+            "allowedTypes": [
+              "string"
+            ],
+            "field": "id",
+            "topLevel": true
+          }
+        ],
+        "streamName": "videos"
+      }
+    ],
+    "reportingViews": [
+      "ads_sync_reporting.ads_campaign_daily",
+      "ads_sync_reporting.ads_group_daily",
+      "ads_sync_reporting.ads_ad_daily",
+      "ads_sync_reporting.ads_ad_context",
+      "ads_sync_reporting.meta_ad_creative_context"
+    ],
+    "sourceAccountId": "2345678901",
+    "sourceConfigSecret": "META_ADS_SOURCE_CONFIG_JSON",
+    "sourceIdentity": {
+      "account_ids": [
+        "2345678901",
+        "3456789012"
+      ]
+    },
+    "sourceImage": "airbyte/source-facebook-marketing:5.2.11@sha256:4d6c916b29862ded4b5b94feea0b8ef75899f34c364e4884312e50414b6d447c",
+    "stateSecret": "META_ADS_SOURCE_STATE_JSON",
+    "streamName": "customcampaign_daily_performance"
+  }
+}

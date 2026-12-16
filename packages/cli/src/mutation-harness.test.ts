@@ -42,6 +42,7 @@ describe(runCliMutationHarness, () => {
       process.exitCode = previousExitCode;
     }
   });
+
   it("keeps local planning credential-free and labels it accurately", async () => {
     const createClient = vi.fn(() => ({ provider: true }));
     const run = vi.fn().mockResolvedValue({ id: "should-not-run" });

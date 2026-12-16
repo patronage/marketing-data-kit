@@ -1,0 +1,55 @@
+{
+  "account": {
+    "account_id": "1000000001",
+    "currency": "USD",
+    "id": "act_1000000001",
+    "name": "Synthetic account"
+  },
+  "campaigns": {
+    "2000000001": {
+      "adSets": [
+        {
+          "ads": [{ "id": "4000000001", "status": "ACTIVE" }],
+          "bid_strategy": "LOWEST_COST_WITH_BID_CAP",
+          "bid_amount": "400",
+          "budgetSchedules": [],
+          "daily_budget": "2000",
+          "effective_status": "ACTIVE",
+          "id": "3000000001",
+          "name": "Live ad set",
+          "status": "ACTIVE"
+        }
+      ],
+      "budgetSchedules": [],
+      "campaign": {
+        "effective_status": "ACTIVE",
+        "id": "2000000001",
+        "name": "Live campaign",
+        "status": "ACTIVE"
+      },
+      "complete": true
+    },
+    "2000000002": {
+      "adSets": [
+        {
+          "ads": [{ "id": "4000000002", "status": "PAUSED" }],
+          "budgetSchedules": [],
+          "effective_status": "CAMPAIGN_PAUSED",
+          "id": "3000000002",
+          "name": "Paused ad set",
+          "status": "PAUSED"
+        }
+      ],
+      "budgetSchedules": [],
+      "campaign": {
+        "bid_strategy": "LOWEST_COST_WITHOUT_CAP",
+        "daily_budget": "5000",
+        "effective_status": "PAUSED",
+        "id": "2000000002",
+        "name": "Paused campaign",
+        "status": "PAUSED"
+      },
+      "complete": true
+    }
+  }
+}

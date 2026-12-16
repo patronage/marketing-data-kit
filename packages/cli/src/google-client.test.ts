@@ -4,7 +4,38 @@ import path from "node:path";
 
 import { describe, expect, it } from "vitest";
 
-import { findDotenvPath } from "./local-env.js";
+import { createGoogleAdsClientFromLocalEnvironment } from "./google-client.js";
+import { assertResolvedEnv, findDotenvPath } from "./local-env.js";
+
+const resolvedGoogleAdsEnv = {
+  GOOGLE_ADS_CLIENT_ID: "client-id",
+  GOOGLE_ADS_CLIENT_SECRET: "client-secret",
+  GOOGLE_ADS_REFRESH_TOKEN: "refresh-token",
+};
+
+describe(assertResolvedEnv, () => {
+  it("passes resolved, blank, and absent values", () => {
+    expect(() =>
+      assertResolvedEnv(["A", "B", "C"], { A: "value", B: "  " })
+    ).not.toThrow();
+  });
+});
+
+describe(createGoogleAdsClientFromLocalEnvironment, () => {
+  it("reports missing variables through the shared reader", () => {
+    expect(() =>
+      createGoogleAdsClientFromLocalEnvironment({
+        GOOGLE_ADS_CLIENT_ID: "client-id",
+      })
+    ).toThrow(/^Missing required environment variables:/u);
+  });
+
+  it("builds a client from resolved values", () => {
+    expect(
+      createGoogleAdsClientFromLocalEnvironment(resolvedGoogleAdsEnv)
+    ).toHaveProperty("request");
+  });
+});
 
 describe(findDotenvPath, () => {
   it("walks up from a package cwd to find the monorepo .env", () => {

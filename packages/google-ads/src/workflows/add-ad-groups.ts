@@ -1,5 +1,10 @@
 import type { GoogleAdsClient } from "../rest/index.js";
 import {
+  assertNegativesSpareKeywords,
+  normalizeNegativeKeywords,
+} from "./negative-keywords.js";
+import type { NegativeKeyword } from "./negative-keywords.js";
+import {
   assertNonEmptyArray,
   assertResourceName,
   normalizeAndAssertCustomerId,
@@ -18,6 +23,8 @@ export interface AddAdGroupBrief {
     cpcBidMicros?: number;
     keywords: { matchType: "BROAD" | "EXACT" | "PHRASE"; text: string }[];
     name: string;
+    /** Ad-group negatives, created in the same atomic mutate as the group. */
+    negativeKeywords?: NegativeKeyword[];
   }[];
   parentCampaignResourceName: string;
 }
@@ -28,6 +35,21 @@ export interface AddAdGroupsInput extends AddAdGroupBrief {
   customerId: string;
   mode?: WorkflowMode;
   status?: "ENABLED" | "PAUSED";
+}
+
+function groupNegatives(
+  adGroup: AddAdGroupBrief["adGroups"][number]
+): NegativeKeyword[] {
+  if (!adGroup.negativeKeywords || adGroup.negativeKeywords.length === 0) {
+    return [];
+  }
+  const negatives = normalizeNegativeKeywords(adGroup.negativeKeywords);
+  assertNegativesSpareKeywords(
+    negatives,
+    adGroup.keywords.map(({ text }) => text),
+    `ad group ${adGroup.name}`
+  );
+  return negatives;
 }
 
 export function buildAddAdGroupOperations(input: AddAdGroupsInput): unknown[] {
@@ -72,6 +94,11 @@ export function buildAddAdGroupOperations(input: AddAdGroupsInput): unknown[] {
             },
             status: "ENABLED",
           },
+        },
+      })),
+      ...groupNegatives(adGroup).map((keyword) => ({
+        adGroupCriterionOperation: {
+          create: { adGroup: resourceName, keyword, negative: true },
         },
       })),
       ...adGroup.ads.map((ad) => ({

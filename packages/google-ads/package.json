@@ -1,13 +1,17 @@
 {
   "dependencies": {
+    "@patronage/ad-connector-contract": "workspace:*",
     "@patronage/connector-lifecycle": "workspace:*",
-    "yaml": "2.9.0"
+    "valibot": "1.4.2",
+    "yaml": "2.9.0",
+    "zod": "4.6.7"
   },
   "description": "Worker-safe Google Ads primitives for Patronage Core",
   "devDependencies": {
-    "tsdown": "0.22.4",
-    "typescript": "7.0.2",
-    "vitest": "4.1.10"
+    "tsdown": "0.23.2",
+    "tsrs": "0.20.0-ts7.1.0-beta",
+    "typescript": "7.1.0-beta",
+    "vitest": "4.1.11"
   },
   "engines": {
     "node": ">=24.0.0 <25.0.0"
@@ -22,6 +26,11 @@
       "types": "./src/cloudflare/index.ts",
       "development": "./src/cloudflare/index.ts",
       "default": "./dist/cloudflare/index.js"
+    },
+    "./code-mode": {
+      "types": "./src/code-mode.ts",
+      "development": "./src/code-mode.ts",
+      "default": "./dist/code-mode.js"
     },
     "./compliance": {
       "types": "./src/compliance/index.ts",
@@ -43,6 +52,16 @@
       "development": "./src/deploy/types.ts",
       "default": "./dist/deploy/types.js"
     },
+    "./environment": {
+      "types": "./src/environment.ts",
+      "development": "./src/environment.ts",
+      "default": "./dist/environment.js"
+    },
+    "./manifest": {
+      "types": "./src/manifest.ts",
+      "development": "./src/manifest.ts",
+      "default": "./dist/manifest.js"
+    },
     "./mutation-canary": {
       "types": "./src/mutation-canary.ts",
       "development": "./src/mutation-canary.ts",
@@ -52,6 +71,11 @@
       "types": "./src/oauth.ts",
       "development": "./src/oauth.ts",
       "default": "./dist/oauth.js"
+    },
+    "./optimization/negative-keywords": {
+      "types": "./src/optimization/negative-keywords.ts",
+      "development": "./src/optimization/negative-keywords.ts",
+      "default": "./dist/optimization/negative-keywords.js"
     },
     "./partial-failure": {
       "types": "./src/partial-failure.ts",
@@ -166,6 +190,11 @@
       "development": "./src/workflows/recommendations.ts",
       "default": "./dist/workflows/recommendations.js"
     },
+    "./workflows/remove-campaigns": {
+      "types": "./src/workflows/remove-campaigns.ts",
+      "development": "./src/workflows/remove-campaigns.ts",
+      "default": "./dist/workflows/remove-campaigns.js"
+    },
     "./workflows/remove-keywords": {
       "types": "./src/workflows/remove-keywords.ts",
       "development": "./src/workflows/remove-keywords.ts",
@@ -181,6 +210,11 @@
       "development": "./src/workflows/set-campaign-max-cpc.ts",
       "default": "./dist/workflows/set-campaign-max-cpc.js"
     },
+    "./workflows/set-campaign-status": {
+      "types": "./src/workflows/set-campaign-status.ts",
+      "development": "./src/workflows/set-campaign-status.ts",
+      "default": "./dist/workflows/set-campaign-status.js"
+    },
     "./workflows/shared-set-negative-keywords": {
       "types": "./src/workflows/shared-set-negative-keywords.ts",
       "development": "./src/workflows/shared-set-negative-keywords.ts",
@@ -195,6 +229,11 @@
       "types": "./src/workflows/update-ad-group-demographics.ts",
       "development": "./src/workflows/update-ad-group-demographics.ts",
       "default": "./dist/workflows/update-ad-group-demographics.js"
+    },
+    "./workflows/update-ad-groups": {
+      "types": "./src/workflows/update-ad-groups.ts",
+      "development": "./src/workflows/update-ad-groups.ts",
+      "default": "./dist/workflows/update-ad-groups.js"
     },
     "./workflows/update-campaign-bidding": {
       "types": "./src/workflows/update-campaign-bidding.ts",
@@ -215,6 +254,11 @@
       "types": "./src/workflows/update-responsive-search-ads.ts",
       "development": "./src/workflows/update-responsive-search-ads.ts",
       "default": "./dist/workflows/update-responsive-search-ads.js"
+    },
+    "./workflows/validate-search-optimization": {
+      "types": "./src/workflows/validate-search-optimization.ts",
+      "development": "./src/workflows/validate-search-optimization.ts",
+      "default": "./dist/workflows/validate-search-optimization.js"
     }
   },
   "files": [
@@ -239,6 +283,10 @@
         "types": "./dist/cloudflare/index.d.ts",
         "default": "./dist/cloudflare/index.js"
       },
+      "./code-mode": {
+        "types": "./dist/code-mode.d.ts",
+        "default": "./dist/code-mode.js"
+      },
       "./compliance": {
         "types": "./dist/compliance/index.d.ts",
         "default": "./dist/compliance/index.js"
@@ -255,6 +303,14 @@
         "types": "./dist/deploy/types.d.ts",
         "default": "./dist/deploy/types.js"
       },
+      "./environment": {
+        "types": "./dist/environment.d.ts",
+        "default": "./dist/environment.js"
+      },
+      "./manifest": {
+        "types": "./dist/manifest.d.ts",
+        "default": "./dist/manifest.js"
+      },
       "./mutation-canary": {
         "types": "./dist/mutation-canary.d.ts",
         "default": "./dist/mutation-canary.js"
@@ -262,6 +318,10 @@
       "./oauth": {
         "types": "./dist/oauth.d.ts",
         "default": "./dist/oauth.js"
+      },
+      "./optimization/negative-keywords": {
+        "types": "./dist/optimization/negative-keywords.d.ts",
+        "default": "./dist/optimization/negative-keywords.js"
       },
       "./partial-failure": {
         "types": "./dist/partial-failure.d.ts",
@@ -354,6 +414,10 @@
         "types": "./dist/workflows/recommendations.d.ts",
         "default": "./dist/workflows/recommendations.js"
       },
+      "./workflows/remove-campaigns": {
+        "types": "./dist/workflows/remove-campaigns.d.ts",
+        "default": "./dist/workflows/remove-campaigns.js"
+      },
       "./workflows/remove-keywords": {
         "types": "./dist/workflows/remove-keywords.d.ts",
         "default": "./dist/workflows/remove-keywords.js"
@@ -366,6 +430,10 @@
         "types": "./dist/workflows/set-campaign-max-cpc.d.ts",
         "default": "./dist/workflows/set-campaign-max-cpc.js"
       },
+      "./workflows/set-campaign-status": {
+        "types": "./dist/workflows/set-campaign-status.d.ts",
+        "default": "./dist/workflows/set-campaign-status.js"
+      },
       "./workflows/shared-set-negative-keywords": {
         "types": "./dist/workflows/shared-set-negative-keywords.d.ts",
         "default": "./dist/workflows/shared-set-negative-keywords.js"
@@ -377,6 +445,10 @@
       "./workflows/update-ad-group-demographics": {
         "types": "./dist/workflows/update-ad-group-demographics.d.ts",
         "default": "./dist/workflows/update-ad-group-demographics.js"
+      },
+      "./workflows/update-ad-groups": {
+        "types": "./dist/workflows/update-ad-groups.d.ts",
+        "default": "./dist/workflows/update-ad-groups.js"
       },
       "./workflows/update-campaign-bidding": {
         "types": "./dist/workflows/update-campaign-bidding.d.ts",
@@ -393,6 +465,10 @@
       "./workflows/update-responsive-search-ads": {
         "types": "./dist/workflows/update-responsive-search-ads.d.ts",
         "default": "./dist/workflows/update-responsive-search-ads.js"
+      },
+      "./workflows/validate-search-optimization": {
+        "types": "./dist/workflows/validate-search-optimization.d.ts",
+        "default": "./dist/workflows/validate-search-optimization.js"
       }
     }
   },
@@ -406,7 +482,7 @@
     "prepack": "pnpm build",
     "smoke:live": "pnpm build && node scripts/live-smoke.mjs",
     "test": "vitest run",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsrs --noEmit"
   },
   "sideEffects": false,
   "type": "module",

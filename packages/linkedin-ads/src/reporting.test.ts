@@ -38,7 +38,7 @@ describe(createLinkedInReportingClient, () => {
         timeGranularity: "YEARLY",
         until,
       })
-    ).resolves.toHaveLength(1);
+    ).resolves.toMatchObject({ rows: [expect.any(Object)] });
 
     expect(LINKEDIN_ANALYTICS_PIVOTS).toContain("MEMBER_JOB_TITLE");
     expect(LINKEDIN_TIME_GRANULARITIES).toContain("YEARLY");

@@ -25,7 +25,7 @@ import { ANTHROPIC_BETA } from "./anthropic";
 
 // 20s gives the lease ~3x headroom against the server's default 60s
 // TTL — same headroom the SDK's `EnvironmentWorker` uses internally.
-export const HEARTBEAT_INTERVAL_MS = 20_000;
+const HEARTBEAT_INTERVAL_MS = 20_000;
 
 export interface HeartbeatLoopOpts {
   client: Anthropic;

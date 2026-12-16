@@ -52,8 +52,13 @@ describe("worker-safe public boundary", () => {
     const root = await import("./index.js");
 
     expect(Object.keys(root).toSorted()).toStrictEqual([
+      "DEFAULT_META_GRAPH_API_VERSION",
+      "META_GRAPH_API_VERSION_POLICY",
+      "META_SOCIAL_READ_VERIFICATION_MATRIX",
       "MetaSocialApiError",
       "createMetaSocialClient",
+      "parseBusinessUseCaseUsageHeader",
+      "runMetaSocialReadCanary",
     ]);
   });
 

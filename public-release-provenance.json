@@ -7,11 +7,11 @@
     "files": [
       {
         "path": ".gitignore",
-        "sha256": "790b2213221bc70bba5343140a5a98b9af3f074e624257b33ba007c466155985"
+        "sha256": "c8d4c4e7e8e5c65cdbaf2383cbbb92afbcc67bb48c6377c05cf5adfc87f7d0a0"
       },
       {
         "path": "CHANGELOG.md",
-        "sha256": "c1704f9b2edcfaeb1752e2efdb942415dced8d889b758c08837bd3480861e54c"
+        "sha256": "a7154f3ffabe45dfd4c4c608cdeba809ab7e0216126ada4816c38f95bd2c0cd6"
       },
       {
         "path": "examples/claude-managed-agents/.dev.vars.example",
@@ -19,7 +19,7 @@
       },
       {
         "path": "examples/claude-managed-agents/package.json",
-        "sha256": "3fe35badae9aeafbe58366de4d85951dda451c2c336faaa873a94f002dcd8100"
+        "sha256": "34f97d14d25f14e2e5eabc401c6ec8e0c3f5cad3ffc94402836e130dac2df902"
       },
       {
         "path": "examples/claude-managed-agents/README.md",
@@ -27,7 +27,7 @@
       },
       {
         "path": "examples/claude-managed-agents/src/anthropic.ts",
-        "sha256": "a9df1375a4afb5e9109f8e992cf5f87a06806471ec086df5614523df41861783"
+        "sha256": "ed734442706b5c52356f1b2f3beae604f784ee2d2dc7462c1d919a4931020527"
       },
       {
         "path": "examples/claude-managed-agents/src/artifacts.ts",
@@ -39,7 +39,7 @@
       },
       {
         "path": "examples/claude-managed-agents/src/heartbeat.ts",
-        "sha256": "788690d47d7b5e13b81b7e48cafd7a98eb9d01a5cd6690cd107edabdaafb6dc3"
+        "sha256": "f525b97c2e1cf1fe8037ea026a7a8dc91314d09d591523ea137ea14b1e16bf5e"
       },
       {
         "path": "examples/claude-managed-agents/src/index.ts",
@@ -51,11 +51,11 @@
       },
       {
         "path": "examples/claude-managed-agents/src/runner.ts",
-        "sha256": "363e5a58e69b9952659c0acdc8949cc042042275a9cb7b96ae832a7bc4f0d35e"
+        "sha256": "3203940c0134b7d730d9b41c08c7c40be8c9b3a21927398fb8a0f46097caac1e"
       },
       {
         "path": "examples/claude-managed-agents/src/tools/custom-tools-runtime.ts",
-        "sha256": "e33b08fd0ec02ff7cd43e81430d4d346902f9cbc0fe456272afd128c886f168b"
+        "sha256": "ed2867c64f69823948c88853ddfdc89b1ae72f2e4349ba5488a38ed7cb2dc2a1"
       },
       {
         "path": "examples/claude-managed-agents/src/tools/custom-tools.ts",
@@ -63,11 +63,11 @@
       },
       {
         "path": "examples/claude-managed-agents/src/tools/patronage-google-ads-optimization-tool.ts",
-        "sha256": "9fa44c1e7d34c809d5c3bf9cf7955ad38fd100fff521cb529149de6fed012d78"
+        "sha256": "d48dd1726665f8759e34cc72d9209d7b7fd9f81e0caf1c921a9281fc569cf516"
       },
       {
         "path": "examples/claude-managed-agents/src/webhooks.ts",
-        "sha256": "0d17f4c784ef04730294779ac6428f06748c6789c3ee857b2c3f085ee8c3e99a"
+        "sha256": "0a04064c8446f8d972bc4f8ffdbf337fbc1d66b2fe14cfb2d8eb4e1033097633"
       },
       {
         "path": "examples/claude-managed-agents/tsconfig.json",
@@ -79,19 +79,19 @@
       },
       {
         "path": "examples/cloudflare-think-search-term-review/agents/search-term-review.ts",
-        "sha256": "8124e8a9916f3996bfae7a895d81a8b6ca86ece0e1a164d7e4a095c3202be893"
+        "sha256": "1098cfe4bed4f1dbd49defa41d884486c92c431000a6eb43d1f97f8032ce8731"
       },
       {
         "path": "examples/cloudflare-think-search-term-review/env.d.ts",
-        "sha256": "af6c6b28b840a5f4e0dc4e5dc0441af13831a6c42e9836a09d2703f24b007274"
+        "sha256": "ac24963cd9f3b92d1135d275ec5e1ab31b425a42a2f02a359628d947f3a6173a"
       },
       {
         "path": "examples/cloudflare-think-search-term-review/package.json",
-        "sha256": "f2a5a571d80c0124db8c613e1af00fbca1b86a4eb15d3af040e34448fdaaaced"
+        "sha256": "570185155e17b08ae50b203a4c5c124afd912ed5dc97a9c58d38c68a7d256c77"
       },
       {
         "path": "examples/cloudflare-think-search-term-review/README.md",
-        "sha256": "8696028b0cb0664a80c63c5f1e5ce958a2a31ae096ad9bacd549501f7e1b5df1"
+        "sha256": "2513813b52826eb0ebaaf01ae239f4eb9d70e16a1d0d62d8661fcdd994f74195"
       },
       {
         "path": "examples/cloudflare-think-search-term-review/src/local-preview.ts",
@@ -99,7 +99,7 @@
       },
       {
         "path": "examples/cloudflare-think-search-term-review/src/search-term-review.ts",
-        "sha256": "3246d54c47e988f572f711059220be5bc36e299ef4cb589837a285bbe3f1b6bc"
+        "sha256": "15358e6cc748c31cd9ef8a2d47ec26cc05d7f6798d1f03593b8081ca8423393e"
       },
       {
         "path": "examples/cloudflare-think-search-term-review/src/worker.ts",
@@ -115,19 +115,19 @@
       },
       {
         "path": "examples/hello-world-connector/package.json",
-        "sha256": "a1a8cf29a2226ba558266b9847f1e817eb59bea62268228651f0b90e1fd7dcfa"
+        "sha256": "3d34000fecde2bb7f458f656e5adf0d7e59459b2637bdc4253106136fb59e3fc"
       },
       {
         "path": "examples/hello-world-connector/README.md",
-        "sha256": "c871ef274e0413b17902b369464dd4b40f56096d929236c08aee9e57577a587b"
+        "sha256": "f7b32f5e1d4dafa25105213326fcc78d3042909bde8e5e42361c974c32e287ef"
       },
       {
         "path": "examples/hello-world-connector/src/campaign-snapshot.ts",
-        "sha256": "4fbe99bda4739eb7372d6c2530c0511e9ee0f1307bb0a07060c87bb992699766"
+        "sha256": "a66178f39bed98dede425a4aff938632661515c5a6e75378ec0424d10e162ca1"
       },
       {
         "path": "examples/hello-world-connector/src/create-demo-client.ts",
-        "sha256": "0c9225d3ec527ae19f0ddae6842c7d6088f9373c00191091e017fe9d0f60b18e"
+        "sha256": "55bb013c9272bcab3186d29773dc5a9a8be103b9479e2936169d29df0d030394"
       },
       {
         "path": "examples/hello-world-connector/src/index.ts",
@@ -138,352 +138,112 @@
         "sha256": "676e6e99521d3b61c74e2c96b75a9fdb4549f33b5969cb7db65e570fb07adc4d"
       },
       {
+        "path": "examples/marketing-sync/fixtures/reports.sql",
+        "sha256": "b3ee1af8f83c02c2901b6b2533f005ce021abcf478b8d76c9411228f60094dfb"
+      },
+      {
+        "path": "examples/marketing-sync/fixtures/sources.ts",
+        "sha256": "8df4f7570af6ae52713a2feca188372ba495c801038a7388fac2443d96e98f82"
+      },
+      {
+        "path": "examples/marketing-sync/fixtures/week.json",
+        "sha256": "a528f1867298bede2a09f60ebe140ae30dc861dc1816b07d353c3f4f8574f86b"
+      },
+      {
+        "path": "examples/marketing-sync/package.json",
+        "sha256": "234799a0ec878e19c439274364aaad92cb29846785a118a250662898b158b75b"
+      },
+      {
+        "path": "examples/marketing-sync/README.md",
+        "sha256": "5c87ceaf1a3a9b081a10d6ae4f8e6f7ff4c216591166b8ac796d4fabdfe0e568"
+      },
+      {
+        "path": "examples/marketing-sync/src/index.ts",
+        "sha256": "486e0fa93a4915b552b704a90b0967da0703608721029321d79fce253ef9ba65"
+      },
+      {
+        "path": "examples/marketing-sync/tsconfig.json",
+        "sha256": "cd1125f3ca826f5b6b31e9a0030414fc265bd4bf12c494571fc1b7c047566291"
+      },
+      {
         "path": "LICENSE",
         "sha256": "9b7e538af29270564d3520f92fe815d1fcbcf997cd67a6fc04877e13b34bf105"
       },
       {
         "path": "package.json",
-        "sha256": "846f7100b60940c09eda7cde5108407c7f56ffc0d2fa019880a8bf133abbacb3"
+        "sha256": "9d4e00a5399fc51a870c72073c129fc605dcd970f043eda30fac6a2aa5e89e24"
       },
       {
-        "path": "packages/ads-sync/deploy/.gitignore",
-        "sha256": "16e2ce52dddd09b5c41a9852b47159d352b36c16b7fb94a12e3a851dc8a61d7e"
+        "path": "packages/ad-connector-contract/package.json",
+        "sha256": "48da6ee3b42bfb96bd78488bd513fe9f307a81fc884542a2152f2e31681fb6f5"
       },
       {
-        "path": "packages/ads-sync/deploy/ads-sync.config.ts",
-        "sha256": "503c1dbce7eada15ac7a2874072cf5f5b7d65bec8e6630a9dc758e583804f422"
+        "path": "packages/ad-connector-contract/README.md",
+        "sha256": "6a5948b90b48b5be881a854a08c8a759bb245be12ac94f74ea394d7936324f9b"
       },
       {
-        "path": "packages/ads-sync/deploy/config/google-search-console-catalog.json",
-        "sha256": "3ead382a606b8f0809579849811c09835fdbb8f95896d620439d59dad67f6eff"
+        "path": "packages/ad-connector-contract/src/conformance.test.ts",
+        "sha256": "ee55cd1e90baa25e28f2b4700873c9213e7ed4c21a587062064475d721139621"
       },
       {
-        "path": "packages/ads-sync/deploy/images/.dockerignore",
-        "sha256": "2fb6aed549d71b8f1e4158265261f7bf9acbb559c8a352b8ee64489b720f32a9"
+        "path": "packages/ad-connector-contract/src/conformance.ts",
+        "sha256": "aab7df1441ec1e65c7055e964a8eec93ac60b1220848636aaf02be6ba678b7bb"
       },
       {
-        "path": "packages/ads-sync/deploy/images/airbyte-source-server.py",
-        "sha256": "7b83f254b809bff31c6f349703ff4e5af195359dec8b3abee6af5a94d3e5a20c"
+        "path": "packages/ad-connector-contract/src/connector-safety.test.ts",
+        "sha256": "7ee184ade744cfc45825e3c094925af4f9b6f1fd5a02d24f45c6b917afe6ac5d"
       },
       {
-        "path": "packages/ads-sync/deploy/images/build-images.sh",
-        "sha256": "f814cd488839a9731d97e16badeaaec9417d3d53b92db3f9760504522a1c6ade"
+        "path": "packages/ad-connector-contract/src/index.test.ts",
+        "sha256": "6dbbc79d042fc69dde8858073c9633a9f2415119e27faf66b4c3e44b42dd75ef"
       },
       {
-        "path": "packages/ads-sync/deploy/images/Dockerfile",
-        "sha256": "1abc91309aa497d96be5db601bae6aeda98177bcafc9a4b5db208c8bdc54c38c"
+        "path": "packages/ad-connector-contract/src/index.ts",
+        "sha256": "801f6352ace7ff8c37f521d3512d5a2dc8a9d5ca97462fecab68ba2b7047cf40"
       },
       {
-        "path": "packages/ads-sync/deploy/images/Dockerfile.gsc",
-        "sha256": "31c7a9b44ee99e208f0af89e849fd71737fbc8a9c051ed374a3324bf9f45853e"
+        "path": "packages/ad-connector-contract/src/internal/fixtures/conformance-specs.ts",
+        "sha256": "db7b478365491af2559e613dcb3bcb69839fd0c92b6eac78cc06b92274c5177e"
       },
       {
-        "path": "packages/ads-sync/deploy/images/Dockerfile.meta",
-        "sha256": "045a3caf63383904925fd5565534ffd025a10cafe68b6ad692a76c0e5d71a1a2"
+        "path": "packages/ad-connector-contract/src/internal/runner.ts",
+        "sha256": "c94b1d3d35874543f68def5fca2ce6ad299b1533f0833948335e2d7ee8882a0d"
       },
       {
-        "path": "packages/ads-sync/deploy/images/Dockerfile.postgres",
-        "sha256": "58f47e24d5cc2587d41e2afdc3fa184ed354a7516fc9061b0b4dc59057d38430"
+        "path": "packages/ad-connector-contract/src/internal/schedule.ts",
+        "sha256": "25fed600b5df34231e311753b34af9f189fe96f7fb7dbd4620c39299c7a8f170"
       },
       {
-        "path": "packages/ads-sync/deploy/images/images.test.ts",
-        "sha256": "df5621b34fd609e694026ed474ecf600673cd804d80156809bbbf84a94cd18ff"
+        "path": "packages/ad-connector-contract/src/internal/spec.ts",
+        "sha256": "3d3baa253bcf2b1e5475e7ec347ed70d81659c5b844923b6e0c1fd5d9a7cc2c9"
       },
       {
-        "path": "packages/ads-sync/deploy/images/patch-gsc-manifest-auth.py",
-        "sha256": "50708f882e62b6a21b45f8f80e9a5fd624004d0cc44480820d59243fb4a3fe4b"
+        "path": "packages/ad-connector-contract/src/internal/spend.ts",
+        "sha256": "8071cbc5d2ef9a13804fbd4164a87f52dcdf835a417a2c880d450657544c112e"
       },
       {
-        "path": "packages/ads-sync/deploy/images/patch-postgres-preprovisioned-schema.py",
-        "sha256": "7170a4ed0d89524b97a38779e0b2eff9071980dcd2db054b0d5123da968a0dc2"
+        "path": "packages/ad-connector-contract/src/internal/types.ts",
+        "sha256": "4e6dee90c75b04ccfc46776f88fcbb02c44bdf8abc98dd79e5085288049aa532"
       },
       {
-        "path": "packages/ads-sync/deploy/images/pin-postgres-java-cacerts.sh",
-        "sha256": "f8b7ef9357c7b8715034c61f601821c76ff93cb21264f247393380d24bb0fc1d"
+        "path": "packages/ad-connector-contract/src/money.ts",
+        "sha256": "4a578258ceb0929ad6fe58b1ab2976b67948d3ca4b9b024edc4dc01497a62b96"
       },
       {
-        "path": "packages/ads-sync/deploy/package.json",
-        "sha256": "98540cb68d917f05fe5d2e8633b4edf77b396f24b1f5c387d7deae23e9a64b15"
+        "path": "packages/ad-connector-contract/src/tracking.ts",
+        "sha256": "d4d58d7abe7ffe30d910aa2ae16342a179ebbc143fe95e27e5ffbfe25e8269d5"
       },
       {
-        "path": "packages/ads-sync/deploy/README.md",
-        "sha256": "11578758dd3fab76a82187f26c8d810df66ffca6ae5ddef87aab64c581cd29cd"
+        "path": "packages/ad-connector-contract/tsconfig.json",
+        "sha256": "cd866d04d2b5a49d73074cbeae4532b8144ba271f09b829fa76e90768594dd2d"
       },
       {
-        "path": "packages/ads-sync/deploy/scripts/check-public-imports.ts",
-        "sha256": "82db373146a0acf90b1b8d2bdcad58c7b8483893ee3cf5c5adf0bb695d9e895f"
-      },
-      {
-        "path": "packages/ads-sync/deploy/scripts/provider-admission.test.ts",
-        "sha256": "52cab3f37979a01542fbcda75748b0335030ccffd923f591a340815d36315521"
-      },
-      {
-        "path": "packages/ads-sync/deploy/scripts/provider-admission.ts",
-        "sha256": "e84170c25482e36faf645be82c25b68a622425967ff5c8fa58770558b8aaac48"
-      },
-      {
-        "path": "packages/ads-sync/deploy/src/airbyte-google-ads-source-container.ts",
-        "sha256": "221b6dddde003627790b48a2997161fce94961c12ceef3c790bceadaa302fed8"
-      },
-      {
-        "path": "packages/ads-sync/deploy/src/airbyte-google-search-console-source-container.ts",
-        "sha256": "9e3162d0082f9ae6c4c6aaed296b0545794aba5a1946548df688c0e847f8a344"
-      },
-      {
-        "path": "packages/ads-sync/deploy/src/airbyte-meta-ads-source-container.ts",
-        "sha256": "1ed64c3a8257c0c583c11c6cc674031ae6dedc373284524734f5401846e6a2f3"
-      },
-      {
-        "path": "packages/ads-sync/deploy/src/airbyte-postgres-destination-container.ts",
-        "sha256": "dd0b4ea8026e64a4517b68da60c31589e44721fffa870fc7f00f4f516b0fa26d"
-      },
-      {
-        "path": "packages/ads-sync/deploy/src/container-pins.ts",
-        "sha256": "adece6ec00b96aceaa4dc7ac8f4cacb4741a1550209427113f62ff3e44533e18"
-      },
-      {
-        "path": "packages/ads-sync/deploy/src/containers.ts",
-        "sha256": "d94434f515acc882f7c8741200f7959697b91a25d2aabe0e939dde61e2950b80"
-      },
-      {
-        "path": "packages/ads-sync/deploy/src/index.test.ts",
-        "sha256": "c1a3416078ffc41fd1096f07a8b1b459eec58fdae25396dd083fecdca07ecd92"
-      },
-      {
-        "path": "packages/ads-sync/deploy/src/index.ts",
-        "sha256": "d4ca49a8fb11199bb5a0407fe68e92f9b304d8b771e27e14292b47df9b86ce23"
-      },
-      {
-        "path": "packages/ads-sync/deploy/src/run-context.ts",
-        "sha256": "d8bdca8b1bb83596cf5145d7e38bf1905d14fbb1713f1cd960fe5c05f7b5312b"
-      },
-      {
-        "path": "packages/ads-sync/deploy/src/run-dispatch.test.ts",
-        "sha256": "225d90ea886bae99003571115a0ac5175591132c5278e2d8ba1ec60d31f4f39c"
-      },
-      {
-        "path": "packages/ads-sync/deploy/src/run-dispatch.ts",
-        "sha256": "c81e552352e175f1cfdbca9b4ce837335e4009d496c240a8cb9aacdf201f13b4"
-      },
-      {
-        "path": "packages/ads-sync/deploy/src/run-dispatcher.ts",
-        "sha256": "30e7905d1773f8d883bfa650493708aa93b86126f38a3d6a3a3a73d9a5bb435a"
-      },
-      {
-        "path": "packages/ads-sync/deploy/src/schedule-store.test.ts",
-        "sha256": "1206e1e9cd326e23d8694dd5d95d8110e2d70fdf3ad8cd9d7daff26c69217788"
-      },
-      {
-        "path": "packages/ads-sync/deploy/src/schedule-store.ts",
-        "sha256": "451a6879738723b6bb94cb3c7639683bd1459c6e2b5cfc161adf70d891512254"
-      },
-      {
-        "path": "packages/ads-sync/deploy/src/schedule.test.ts",
-        "sha256": "39db0f36d24fd57b16b7307d8763e0a953c31713d3f7581af6cdb19d426d775f"
-      },
-      {
-        "path": "packages/ads-sync/deploy/src/schedule.ts",
-        "sha256": "baa51ebde2d030a747c1b8b0c8de557018539ae63ab1d47d4ff1addd947c5c6c"
-      },
-      {
-        "path": "packages/ads-sync/deploy/src/scheduled-run.test.ts",
-        "sha256": "4961578c396cd41c46fca903a07a84535b25545e7c531d4f3c7702c2b4fd0284"
-      },
-      {
-        "path": "packages/ads-sync/deploy/src/scheduled-run.ts",
-        "sha256": "05fd09256978dc246136caa7cae974dadadc976d6a31c39f0c2c10e432c0aeb4"
-      },
-      {
-        "path": "packages/ads-sync/deploy/src/worker.ts",
-        "sha256": "4ca1c653c17052eb039831e44e52204ece577ae912ac33f5e4153a3a6a01b661"
-      },
-      {
-        "path": "packages/ads-sync/deploy/tsconfig.json",
-        "sha256": "e0abb622e55dc2465441136adf60f8cb63e1262734d59f5bc79c4b89d0546b62"
-      },
-      {
-        "path": "packages/ads-sync/deploy/vitest.config.ts",
-        "sha256": "b13874a04ed5c5c5fb5a1802dee5648c121bf22b63e2729709d8eca015973f9c"
-      },
-      {
-        "path": "packages/ads-sync/deploy/wrangler.jsonc",
-        "sha256": "16155d3a665659e267d5d876a3618bf249d6be051b494d3ab9bc788c99242701"
-      },
-      {
-        "path": "packages/ads-sync/package.json",
-        "sha256": "eb6d66cd97e7038acfcb41a611348fad1f4cbc6e3eb79aa2430fda7ece7305af"
-      },
-      {
-        "path": "packages/ads-sync/README.md",
-        "sha256": "a481f836ba65521b96d2aaab8af4bad8e1b331371efffaa469095de2b3892ba5"
-      },
-      {
-        "path": "packages/ads-sync/src/canary.test.ts",
-        "sha256": "5b38e83035db4b85c86bb8e91fc8e317a283c6343c3b8f0b00c05e66e1180002"
-      },
-      {
-        "path": "packages/ads-sync/src/canary.ts",
-        "sha256": "ebedf8f60293a8269b616e20f05dca9d2f4e7b1c27bf8871a14ff9d10325d919"
-      },
-      {
-        "path": "packages/ads-sync/src/comparison.test.ts",
-        "sha256": "25bd1e345c281c3975c7b1bfd61fa6849a078000232bcf042e15e3937ad3ec48"
-      },
-      {
-        "path": "packages/ads-sync/src/comparison.ts",
-        "sha256": "951d1e6af5ab40535aec5f439bfb6b80db757320e239ca7df9e401170461c46b"
-      },
-      {
-        "path": "packages/ads-sync/src/config.ts",
-        "sha256": "c51ccc10a76006f2a56a7e73c2c4977e77445796a81fea840d91c0f2b1fde585"
-      },
-      {
-        "path": "packages/ads-sync/src/core.test.ts",
-        "sha256": "58c84e5796c029ca8ea070041b6764663d2662a81039892d24d1c49d01767d93"
-      },
-      {
-        "path": "packages/ads-sync/src/core.ts",
-        "sha256": "6ef1e0d28654aa99fda18dd38b097e3727c9d2cdca9efb4fe18b199db85d32e3"
-      },
-      {
-        "path": "packages/ads-sync/src/google-ads.ts",
-        "sha256": "f1a03ac6e853c7e1f18b42893e204666d78fc119963cebc9bcd8a13f80bd2508"
-      },
-      {
-        "path": "packages/ads-sync/src/google-search-console.test.ts",
-        "sha256": "5eedc820d40f1b0e717bf906ad3d30053ca49501013d74e9bf512257be2d1972"
-      },
-      {
-        "path": "packages/ads-sync/src/google-search-console.ts",
-        "sha256": "808603555c162ca0a3708fe180f761fbde4e29557711333aa2f7e15e6af5f188"
-      },
-      {
-        "path": "packages/ads-sync/src/index.ts",
-        "sha256": "094775df27319064374e0d7ed43349d281c4fb96fd108cc4683736cd15fc9fa5"
-      },
-      {
-        "path": "packages/ads-sync/src/instance.test.ts",
-        "sha256": "2b80639d04037bee0990f6b9ce92be9e3c8f6c59ee5c768e511394730e01db47"
-      },
-      {
-        "path": "packages/ads-sync/src/instance.ts",
-        "sha256": "21979b57ed0637e05aea0d40ef6dc5bdf77425eef7bfda0c7d47fb5bff2bc630"
-      },
-      {
-        "path": "packages/ads-sync/src/meta-ads.ts",
-        "sha256": "e89634fbc80c811b94c46358a80b573ce771fec31fcc0590b3d7e1f179061381"
-      },
-      {
-        "path": "packages/ads-sync/src/package-scripts.test.ts",
-        "sha256": "3632b276d9a3eafd3ab03e55ed9bb285cfb1249f2a2bbf34d145f1863758e916"
-      },
-      {
-        "path": "packages/ads-sync/src/provider-contract.ts",
-        "sha256": "6cf0d3c7f55bdb803be5872ae63be41fdbeba195fcf1011503e0243142740146"
-      },
-      {
-        "path": "packages/ads-sync/src/providers.test.ts",
-        "sha256": "2b384e88184e5ccc74a75b9120d63b8b51a2f333440317f86299e981d4533096"
-      },
-      {
-        "path": "packages/ads-sync/src/providers.ts",
-        "sha256": "f94313271b038971868e7ba9fe3244ea94b447dd54666c29751a274bf0d9d251"
-      },
-      {
-        "path": "packages/ads-sync/src/public-contract.test.ts",
-        "sha256": "1e6309b61dc6a89d9b2a86d6ba4f06e198f1f9c09a3dace5cd71ade84b38d584"
-      },
-      {
-        "path": "packages/ads-sync/src/run-containers.test.ts",
-        "sha256": "4b63c59979172aece666cd194a35f5c1f4e1aee33ec1845ae04dba781cb825ba"
-      },
-      {
-        "path": "packages/ads-sync/src/run-containers.ts",
-        "sha256": "36c561b4a59d046a4191f297a5724be771fdd14ea1115cdb772e93b1ce1cc73f"
-      },
-      {
-        "path": "packages/ads-sync/src/run-control.ts",
-        "sha256": "615f892ca379bbdd408503bbf869ad5736d43522285f400213266afce5712502"
-      },
-      {
-        "path": "packages/ads-sync/src/run-custody.test.ts",
-        "sha256": "483b6c3622071ce0417d069a4906f7ad411d8d962d40595c3c22e0cc88b1c0f8"
-      },
-      {
-        "path": "packages/ads-sync/src/run-custody.ts",
-        "sha256": "02689ccbc63c947eb156a7eb3f198030050e026d682037125f35d479ce55af65"
-      },
-      {
-        "path": "packages/ads-sync/src/run.test.ts",
-        "sha256": "3c0d018f5fc980b9a8aca7ce9511e845cd042a8970e2a278ba795677e26adc63"
-      },
-      {
-        "path": "packages/ads-sync/src/run.ts",
-        "sha256": "84f2c4448a7ba2b07bcf398a06eaa7f832e7d87192d09f872c969a31bab0f7ca"
-      },
-      {
-        "path": "packages/ads-sync/src/sql.ts",
-        "sha256": "4ca2f6f37835e33f0628ccacbe006e22653aec1a37c100a336afd53a9e8b5075"
-      },
-      {
-        "path": "packages/ads-sync/src/test-fixtures/meta-catalog.example.json",
-        "sha256": "bcffd595612df47177f8b89a27984e9b8b757566ffdfbf293ec8931e88f4d649"
-      },
-      {
-        "path": "packages/ads-sync/src/test-fixtures/provider-admission/google_ads/catalog.json",
-        "sha256": "889fbf3c33979d55c60c5cc1705964f94c4d5a6a64f7ca0fbf5ced06fca85bc5"
-      },
-      {
-        "path": "packages/ads-sync/src/test-fixtures/provider-admission/google_ads/source-config.json",
-        "sha256": "b0bd4918b9191c7b911fefde5379602c8d6687a046cdc3922affea4fd101d893"
-      },
-      {
-        "path": "packages/ads-sync/src/test-fixtures/provider-admission/google_search_console/catalog.json",
-        "sha256": "3ead382a606b8f0809579849811c09835fdbb8f95896d620439d59dad67f6eff"
-      },
-      {
-        "path": "packages/ads-sync/src/test-fixtures/provider-admission/google_search_console/source-config.json",
-        "sha256": "069a839098f03ac80ad28ece50030b98523f93dec4b301427f122d4f3702d581"
-      },
-      {
-        "path": "packages/ads-sync/src/test-fixtures/provider-admission/meta_ads/catalog.json",
-        "sha256": "bcffd595612df47177f8b89a27984e9b8b757566ffdfbf293ec8931e88f4d649"
-      },
-      {
-        "path": "packages/ads-sync/src/test-fixtures/provider-admission/meta_ads/source-config.json",
-        "sha256": "d349ff03586f723b8b6aa314cdd967c11fb4a77cc96aa955017cab1293cdb468"
-      },
-      {
-        "path": "packages/ads-sync/src/test-fixtures/qualified-run-doubles.ts",
-        "sha256": "b26928cc72e4a11df89dab6d3f4ce51e832d389f68cf75ca146c9e3e0389a837"
-      },
-      {
-        "path": "packages/ads-sync/src/tutorials/configure-connections.ts",
-        "sha256": "4fd8d49c50bc1219fd02caddc95d05e5d32761084ff3a939fcfcdbdc10f18ad4"
-      },
-      {
-        "path": "packages/ads-sync/src/tutorials/prepare-bounded-run.ts",
-        "sha256": "5d59f02672b0a1fd7cd21fe393600a745655293435c24fc96a1804949aee09f9"
-      },
-      {
-        "path": "packages/ads-sync/src/tutorials/run-historical-comparison.ts",
-        "sha256": "eaff58f7033e455597c7538bfa1d946d247186543a8466061f976f62520a4f64"
-      },
-      {
-        "path": "packages/ads-sync/src/tutorials/tutorials.test.ts",
-        "sha256": "36f840f6f784789deb235530ededcc1b4131de9374539ddbad2642409f2e8633"
-      },
-      {
-        "path": "packages/ads-sync/tsconfig.json",
-        "sha256": "c28e420ac759b0617e561fe51d2101d58ddc8958b9f51b077a34438b6261a7c5"
-      },
-      {
-        "path": "packages/ads-sync/tsdown.config.ts",
-        "sha256": "1cf9672f1bf38b5b986fd7edb2d69ba7c21146bc7a021ea8556b2c72cc2266aa"
+        "path": "packages/ad-connector-contract/tsdown.config.ts",
+        "sha256": "0d5e8a0f3f570fef766954ffa2cd6a044a8afc2860f6fdd7353f16c5e1bc21ba"
       },
       {
         "path": "packages/cli/package.json",
-        "sha256": "1ca484e17b79e1445143dea129450abbe1aeceea37fea8d6209534af33ff8b67"
+        "sha256": "022c07e4af03166ed7ea1ca59dd11d671325edc69e2a17881e3eb7df3318df5f"
       },
       {
         "path": "packages/cli/src/config.test.ts",
@@ -494,72 +254,92 @@
         "sha256": "2faf1153e42ed6fdf21031b5dd990af4361f713559b5be90550dc550728f1f74"
       },
       {
+        "path": "packages/cli/src/google-campaign-commands.test.ts",
+        "sha256": "0b8a65260e9b4edbfa211c5a04cc11dacc4d9361402db10aa47b0798b818e889"
+      },
+      {
         "path": "packages/cli/src/google-client.test.ts",
-        "sha256": "7d211d9ea9686adf35d7a780d200cd5944b6643ba550208418d70cfca5c3a4ab"
+        "sha256": "f9d8174d08f6085fa3f81384f5829d0b3b020a872d96d6bb2414d24771fc4ed9"
       },
       {
         "path": "packages/cli/src/google-client.ts",
-        "sha256": "6326d30e825eeeae96cb1fedea0d070dc80736101df97b6ae5f82604f5c75fcc"
+        "sha256": "3d6fb9ab53e03db1d653790e3722743af26b84a46ab3c66cf81de672c8ae0262"
+      },
+      {
+        "path": "packages/cli/src/google-conversions.test.ts",
+        "sha256": "fd784899b9c3d60c766cb2fd2360388290a4e0969a3935db4bdb4d4a3624ddcf"
+      },
+      {
+        "path": "packages/cli/src/google-conversions.ts",
+        "sha256": "8db3a513b916cc833e14343a44648542674eb3798ddad69f70586aaa91d78309"
       },
       {
         "path": "packages/cli/src/google-extra.test.ts",
-        "sha256": "08ca507edc8d43b55643be1204501ef57194031748e1148d18e963e23ce16286"
+        "sha256": "fa5e773dd3f24a8101e0df77e78f937b142e3fdd03161330e7cbf7878964e79c"
       },
       {
         "path": "packages/cli/src/google-extra.ts",
-        "sha256": "8cae5bfdeb3ce0acb7c4462ff3294e3db9ce204b469ba21963209261f171feb4"
+        "sha256": "04f6c5c630b8f5d9ab5b6058e8f86e164df3e4206560eaf5f15d4d409a665525"
       },
       {
         "path": "packages/cli/src/google-oauth.test.ts",
-        "sha256": "afeeb4778ee0c1c7e12e33cdd2c45cd391f94f214c0dfc95f27b7f7e02703d90"
+        "sha256": "5a2cbfeb718679df4ad90deafad1111942c7a67186d3afc532d7f160e00320e4"
       },
       {
         "path": "packages/cli/src/google-oauth.ts",
-        "sha256": "b681852c153fad4394af2902106e4aa0153bdc6506ece30be740f3a5a93a6c36"
+        "sha256": "451ede1072b48979d1dba7c45c20e48fa69915cf8c5d1912e80537a3f9435498"
       },
       {
         "path": "packages/cli/src/google.test.ts",
-        "sha256": "bd8bbfdf239f0a94a594ec4228837f866694ddce1e2fbf33d85e6357bd599b68"
+        "sha256": "b1cc2bd688ca3616bce45527c34595b62c6fefa01448cedab95c07206c67100f"
       },
       {
         "path": "packages/cli/src/google.ts",
-        "sha256": "9d8508f5baf2ac1f0d0523db47d077b455490e1bb16ae18428f0c60b4c200230"
+        "sha256": "1ec2be3758f79590c6adc719a7f0767fb1de963b605aa66503110899e86880db"
       },
       {
         "path": "packages/cli/src/index.ts",
-        "sha256": "e0214be5c3f160db5691b3268fef3cabb208685a584fccbdec3751471795a525"
+        "sha256": "1bd7c59116d1ad02e90c42f03f25d222380ddb2202bf69110c63a54ac74c0d6c"
       },
       {
         "path": "packages/cli/src/linkedin-oauth.test.ts",
-        "sha256": "57a0244cf65a1f7876ec17ec50b9c75be2941fd954ace3edefdab5a7ecb31b86"
+        "sha256": "8885e7b08f5e83341805a6a09a99877dedfc5de81813d837f3f95b3f54c3d836"
       },
       {
         "path": "packages/cli/src/linkedin-oauth.ts",
-        "sha256": "967ed9f7315bb7d6c808202e959a804f36be65ece45381a8b96e9d5781150967"
+        "sha256": "c4e0aedaa2e55d2ff7e17ebb0afcefaf99860ced8597eb073d12503ba01085ac"
       },
       {
         "path": "packages/cli/src/linkedin.test.ts",
-        "sha256": "2f6405ddf4a8de9f2c1d503364ee36f9ed4bff909f620954fff31cfd8b80f2b5"
+        "sha256": "4bb68f7892c8266440a114f1d1ea49232f9ffd8f17472058f61353775103cc18"
       },
       {
         "path": "packages/cli/src/linkedin.ts",
-        "sha256": "33cb18a78fb4d9a88386d4ea18882d3e037b1d8e640f31c15b9f6d8399280477"
+        "sha256": "e296a1f675999b5c7efbd6ef587c8ce95660b17fefadb311e70650a2f148cc6d"
       },
       {
         "path": "packages/cli/src/local-env.ts",
-        "sha256": "e934a2f3d8110f5069f9cac1aeaf0ce71bda3a231b4ba966166aabda4189f00f"
+        "sha256": "2cb0bbfd8ed3b18537a30898fb4addcf3cf6e7f97eae6c420a8ed2714a58ebc1"
       },
       {
         "path": "packages/cli/src/managed-page-output.ts",
         "sha256": "e6be40f810cad50dd25189963aff1aba309c394299b74ddb77c8cbea6bed9771"
       },
       {
+        "path": "packages/cli/src/meta-ads-deploy-cli.test.ts",
+        "sha256": "a79630721e5051ba999373a8be8625628b2179807d62cf62c67440a4d7bb12c3"
+      },
+      {
+        "path": "packages/cli/src/meta-ads-plan-images.test.ts",
+        "sha256": "f733166d9460993bdc0ed2b14085b2668de1aa724220eae5d47a7a2c26769430"
+      },
+      {
         "path": "packages/cli/src/meta-ads.ts",
-        "sha256": "ca48ba7e265ee1e1fdcd3bb94f04d4f26e26957f07d3d4612c7a007299ee319e"
+        "sha256": "53484234a9c9d6256bf0da0127a2de638766007148169bc8070197a1c0a2982c"
       },
       {
         "path": "packages/cli/src/meta.test.ts",
-        "sha256": "46483d83afb17942617ad4c25f3cbfdc09db13a7af75b3619bc3ece7a260eda4"
+        "sha256": "1928452bc46812b67386aeb2d0bfcbdb9c6de5261631a3a71110089ce214d731"
       },
       {
         "path": "packages/cli/src/meta.ts",
@@ -567,15 +347,15 @@
       },
       {
         "path": "packages/cli/src/mutation-harness-integration.test.ts",
-        "sha256": "9579be21b96753d038c21771ad26891832856de1c50bfac7d0c7ebe2cead1b5f"
+        "sha256": "e1d9c421fbd54c65d0b2494cd94c870892b8f0f1a3b6d6fd99a8c635e44bc87d"
       },
       {
         "path": "packages/cli/src/mutation-harness.test.ts",
-        "sha256": "a7a4526bf5e076664a759694a28092d46f2a3f99d6230b6a812c936fd653d0c0"
+        "sha256": "42978d780c426c69430e366fa2a6fca43950f2b92eb8688793edab87b6235d69"
       },
       {
         "path": "packages/cli/src/mutation-harness.ts",
-        "sha256": "4407354e240a988bb5e092ed99f4c53a7791dd5cd66368c8b52ba5e8a0ed43ce"
+        "sha256": "4004f111f93298a6b2c7b84e185fe08734800bf9dccc98144110961534fcf034"
       },
       {
         "path": "packages/cli/src/run-log.test.ts",
@@ -594,8 +374,16 @@
         "sha256": "8021768bbcd8a0959b9c14f8d2b53eda5b96e2f136cff6e16f507f16d31fee99"
       },
       {
+        "path": "packages/cli/src/write-readiness-output.test.ts",
+        "sha256": "d17623ab1bd60e4712789e433647051e50556783333bcfb4c12d154126f413e2"
+      },
+      {
+        "path": "packages/cli/src/write-readiness-output.ts",
+        "sha256": "54083edc534f1c8f220006ba2acd7d42833397f7321d9b0dab016a3bb6693056"
+      },
+      {
         "path": "packages/cli/src/x.test.ts",
-        "sha256": "be6159c86f5aae2005df1a9688b2186223c283e27756c2d314ac55bca18f8411"
+        "sha256": "f402134328bd1aadca539c4404f75e03642a6c5454f4a3842046459a40daec95"
       },
       {
         "path": "packages/cli/src/x.ts",
@@ -623,23 +411,35 @@
       },
       {
         "path": "packages/connector-lifecycle/package.json",
-        "sha256": "9d4d086710a7498fb670f5baa26405223348464c8659e5fe4cbafdb52decb491"
+        "sha256": "ad018914a89bf0bb7822bf94ede55739f83fd9ac37f3fc7fe35891f461c355b0"
       },
       {
         "path": "packages/connector-lifecycle/README.md",
-        "sha256": "8c697edb41d111cf03156739dfcc8edbbb38e2bfab63dc6a5da14ca068b32127"
+        "sha256": "a4d4c53c6fca85659cc618a00218fbf6510b0b91bbf811d95818376bd7015c55"
       },
       {
         "path": "packages/connector-lifecycle/src/connector-safety.test.ts",
-        "sha256": "a6b334780874d7a73440af75e162caa6f90f2d45b5112d2025542e7949d512fa"
+        "sha256": "c643bd584c641fbb4c09040bc4dfc6b20a19a46806e25df8e4b2f29ab2bd9e71"
+      },
+      {
+        "path": "packages/connector-lifecycle/src/identifier-redaction.test.ts",
+        "sha256": "6a740e624e6d40bb65b9824e6cf4cef6c4edb920288c19874c9746f0dc21c307"
       },
       {
         "path": "packages/connector-lifecycle/src/index.test.ts",
-        "sha256": "5f323fd2ba4b15a734b4975e0048f2c7339087c0d72688ca6715909da02c9f06"
+        "sha256": "73d55e2b76b823ed5dd05b37f0e2e20c51f85719c2629c725e0ed5853817a1d6"
       },
       {
         "path": "packages/connector-lifecycle/src/index.ts",
-        "sha256": "98cda48a79a98a4b29d2fe7816e0dc9e8944c8955c5350961b3e546ca433857e"
+        "sha256": "911e4465a245002b3ac5743fe20671ab6c143f411f98b0c89565604861a0b4ac"
+      },
+      {
+        "path": "packages/connector-lifecycle/src/internal/identifier-redaction.ts",
+        "sha256": "dec572224a7be1ad7d1c9a4298b8e85dd2a9b6644dc2246a49615b4de1dcaa8f"
+      },
+      {
+        "path": "packages/connector-lifecycle/src/internal/link-tracking.ts",
+        "sha256": "f08d3d5f7675dc84e488c09dc6ec2c29739c645cc4b3f4d0d46622bbdf7b8350"
       },
       {
         "path": "packages/connector-lifecycle/src/internal/mutation-plan-mismatch-error.ts",
@@ -650,6 +450,10 @@
         "sha256": "8593d2053e62f0c6c41fff9a6cdff125aaad4fddf89a7253f54b2d8ca4af611f"
       },
       {
+        "path": "packages/connector-lifecycle/src/link-tracking.test.ts",
+        "sha256": "911ad944938c17810b7777ec119d8d8a9d3549ac2cf08c7944f7bce8b18824b6"
+      },
+      {
         "path": "packages/connector-lifecycle/tsconfig.json",
         "sha256": "cd866d04d2b5a49d73074cbeae4532b8144ba271f09b829fa76e90768594dd2d"
       },
@@ -658,12 +462,8 @@
         "sha256": "9b75a2838bbee86a3ee7596887a023fa06174119a21f45810c0cff2436ead12b"
       },
       {
-        "path": "packages/google-ads/CONTEXT.md",
-        "sha256": "cc22b912e00ef95cd9d1fb3e4832d2d8bd6e73d0166243b689b33b8550bf02ed"
-      },
-      {
         "path": "packages/google-ads/examples/campaign-brief-template.md",
-        "sha256": "34c5d4013d0da4f9a2ddaaf7c4f2aa04e0adfa1b04c33e687b5e9617eb6c9c87"
+        "sha256": "3fedd0ee13d029d1969ac991d6401ee653639b05439ccdff64f13c470ecfce1f"
       },
       {
         "path": "packages/google-ads/examples/flue-search-term-review.test.ts",
@@ -671,7 +471,7 @@
       },
       {
         "path": "packages/google-ads/examples/flue-search-term-review.ts",
-        "sha256": "e059a043d1e43a43624c2380c1463c8e1208d6f5367daa0f015886ff5bb206a4"
+        "sha256": "7bad2858a0160bc24b849fdd61ad2f91d0ac1938da964c914dbd3e0388898828"
       },
       {
         "path": "packages/google-ads/examples/hello-world-campaign-snapshot.test.ts",
@@ -679,7 +479,7 @@
       },
       {
         "path": "packages/google-ads/examples/hello-world-campaign-snapshot.ts",
-        "sha256": "d20f1920ef42a69306a5bbc99582118b9bfd7fd461fa340a4d415831a37a00e2"
+        "sha256": "a780d0f9a42da9837127de9af3ac8e88debbba1d82704e78e4731e970973da8e"
       },
       {
         "path": "packages/google-ads/examples/mutation-fixtures.example.json",
@@ -687,11 +487,15 @@
       },
       {
         "path": "packages/google-ads/examples/README.md",
-        "sha256": "7e7f96b3578bb02d8cc810562a295361dfc0265e26525b80fd61045b9b3b8a63"
+        "sha256": "6b1e2499915cf68488940354dc75113b0a6da75d4a7988e2139d206d5fa51b6d"
+      },
+      {
+        "path": "packages/google-ads/GLOSSARY.md",
+        "sha256": "cc22b912e00ef95cd9d1fb3e4832d2d8bd6e73d0166243b689b33b8550bf02ed"
       },
       {
         "path": "packages/google-ads/package.json",
-        "sha256": "88c9f897e8373355bc7db3fb2b68ee9db174c2d2f3e837b6d6589dfae5f54915"
+        "sha256": "a9daaac40d1e6853f6e71cf8d9448eb823cd75d8ceb92cb088ed09092649da27"
       },
       {
         "path": "packages/google-ads/product.json",
@@ -699,7 +503,7 @@
       },
       {
         "path": "packages/google-ads/README.md",
-        "sha256": "953eddc0c1a2c8062dddec1498bc028b335c5ead647be947e2ab44ec73812b0b"
+        "sha256": "27be1d62012adca1d821453367abe4303112a1befe16397d657410cc5fbebbaf"
       },
       {
         "path": "packages/google-ads/scripts/live-smoke-options.mjs",
@@ -707,19 +511,31 @@
       },
       {
         "path": "packages/google-ads/scripts/live-smoke-options.test.mjs",
-        "sha256": "a9bbee59221c84f882c9d4cd4cf2c77421d60f8d8c91a2a89be734b5dfbd7d3e"
+        "sha256": "14ec9c4739b228c17b5d217aad5e2c7cc3b450021603a9e80725f06a6c35cbb0"
       },
       {
         "path": "packages/google-ads/scripts/live-smoke.mjs",
-        "sha256": "64039986bfb2a015dd3755610bf9a82fb57a197ea8568b6db779b8d48ca115fd"
+        "sha256": "cc944e969b39921d1f96930656c4bc2123d9cc39a976217b6a83493b3a32fce0"
+      },
+      {
+        "path": "packages/google-ads/scripts/vendor-v24-resource-fields.mjs",
+        "sha256": "640f15e6af5e1f18be61f35e0cbc9e33d66a8223bba3bcce4e32f662cd3939ea"
+      },
+      {
+        "path": "packages/google-ads/src/ad-connector-manifest.test.ts",
+        "sha256": "a8b86b0476e74c709e3809950aaf57ae2c1535bc838067cb474c63f09eb7a083"
+      },
+      {
+        "path": "packages/google-ads/src/ad-connector-manifest.ts",
+        "sha256": "56db30031c435885e5e0b28ee10d7840c9602cdbeb1fffe222b9581c754f6ec9"
       },
       {
         "path": "packages/google-ads/src/canary/index.test.ts",
-        "sha256": "44a70c5b18b15aeab12595f2a3d8bb4c0192d8bb5753374155743c05a924e8a8"
+        "sha256": "1815d34ae2d7f8902ca19609eba75552664dff27a404ebb4e1c4265e3402d31f"
       },
       {
         "path": "packages/google-ads/src/canary/index.ts",
-        "sha256": "cb0f2026ebfa94ed8773dcadfae9309a75aa253466de4f7ffab19c995eedc0db"
+        "sha256": "7b91c5636f9538b67afe300e6d8c7b7f1581c512fc55d77d360a7ebd10618ebc"
       },
       {
         "path": "packages/google-ads/src/canary/mutation.test.ts",
@@ -727,23 +543,59 @@
       },
       {
         "path": "packages/google-ads/src/canary/mutation.ts",
-        "sha256": "acba6ceb84b196b3db4ed9a07f8981a924d977447c2a3f5947526b2a9291a9b0"
+        "sha256": "2b7524aff225f4fd18f78ea9cc6026fcff817c3008451481feaceecee437b818"
       },
       {
         "path": "packages/google-ads/src/cloudflare/index.ts",
         "sha256": "7430eb23206ab1595ee53a091a8ac9ff4f58ec42dce2012cc498d9edc9aebba6"
       },
       {
+        "path": "packages/google-ads/src/code-mode-performance-parity.test.ts",
+        "sha256": "7fb4af609f0203a0edda97f628625f8808c466f2be03d32fab83fb0f15f38b01"
+      },
+      {
+        "path": "packages/google-ads/src/code-mode-raw-search-reads.test.ts",
+        "sha256": "9c78e4029c9ef52cf68d5e29866790dae606ac5720dfd012ce95ab4fd1a2f4cc"
+      },
+      {
+        "path": "packages/google-ads/src/code-mode-reads.test.ts",
+        "sha256": "14796624da32748f7627413489c0d783b322646cee2379c737e043966c97f44a"
+      },
+      {
+        "path": "packages/google-ads/src/code-mode-reads.ts",
+        "sha256": "68e9e1e4bc018d2a25ea174241e43ff2ae70c153a99e80a6602d3856b85da25b"
+      },
+      {
+        "path": "packages/google-ads/src/code-mode-writes.test.ts",
+        "sha256": "4e20760a320960f2ea2b86b5beffec6cbb9bec44540a5e35266e4eb2c1cd4d20"
+      },
+      {
+        "path": "packages/google-ads/src/code-mode-writes.ts",
+        "sha256": "2da90e9fb042f79f13388e98327a1c18f3ab146ed5d38717bc2eff822e17e931"
+      },
+      {
+        "path": "packages/google-ads/src/code-mode.test.ts",
+        "sha256": "38ae2ab11b8fea78e5056dfde66723bfb9200b14bc9f64bed454a7c8571aa850"
+      },
+      {
+        "path": "packages/google-ads/src/code-mode.ts",
+        "sha256": "aea884dae0b2ca6d2315e54a2841f3ec9508fc8ebfb9aca750ad22f2cbd9bded"
+      },
+      {
         "path": "packages/google-ads/src/compliance/compliance.test.ts",
-        "sha256": "170a48e887b8c89cb19d771a0f6e8dbb38bf9aac558a08618f5eb6e7567c9e6d"
+        "sha256": "a2d64bdd61bda85858382caf9b1d57757d2032117cc3facd7b7f230e1c937df9"
       },
       {
         "path": "packages/google-ads/src/compliance/index.ts",
-        "sha256": "ae0bf471453989ebd790c8ffa8b6e74f48f163bc17449afc32c598649b353500"
+        "sha256": "0f456e430488b1779509f06490fc3a8661f52ce2f375f65e66d04c0e244e5498"
       },
       {
         "path": "packages/google-ads/src/connector-safety.test.ts",
-        "sha256": "d2987512cf7a4cff815e00d3affc694b77b050ddab36a120dc068eefe03bbae9"
+        "sha256": "28dbea7a5ab4bd3255079fe5ae29cc5ef5ffce78b8ca8b5964d367f15d7c44b5"
+      },
+      {
+        "path": "packages/google-ads/src/conversion-tracking-plan-operations.ts",
+        "sha256": "9558b72f5ca6df273467954b0db63d573e9023b9f0576de8187a79cb0872c75e"
       },
       {
         "path": "packages/google-ads/src/core/index.ts",
@@ -751,31 +603,83 @@
       },
       {
         "path": "packages/google-ads/src/deploy/parse-brief.ts",
-        "sha256": "fe883c27cb221fddd9ba3c9091812dd6cf78791297b06f143520a743218dbe3f"
+        "sha256": "99ba95dddaaebea00ef2da79c6188860fdec5c6a3020e7d8f9f1442f0b9692e6"
       },
       {
         "path": "packages/google-ads/src/deploy/types.ts",
-        "sha256": "8b14a69a0fb89e684136f2762daae8a10aa3829a28955a0aef7f0da2a47fa4cf"
+        "sha256": "0f20b2ad3943df3e483d75edbe4cc4199953648d9d35c65cd35ec8a0e1ec46b1"
       },
       {
         "path": "packages/google-ads/src/deploy/validate-brief.ts",
-        "sha256": "d8216df3947c6968ba286b02ae5137a1eff227e1ec46b2c1c6519f71044ead64"
+        "sha256": "66fcb5fd446cfbf450ce947b9e95662049bdaf9f7a2cb0846d97559359c3fbfe"
+      },
+      {
+        "path": "packages/google-ads/src/environment.test.ts",
+        "sha256": "20e58169aa1f913fcf04494d109921a94440609e138f85c5a093bea0904e0cb6"
+      },
+      {
+        "path": "packages/google-ads/src/environment.ts",
+        "sha256": "3e895e7bf78cb0f0d298344b8584be65eff6fd21c5f648b5938989cf8cb0d7e2"
+      },
+      {
+        "path": "packages/google-ads/src/fixtures/ad-connector/account.json",
+        "sha256": "71f7d30200f70fd6ce2777aa918d0f7bf447cc7d3b3a6030072aaa6275612bc7"
       },
       {
         "path": "packages/google-ads/src/gaql-where-select.contract.test.ts",
-        "sha256": "643803c8d629c4dcf08a1dd8bb6a4fb52dd6b145f033e53fde2bf5221ac50583"
+        "sha256": "a57b2bda684aa99cf87e6d3e2cf8f2e7e6fdc96d4c92f3e4809f225744691625"
       },
       {
         "path": "packages/google-ads/src/import-boundary.test.ts",
-        "sha256": "6275b455223eafbfcc5298a127a5380bd4d68b7f927414129451c49e88749431"
+        "sha256": "0c8d4b38a11138afe85dff7d3e379fc4ddc8a3a86b3ef6d3fd5dee558a02bd68"
       },
       {
         "path": "packages/google-ads/src/index.ts",
-        "sha256": "75e6c8fe626f8aaba8627056c42452664d99d88c06ba0a073f24697dc102635b"
+        "sha256": "c3dcf8cea49e3f320f05dee34f2e03dafdec53b69c85a8fa466c7cb6a6507aa3"
+      },
+      {
+        "path": "packages/google-ads/src/internal/code-mode-errors.ts",
+        "sha256": "142b60601bfe7f7cc94b6c1b144cc1afbdef0349273c4dca5cd512b8b314d37b"
+      },
+      {
+        "path": "packages/google-ads/src/internal/code-mode-input.ts",
+        "sha256": "b0e1bc70ec7f8868ae22977d2cbdaff5c773b820e8b9b6336b6bb8a0825440fd"
+      },
+      {
+        "path": "packages/google-ads/src/internal/code-mode-readback.test.ts",
+        "sha256": "c595496fa91bdd07c05259ab77e51ac0e92bce976bbb903de50be85dfa56bab5"
+      },
+      {
+        "path": "packages/google-ads/src/internal/code-mode-readback.ts",
+        "sha256": "176fcb1a7d6c62579cc6fe744cc31d15086754a7f9084be78fab5bea9bb6b3c9"
+      },
+      {
+        "path": "packages/google-ads/src/internal/input-error.ts",
+        "sha256": "b0e07e6333eb2465342b163849898a7a14d5099ef5dc6c6ddf4967fadd5c5317"
+      },
+      {
+        "path": "packages/google-ads/src/internal/resource-name-positions.ts",
+        "sha256": "691cface1de84ae3dbb87f79daed489bb57d82e18664ddea4b795d67727e4799"
+      },
+      {
+        "path": "packages/google-ads/src/internal/v24-resource-name-fields.json",
+        "sha256": "4919aa66fa56950e0631a8f2d69c0ab5322ee32e98c4429f5853bcb575dd3bee"
+      },
+      {
+        "path": "packages/google-ads/src/manifest.ts",
+        "sha256": "959518168f55fbdd2b35d0cb17ee55d234b011047910e9b2b0c568c3202da590"
       },
       {
         "path": "packages/google-ads/src/mutation-canary.ts",
         "sha256": "34989a14ca04fd819bd4ce0ce62230afee71cdbd523e6c0ca433c40aa7dc7dd3"
+      },
+      {
+        "path": "packages/google-ads/src/mutation-plan.test.ts",
+        "sha256": "ca3b91004957715d914cb0307797c84cb4a29406276bfcee6bfe3de2045ef168"
+      },
+      {
+        "path": "packages/google-ads/src/mutation-plan.ts",
+        "sha256": "dcb3baa86633e3dbb9e52afca93bed8fc881d9e50a4c5dbacc926a8f63b05035"
       },
       {
         "path": "packages/google-ads/src/oauth.test.ts",
@@ -783,7 +687,15 @@
       },
       {
         "path": "packages/google-ads/src/oauth.ts",
-        "sha256": "b84e877b73fa0fd71da10040773c7acf60310aa9e1ea2303469ad1db8671a65b"
+        "sha256": "da0be2f56028fd4b91e70826a4f0834f22f359141c82f5c1acd4863bae391d4e"
+      },
+      {
+        "path": "packages/google-ads/src/optimization/negative-keywords.test.ts",
+        "sha256": "f0f4a5d2aa124411a17e609d60633af414c2b0018195cad9101dfc3913eb4a1a"
+      },
+      {
+        "path": "packages/google-ads/src/optimization/negative-keywords.ts",
+        "sha256": "5faff91bdaad564d8819ce12d36cfa10e1891faad51a146e5f69a98da0ffd1ff"
       },
       {
         "path": "packages/google-ads/src/partial-failure.test.ts",
@@ -799,27 +711,35 @@
       },
       {
         "path": "packages/google-ads/src/reports/index.ts",
-        "sha256": "468ca9bd11dd591494d3973c0dd5f9d4aeda90d7369468e4561a4d2dbc064466"
+        "sha256": "78a20d323575035cac9232837ad1fad9bc412fdd9ca00c486a3bb06d4c7ef8ce"
       },
       {
         "path": "packages/google-ads/src/reports/reports-normalization.test.ts",
-        "sha256": "40c5034d6a3e799f13f5be0cd988c11079a96641438698f3742e21d2c33de4b6"
+        "sha256": "a4f09e5ed5a2edcd3a22d6008a8ba1b0ffdb86a58b1cc8c1b73984ba5a451762"
+      },
+      {
+        "path": "packages/google-ads/src/reports/search-campaign-inventory.test.ts",
+        "sha256": "c27d90c47cf4eb8f20fa1c8123ca38c0c52dd2355d28d4e81447ca5be20050f3"
+      },
+      {
+        "path": "packages/google-ads/src/reports/search-optimization-evidence.test.ts",
+        "sha256": "01f753cdfc4e76f197dd648db117ec579e9f9fdfde2c6b94db1bb0663840424c"
       },
       {
         "path": "packages/google-ads/src/research/index.ts",
-        "sha256": "55e557f2cc3cf926935617658f38072b78678e3e4bd9a5b3ac3276bd8e18ee38"
+        "sha256": "6658e43eebbd3bc5a7f36907b9efe2ffe7fab99771d0942b7d281690e8783d0b"
       },
       {
         "path": "packages/google-ads/src/research/research.test.ts",
-        "sha256": "ec99e97bf9eded970a684d82b421a6ce7e0d1ca9eb0129d6d4231bf6b6010c2a"
+        "sha256": "c87726d53a3d0c5f0c4285703c34aa2e15e665454a1309f3d9296d6685fdcec1"
       },
       {
         "path": "packages/google-ads/src/resolvers/index.ts",
-        "sha256": "d35646221019d68c51e8688c20317bf44e7c84be619ecf5f1a9df6bb2aed393b"
+        "sha256": "d766cc56636a75f94fb08c80c9ae54821817f19a42e5afd6d393e522d28e2118"
       },
       {
         "path": "packages/google-ads/src/resolvers/resolvers.test.ts",
-        "sha256": "d3e5d2d0eb3235823b33771bea7d463a25f311c25e48990ecb85500453062a00"
+        "sha256": "d5f5491f21af961b9f26fd674ad159d7e2ebdad220efad19546db6c27e565459"
       },
       {
         "path": "packages/google-ads/src/rest/google-ads-contract-error.ts",
@@ -827,23 +747,43 @@
       },
       {
         "path": "packages/google-ads/src/rest/index.ts",
-        "sha256": "88acd3053d4686cefa59fdd7d99db8aa683674898f6de79aae21a4aab78725cc"
+        "sha256": "228a3d8c57f9a9ae7e31085496f4b19fe05faddb6fec88c759f6f14ca553cae4"
+      },
+      {
+        "path": "packages/google-ads/src/rest/provider-version.ts",
+        "sha256": "d2cc6dc23c593dbb64672db665a338624e84f4fe3084be4640daefc42790e44c"
+      },
+      {
+        "path": "packages/google-ads/src/rest/read-retry.test.ts",
+        "sha256": "6f27358f956de07121e4b6f8bd45bc68a3727a7028b2f00a6b7234a05b119a22"
+      },
+      {
+        "path": "packages/google-ads/src/rest/read-retry.ts",
+        "sha256": "cb789e18bc509add7b6bffe5d17750b354e523efc9b3ca9895761155d47c61f3"
       },
       {
         "path": "packages/google-ads/src/rest/rest-goldens.test.ts",
-        "sha256": "c9b246ef0da4fd50c79b76724c4a20a526d3dbaab60703c59ccf846173a3bd55"
+        "sha256": "549f3ff3d2a0944a7ea4bf97cf299ff563070561c00124d14fa3944bcc57c46a"
+      },
+      {
+        "path": "packages/google-ads/src/service-account.test.ts",
+        "sha256": "c7c906119e7a39dd20cb675c2213929855bc6175957538c09a39c5290f3730a1"
+      },
+      {
+        "path": "packages/google-ads/src/service-account.ts",
+        "sha256": "9f294fbe1ade90f6b83718cfaca1900c936df8cc49fc2ef34ead9f553b8fa16f"
       },
       {
         "path": "packages/google-ads/src/workflow-exports.contract.test.ts",
-        "sha256": "782d69e2c8bb2cc70bff66514935a782c518e2e943eafa5464ae455bc8161dab"
+        "sha256": "2d828edce38e28155e594da3713882ccf1672b9f79a3f9432742e1435e0a304a"
       },
       {
         "path": "packages/google-ads/src/workflows/add-ad-groups.test.ts",
-        "sha256": "e23d196b89430b039a811e832fa11021f0d2ec2393d2f91d8ce23025c7758b0d"
+        "sha256": "445e659cf8a6f97887d2860f530d67c7bfeb08ca2784a9c31678e6333ea017ea"
       },
       {
         "path": "packages/google-ads/src/workflows/add-ad-groups.ts",
-        "sha256": "c10e19297f38f38faf2f54e25a3dd2afd09a641bc5a3c891ca38af876ef99b40"
+        "sha256": "6a32975babcc668dce54d37f51e69bd785f0e53829f91ae276723b2cff291c4e"
       },
       {
         "path": "packages/google-ads/src/workflows/add-keywords.test.ts",
@@ -902,12 +842,28 @@
         "sha256": "80f3bef23afcee3aa2a30a60e98441719db00107a6a077d64a925b821a50d90e"
       },
       {
+        "path": "packages/google-ads/src/workflows/conversion-action-create.test.ts",
+        "sha256": "3a0f42bef54b32de9942adc2ef8a275d3da33808cdd599daae38fdbb045a7653"
+      },
+      {
+        "path": "packages/google-ads/src/workflows/conversion-follow-ups.ts",
+        "sha256": "c18b70678fc579877f3392b8dcde3ac14ab6a870cd9e0bf622e6c836e64f4f92"
+      },
+      {
         "path": "packages/google-ads/src/workflows/conversion-goals.test.ts",
-        "sha256": "2c864752325d36c58245b1f4e02c07fe5c72731116426ec3baa8b36947339f8e"
+        "sha256": "51d883d4cd6ad628cf9e1fd2d284108484d82a9df12092e1ee13583f30675ea7"
       },
       {
         "path": "packages/google-ads/src/workflows/conversion-goals.ts",
-        "sha256": "b05d5d539830376abd69d892962296d6cd5ae33066257dff0bb832446fa566f2"
+        "sha256": "8511be411ba0557002d57a04a1b0a2f371964eb7538d804957c911675bcd66cb"
+      },
+      {
+        "path": "packages/google-ads/src/workflows/conversion-tracking-mutations.test.ts",
+        "sha256": "60dfea6cd4b4c600a575792d6f530829aabdc948f74a6cfa74d9240677cff3d0"
+      },
+      {
+        "path": "packages/google-ads/src/workflows/conversion-tracking-mutations.ts",
+        "sha256": "ac959b44e3504082665c6616a629af7cad08963f32695a89608eca8097e63aa1"
       },
       {
         "path": "packages/google-ads/src/workflows/create-campaign-experiment.test.ts",
@@ -919,19 +875,19 @@
       },
       {
         "path": "packages/google-ads/src/workflows/deploy-campaign.test.ts",
-        "sha256": "b6ba72b18c32de33b7bc5110a0b9c86e8449c66952e6d0b3944ce4ac2a62d786"
+        "sha256": "07bf684d3f511b3d7d1ace6e9af227dc2ac7dfdfbb8ec1afc4ed95c76d6fe4a5"
       },
       {
         "path": "packages/google-ads/src/workflows/deploy-campaign.ts",
-        "sha256": "043be73c599d1e4bdc0768e95e7283776a473bfa5e72a41470571a580b5904c5"
+        "sha256": "d5924bfc1e2e21bf6a4156b077a60c726235c8621c978b771fe280c411648412"
       },
       {
         "path": "packages/google-ads/src/workflows/negative-keywords.test.ts",
-        "sha256": "9ec951b2619a0e778786a7261ba6e13d876c20c0d8b7c8d3759914fee705d60c"
+        "sha256": "358edc61d71923a92188b5f6d10b9ec4be183d195d5db05543a47a0a16918593"
       },
       {
         "path": "packages/google-ads/src/workflows/negative-keywords.ts",
-        "sha256": "8ecdb66c84766070565d1ddf567b67185b82631071a62e64862332fbbc20e63f"
+        "sha256": "dc1bffbd7baed4eeb1b4f74bd701491e7c2001e45786d5627252d9aa73ad5261"
       },
       {
         "path": "packages/google-ads/src/workflows/pause-ad-groups.test.ts",
@@ -959,11 +915,19 @@
       },
       {
         "path": "packages/google-ads/src/workflows/recommendations.test.ts",
-        "sha256": "3e9d299cea5e022786ee529c69849e4e39cd7e2f9cecf96713d34336745f2a9f"
+        "sha256": "2518f66efd6f1d92dc500f70bae99f1eea68dc1ec3a12545f761d811a3f245f7"
       },
       {
         "path": "packages/google-ads/src/workflows/recommendations.ts",
-        "sha256": "92d9c12174b8da15f9c599b64ab11fa59abff4ed92faeaef3ce29cfadf6b8243"
+        "sha256": "65bfb633808c8a6b044be9d04fe18e25af3a9dde1e621dd1d4ca051811debb7e"
+      },
+      {
+        "path": "packages/google-ads/src/workflows/remove-campaigns.test.ts",
+        "sha256": "e4fb30bae891a3efe78e9a5668283099c023fbfab2c3eafea8c99c84d8f898d2"
+      },
+      {
+        "path": "packages/google-ads/src/workflows/remove-campaigns.ts",
+        "sha256": "529969e3ee16feeffbbd80e5a1b64dfdac9c73a7969c519c27ad2a15b6876847"
       },
       {
         "path": "packages/google-ads/src/workflows/remove-keywords.test.ts",
@@ -988,6 +952,14 @@
       {
         "path": "packages/google-ads/src/workflows/set-campaign-max-cpc.ts",
         "sha256": "f682a6b56fe43cf9ba615d8b779d3efcec526a3ffae96ec346efd3d5d8ddd758"
+      },
+      {
+        "path": "packages/google-ads/src/workflows/set-campaign-status.test.ts",
+        "sha256": "9a384cba660c90e714b48d09ffe20897d42e7fff5b11e83a88c4f2a60e989ca6"
+      },
+      {
+        "path": "packages/google-ads/src/workflows/set-campaign-status.ts",
+        "sha256": "cd4f1d63e9123d000a7b6605904f713b2537d6e8be0aba1a07b019e620f2d32a"
       },
       {
         "path": "packages/google-ads/src/workflows/shared-set-negative-keywords.test.ts",
@@ -1018,12 +990,20 @@
         "sha256": "3e4eeebc07b37615382b4d5845e05a9fbb3dc02265466f2935fedc8cab68a0d8"
       },
       {
+        "path": "packages/google-ads/src/workflows/update-ad-groups.test.ts",
+        "sha256": "1ba9f4c16dc3b69af1a5ee4fb13c2aee5b2d99b375c495901008a849b9434f91"
+      },
+      {
+        "path": "packages/google-ads/src/workflows/update-ad-groups.ts",
+        "sha256": "5fb8585648ef249be7b5945ced3de045d582820b1a6b81005f99ce8fb42fd3ca"
+      },
+      {
         "path": "packages/google-ads/src/workflows/update-campaign-bidding.test.ts",
-        "sha256": "01e4b24eb88e993b43a3eac70ff2c077bd65c63fddd55879cdc15c34fbbf017e"
+        "sha256": "ec5e8326ff431f7e1c551264b28078dc5b708dedef493903a9190ca034a5e42e"
       },
       {
         "path": "packages/google-ads/src/workflows/update-campaign-bidding.ts",
-        "sha256": "e801f59ec4edff7b644a200a6052771dcf5095cfcee3891b43bc9daceb0538a6"
+        "sha256": "f411ed70adbe830452b6ebd8b7ffb6786c9356cdf6827b6bdea4e0a97aafec97"
       },
       {
         "path": "packages/google-ads/src/workflows/update-campaign-budget.test.ts",
@@ -1050,12 +1030,28 @@
         "sha256": "97b265e7d75b6bd222f882bf2556ad6060dc046fdeaf1dd99b1b6acf57b32b69"
       },
       {
+        "path": "packages/google-ads/src/workflows/validate-search-optimization.test.ts",
+        "sha256": "739eeee65dbd39e18ceaa90e2de3d30025ee539b20aea788a7689a287e2e54e0"
+      },
+      {
+        "path": "packages/google-ads/src/workflows/validate-search-optimization.ts",
+        "sha256": "e2bf7499723ba66f2166915567f1f9bcc0776d7ffcfca7ac62ddf8eeb07f6553"
+      },
+      {
+        "path": "packages/google-ads/src/write-readiness.test.ts",
+        "sha256": "e9b7781a8229de45f8e6d4e8abdbca4119a838daa11f84f3d1e8c533ec43a989"
+      },
+      {
+        "path": "packages/google-ads/src/write-readiness.ts",
+        "sha256": "b4dcd19b12de5fc1e4559bb31db1755f7542037968b81029765680fe3ca073cf"
+      },
+      {
         "path": "packages/google-ads/tsconfig.json",
         "sha256": "b7b787acd4b3842bfe410316b5a84df703cf7f00cb710201f4e54150a833e2f3"
       },
       {
         "path": "packages/google-ads/tsdown.config.ts",
-        "sha256": "ef3b60ac190c6ace5360cbd5b5e89a433c550971897d85ab775979a70d1dc0a7"
+        "sha256": "bb2247c2a2076873a9fff269a6bf2b589f46182ea2fd4f952601b19965f81483"
       },
       {
         "path": "packages/google-ads/vitest.config.ts",
@@ -1071,7 +1067,7 @@
       },
       {
         "path": "packages/linkedin-ads/package.json",
-        "sha256": "b44ee355d628b5fb9f1e695ffd33441dbe114e70246b8b7b75e7b515ba4c888c"
+        "sha256": "55649c3a619ca61d398f8d7b74a50046b121897347e79db35470b9c70f5bc467"
       },
       {
         "path": "packages/linkedin-ads/product.json",
@@ -1079,7 +1075,7 @@
       },
       {
         "path": "packages/linkedin-ads/README.md",
-        "sha256": "531b37bf0534e520041366446a63d9332fcc33963c516c074b88c6b11592ae7c"
+        "sha256": "f0ea5ba4086fe0a15631ae2bfd6c7c5aae0a4a4599f7e4cc4adb32de35f5bef0"
       },
       {
         "path": "packages/linkedin-ads/scripts/live-smoke.mjs",
@@ -1087,27 +1083,59 @@
       },
       {
         "path": "packages/linkedin-ads/src/accounts.test.ts",
-        "sha256": "201f0eeaeceaf5f3a4267391e416d4616a24376c0648efd6797a5fd175917a71"
+        "sha256": "572a4a47c2b54bffaa14f61ab48e496adf8498dbaf330972d3831797b1218868"
       },
       {
         "path": "packages/linkedin-ads/src/accounts.ts",
         "sha256": "65a8a4b1885458d5e62da69170c06dc27f1c83007faeb95d0a275ca5f6ebf0bd"
       },
       {
+        "path": "packages/linkedin-ads/src/ad-connector-manifest.test.ts",
+        "sha256": "3ad6f07c88899040fb75aa720f1a3d3350175ceaa6d553af589be16487288e86"
+      },
+      {
         "path": "packages/linkedin-ads/src/campaigns.test.ts",
-        "sha256": "df8ab05cdf220db34471c2469f5d765f1b74b5d7cb2d1295c92fc9cfbab83c75"
+        "sha256": "59eab8678b15c8b9b81c826d4370b6335142579f8eea8bffe72e22a8899da728"
       },
       {
         "path": "packages/linkedin-ads/src/campaigns.ts",
         "sha256": "ff67f359bfbe21d1bb842714aaae87c8f1f502a1007d37a4ee7fecd9b6d9c6d3"
       },
       {
+        "path": "packages/linkedin-ads/src/capability-floor-corrections.test.ts",
+        "sha256": "5e49c250f71c469db062a4d0659633b47a2ead53a55cc3eab7c2accce6333e0a"
+      },
+      {
+        "path": "packages/linkedin-ads/src/capability-floor.test.ts",
+        "sha256": "5a1638146c6025b9815f308821b9cc1e048e8799efbb2fcf6d2e31bd4d3531f6"
+      },
+      {
+        "path": "packages/linkedin-ads/src/code-mode-organization-posts.test.ts",
+        "sha256": "1517decc595653e05393e0e364b2509af7836e3c27d4f61d59b11079a65cb24a"
+      },
+      {
+        "path": "packages/linkedin-ads/src/code-mode-writes.test.ts",
+        "sha256": "a0957f57699321701720b233f04978f7c1993f6d791984f981d0eb7f15b0f95b"
+      },
+      {
+        "path": "packages/linkedin-ads/src/code-mode.test.ts",
+        "sha256": "e97040bb6e0ecc90a6f785dd6f5e7f34df7b43f08d57402e72249f661bc118cc"
+      },
+      {
+        "path": "packages/linkedin-ads/src/code-mode.ts",
+        "sha256": "b53677666b5d397ac952cbfe19ba1fc26b82a216e2e13493cdb2be47ca58ea63"
+      },
+      {
         "path": "packages/linkedin-ads/src/connector-safety.test.ts",
-        "sha256": "cb92c8ac10616379fd08c1e934162d03e487ef74cd4bb8841e3565fd959c0071"
+        "sha256": "18f5c7ce8fe16bf7e7e8a91c082774b9a7c65c5b5d077919b189087b5f7fd2ad"
+      },
+      {
+        "path": "packages/linkedin-ads/src/conversion-events.ts",
+        "sha256": "e8f6f34705894074c18873f52eb4344f2d5be0b741b3a8807e08df974307f46e"
       },
       {
         "path": "packages/linkedin-ads/src/conversions.test.ts",
-        "sha256": "4e9816df12fde8a89dfb51b46543f3dd8e21c7f068ec62802f219c1be943f283"
+        "sha256": "f4b9ca4d8ee9d40ba508df382f0d39c8a2a35f27d2fd4db8678af935a4fdef11"
       },
       {
         "path": "packages/linkedin-ads/src/conversions.ts",
@@ -1127,31 +1155,91 @@
       },
       {
         "path": "packages/linkedin-ads/src/deployment.ts",
-        "sha256": "dc377898c6daecf2b3613f6a2953f0565626df4443cd97a88b02952f12f8017f"
+        "sha256": "391e5bfc8689409d57dad6bf831355981a187b910328450a83d0aafb6adcc8d5"
+      },
+      {
+        "path": "packages/linkedin-ads/src/fixtures/ad-connector/account.json",
+        "sha256": "fb27bdc7be3fddc7560decf1863126189216f8581dcf7f79b540ebf5547e3152"
+      },
+      {
+        "path": "packages/linkedin-ads/src/follow-up-capabilities.test.ts",
+        "sha256": "7486e29682e4a30fb509ae294916b61b50493a70d1f9654562bc262b6825906e"
+      },
+      {
+        "path": "packages/linkedin-ads/src/guarded-lifecycle.ts",
+        "sha256": "8fdd6e5e5b694dcc4ce0020aceb0719250fe6c5d0c3061e261074f5d5a056926"
       },
       {
         "path": "packages/linkedin-ads/src/import-boundary.test.ts",
-        "sha256": "4be0a312293b8cddbd4a6cf93a9eb3fb61369f4a53487b500dab72d2a98201b0"
+        "sha256": "f1dcbd45ff34b13000fad23135f9e7b67fa1213b84c11910244d035e86c430c6"
       },
       {
         "path": "packages/linkedin-ads/src/index.ts",
-        "sha256": "90e227365b84f150a626c3181af93712811a08d8486e1a2a938dbb73282953d1"
+        "sha256": "6523e11445f1f4f2d08ba6f47846632734540244c70a5e65dca39a981c9b3225"
+      },
+      {
+        "path": "packages/linkedin-ads/src/internal/ad-connector-manifest.ts",
+        "sha256": "03a8d0c9a8cc4447ef0e7d58b5a0bbcbea543b5e14759ba4b114ff7c28efc0ce"
       },
       {
         "path": "packages/linkedin-ads/src/internal/brief-deployment.ts",
         "sha256": "d4fbd5776dd67042f64888c618540d3274305b77d982263832757d497eacc3fc"
       },
       {
+        "path": "packages/linkedin-ads/src/internal/code-mode-errors.ts",
+        "sha256": "0474f2e12d8696150f3f7c7cceed8671db7dfe061126bf665dee3dd67e3c4fba"
+      },
+      {
+        "path": "packages/linkedin-ads/src/internal/code-mode-facets.ts",
+        "sha256": "fd14f0651ff1bdc19529512fa6261790873e490ba572af7af3845b935eeb9f6e"
+      },
+      {
+        "path": "packages/linkedin-ads/src/internal/code-mode-geos.test.ts",
+        "sha256": "6a04cff025cc1543168c8ae5723a1211780f0c7043c8a63ad84eb76d69d71798"
+      },
+      {
+        "path": "packages/linkedin-ads/src/internal/code-mode-geos.ts",
+        "sha256": "638c1dfe0ae1a75ad2139fecc3a2c325be1ab930c841884adfc466fd9ba9cd78"
+      },
+      {
+        "path": "packages/linkedin-ads/src/internal/code-mode-input.ts",
+        "sha256": "7e04f2e2af30220578d4a34e2c7f567e5f06371430ed52ebbc203556247af312"
+      },
+      {
+        "path": "packages/linkedin-ads/src/internal/code-mode-readback.test.ts",
+        "sha256": "9f2ed74067a04da5bec2f58812f466921c5218201038ae0d7a1d7375fc0467bc"
+      },
+      {
+        "path": "packages/linkedin-ads/src/internal/code-mode-readback.ts",
+        "sha256": "8fa00a8145dd908b1c4abc4124636c50f40da81a354960db641a2441785e686c"
+      },
+      {
+        "path": "packages/linkedin-ads/src/internal/code-mode-redaction.ts",
+        "sha256": "3b3f95bc908784b789b37f29c9a97e77949f76c885995b569250264f21eaffd0"
+      },
+      {
+        "path": "packages/linkedin-ads/src/internal/code-mode-targeting-read.ts",
+        "sha256": "237afc1e2d5e0a87741c16ed40632785f36ed97c30a015c7e68a3a758e0546c3"
+      },
+      {
+        "path": "packages/linkedin-ads/src/internal/linkedin-activation-error.ts",
+        "sha256": "bedf473c41950a6c6e9118662d395f8c8b18b68ee6a0c9761324c24de71c1ce0"
+      },
+      {
         "path": "packages/linkedin-ads/src/internal/linkedin-ads-api-error.ts",
-        "sha256": "ea14ec4c972a9d591b7e6cb3aaa016ceb53c7da700149b097a12d97a49788cdc"
+        "sha256": "bb26f38787b3a6759ae659f98dc8c786a8051ed6c856099482a40ccb0a2552dc"
       },
       {
         "path": "packages/linkedin-ads/src/internal/linkedin-ads-client.ts",
-        "sha256": "2e5f938852c4c7dbcf1cf37d9c04e9938525892e1b4c88610d77cdcdfa596d2d"
+        "sha256": "91537cd97a7ad322d29b9ca5137200811922736011efa00e77d8f157d5198a2d"
       },
       {
         "path": "packages/linkedin-ads/src/internal/linkedin-allocation-guardrail-error.ts",
         "sha256": "26889fd4975143f289503bf8255c463fbb89ba7e61ab4246c3b24bb4a9088a4f"
+      },
+      {
+        "path": "packages/linkedin-ads/src/internal/linkedin-analytics-field-error.ts",
+        "sha256": "5fff01deaab2b85dee0c44416cc101d8d6e8dbd9f0a41cb7cd1e7cf1640949df"
       },
       {
         "path": "packages/linkedin-ads/src/internal/optimization.ts",
@@ -1159,15 +1247,39 @@
       },
       {
         "path": "packages/linkedin-ads/src/internal/read-canary.ts",
-        "sha256": "c825cd9b37774fd888f09ccdceff02ece460404afc0ace37f514f0f481629163"
+        "sha256": "889ea01b5e4a70674abc8ad5992b4c64e408a6323f3254789c2d80c3d9b679f7"
       },
       {
         "path": "packages/linkedin-ads/src/internal/types.ts",
-        "sha256": "a90dccadfcb89cfe2b8f6c112832db4537527d50aaeaecdeb6a6f55f2b52d1ca"
+        "sha256": "070d1a4ea52890271bc6a353ebc7ac7d46758616a8dbbd08f4cc4766d54d40f1"
+      },
+      {
+        "path": "packages/linkedin-ads/src/internal/write-readiness.ts",
+        "sha256": "e98ef82522a77d94a35b1da797db4471f34e8ed9727b58b3285288e45265ead4"
+      },
+      {
+        "path": "packages/linkedin-ads/src/lead-backfill.ts",
+        "sha256": "cc30b07d71baa7ef779779aaaccc4ae45c3a557b3936a6fdf339fa400ad12d10"
+      },
+      {
+        "path": "packages/linkedin-ads/src/lead-sync.ts",
+        "sha256": "953c66ba955064e699656cdcc4ec511d285cd4e847e738f604974989d2584ba2"
+      },
+      {
+        "path": "packages/linkedin-ads/src/lifecycle.ts",
+        "sha256": "ad18656489d87cff58ab41511c67bffae57a297bcc7a203d4a07f7f9930917a5"
       },
       {
         "path": "packages/linkedin-ads/src/linkedin-ads-client.test.ts",
-        "sha256": "0d9dabb9243305fe896035998a8473daad606166166e61a0878c75da4f7e2205"
+        "sha256": "6d8fd807161ab96026547393175b10d6501b3de80a934a380ff015a0ac1102a8"
+      },
+      {
+        "path": "packages/linkedin-ads/src/manifest.ts",
+        "sha256": "1563c9c0795d0b1e537512010c22c8695380e2e2b04dc2f08b0c3b721ac8c447"
+      },
+      {
+        "path": "packages/linkedin-ads/src/normalized-reporting.ts",
+        "sha256": "8ff8ed0da55f838d961a94a4312b37309a8a14362cb7f5481238f870360e3b0c"
       },
       {
         "path": "packages/linkedin-ads/src/optimization.test.ts",
@@ -1175,23 +1287,39 @@
       },
       {
         "path": "packages/linkedin-ads/src/read-canary.test.ts",
-        "sha256": "4a5edc23d82fcab511b57d336da83c8c783a83a79a81ab399f2a7606482c98d5"
+        "sha256": "02e49b843597cfd6f94eb58489d421ab36094ce700c77cabbb154d31dec48a99"
       },
       {
         "path": "packages/linkedin-ads/src/reporting.test.ts",
-        "sha256": "470271fd6e00070ef012cf3e5d6784de8bc05cc3799a2f7bb67744435202c339"
+        "sha256": "128f3c7a673d76a3a73e15fa5d56bff6e43630e8ced2de858e516a4885d643c7"
       },
       {
         "path": "packages/linkedin-ads/src/reporting.ts",
-        "sha256": "b7f42d094d06bdb27ee2f7cc18924a4663d8deaf320514dad71bd2cddaf6b05e"
+        "sha256": "4852b2d70578b6d9e8037ff78a9aa57c9ceb342e941205bd7ee4068716d53a23"
       },
       {
         "path": "packages/linkedin-ads/src/targeting.test.ts",
-        "sha256": "46dd46d15b3355b79944c08bf392f0ec83402286e1177a38c2e53d5d4b21af5a"
+        "sha256": "b09888179401125c7bafd34f6d500d6371d3dcaf7c6d7a711919f3fbda85ccab"
       },
       {
         "path": "packages/linkedin-ads/src/targeting.ts",
         "sha256": "4213fba5f0b5da3c1dd77054cbc6b19c082276832d28e083093e46c27b60d362"
+      },
+      {
+        "path": "packages/linkedin-ads/src/website-visit-add-ads.test.ts",
+        "sha256": "dfb252b4156b524e84fd233ecacb81fdb59b0301ee9bbc656b4593a8c7e0fc70"
+      },
+      {
+        "path": "packages/linkedin-ads/src/website-visit.test.ts",
+        "sha256": "3ff5f726f343c59997795941703224e114349fc800ad91de5e881f26f6c85aa1"
+      },
+      {
+        "path": "packages/linkedin-ads/src/website-visit.ts",
+        "sha256": "9c113b12a876b6a77bef6b513cc26fef06a705f98f45ab3f0de1b55343e7b1be"
+      },
+      {
+        "path": "packages/linkedin-ads/src/write-readiness.test.ts",
+        "sha256": "287dee234c0dc0f643b008c697854b48013718b967673e978de263ca09a4e046"
       },
       {
         "path": "packages/linkedin-ads/tsconfig.json",
@@ -1199,23 +1327,1423 @@
       },
       {
         "path": "packages/linkedin-ads/tsdown.config.ts",
-        "sha256": "5ae04421260e26f62727b57ca55823b86ad0444bfee5d93c60e87afdacf15a4e"
+        "sha256": "a75eaf1c7a5a06affbd80d4553899951eb4f11b52713ee0c02ac3d0102887ec3"
       },
       {
         "path": "packages/linkedin-ads/vitest.config.ts",
         "sha256": "4f49d01f0120eff8b5bac0c9abc9bf6263c8da9834d288ff884c1e397436209f"
       },
       {
+        "path": "packages/marketing-sync/deploy/.gitignore",
+        "sha256": "16e2ce52dddd09b5c41a9852b47159d352b36c16b7fb94a12e3a851dc8a61d7e"
+      },
+      {
+        "path": "packages/marketing-sync/deploy/ads-sync.config.ts",
+        "sha256": "fb11f54d1686994a6c6a402e96d4096a0326cd0d642714a65dad87e119ab8b8e"
+      },
+      {
+        "path": "packages/marketing-sync/deploy/config/google-search-console-catalog.json",
+        "sha256": "3ead382a606b8f0809579849811c09835fdbb8f95896d620439d59dad67f6eff"
+      },
+      {
+        "path": "packages/marketing-sync/deploy/images/.dockerignore",
+        "sha256": "54f7c58de5dca40c0c509b3ea411826701783af84d1b7c41ad95666f63af4b5c"
+      },
+      {
+        "path": "packages/marketing-sync/deploy/images/airbyte-source-server.py",
+        "sha256": "808ed68f13d85fd84367d959a27c85c2c6164aaa0efd8b5f1b8b8afb2b1c4b56"
+      },
+      {
+        "path": "packages/marketing-sync/deploy/images/build-images.sh",
+        "sha256": "121640af56f21aeb62b7e0e085c95d35246a90e163876373ae6247e447a88e35"
+      },
+      {
+        "path": "packages/marketing-sync/deploy/images/Dockerfile",
+        "sha256": "ee19f58e55288db1699c0043b80e4ea8af2477b076461a48e2585200a97cc07f"
+      },
+      {
+        "path": "packages/marketing-sync/deploy/images/Dockerfile.gsc",
+        "sha256": "95b8336e901f01ab249a6bed77d6942a93f27a9e11b714b0ab63c29345a2d98f"
+      },
+      {
+        "path": "packages/marketing-sync/deploy/images/Dockerfile.gsc.access-token",
+        "sha256": "1a59b7fbf6ccd1e73da7a1dbba11f42cb178ab10522a80451890e80917a5537f"
+      },
+      {
+        "path": "packages/marketing-sync/deploy/images/Dockerfile.linkedin",
+        "sha256": "da1341d33c029561f0a995ffd73aaf7149050f7faf79a2ae51c9c53b10addbf5"
+      },
+      {
+        "path": "packages/marketing-sync/deploy/images/Dockerfile.linkedin.dockerignore",
+        "sha256": "eb696c8b1d53b8bf2c8f0ac0f9bc08807a4bce7c6e3a65f361824630ebd01636"
+      },
+      {
+        "path": "packages/marketing-sync/deploy/images/Dockerfile.meta",
+        "sha256": "c3bea374909f9c173025c81a23a0b0d95bcbee67bae7a2c269a01365eef02869"
+      },
+      {
+        "path": "packages/marketing-sync/deploy/images/Dockerfile.microsoft-ads",
+        "sha256": "601cda974c6e4d49d5cbecd954e023df1d05d2586ba460af0fc2deb2e67dbadb"
+      },
+      {
+        "path": "packages/marketing-sync/deploy/images/Dockerfile.microsoft-ads.dockerignore",
+        "sha256": "cf7c562c5292e7069e4fbac1f8aab65776d415e40a26e005b8d99abd163b7357"
+      },
+      {
+        "path": "packages/marketing-sync/deploy/images/Dockerfile.postgres",
+        "sha256": "57048f706e85f55a08cce8d6e9969587eb9029b863b2a8a4ab942e719a5be743"
+      },
+      {
+        "path": "packages/marketing-sync/deploy/images/Dockerfile.postgres.preprovisioned",
+        "sha256": "6c7787f257278c82fa852121968985443c69892a588423f1ad095899bd55ac5e"
+      },
+      {
+        "path": "packages/marketing-sync/deploy/images/Dockerfile.tiktok-ads",
+        "sha256": "ec4a690d32a9f2ce2391e335988b8839104459c03fc4d0fa8b5a8a5f833fddeb"
+      },
+      {
+        "path": "packages/marketing-sync/deploy/images/Dockerfile.tiktok-ads.dockerignore",
+        "sha256": "8757f82bafdd3fb791ffb20ee9e08fe9d126387976190d431ddb010a83493d6d"
+      },
+      {
+        "path": "packages/marketing-sync/deploy/images/images.test.ts",
+        "sha256": "a63a99c0d4bd101f7cf8ad3862c4b774ca6591424f0928f14429aabe42e77768"
+      },
+      {
+        "path": "packages/marketing-sync/deploy/images/patch-gsc-manifest-auth.py",
+        "sha256": "50708f882e62b6a21b45f8f80e9a5fd624004d0cc44480820d59243fb4a3fe4b"
+      },
+      {
+        "path": "packages/marketing-sync/deploy/images/patch-microsoft-ads-sandbox-hosts.py",
+        "sha256": "a0cc02b9c47d0083708bf2cb50fc15ff5da7e5c4f63beac087cf29546bfea614"
+      },
+      {
+        "path": "packages/marketing-sync/deploy/images/patch-postgres-preprovisioned-schema.py",
+        "sha256": "1aa5240ba49e8bccc0b27dee17488baef14a07e37b6ebf8f4ceb1c6a9623d45a"
+      },
+      {
+        "path": "packages/marketing-sync/deploy/images/pin-postgres-java-cacerts.sh",
+        "sha256": "f8b7ef9357c7b8715034c61f601821c76ff93cb21264f247393380d24bb0fc1d"
+      },
+      {
+        "path": "packages/marketing-sync/deploy/package.json",
+        "sha256": "7e295f1f775fc1f3648bdd9e13ba7f88f40955b95c0e181dbb3ac1daf31c25c0"
+      },
+      {
+        "path": "packages/marketing-sync/deploy/provider-set.ts",
+        "sha256": "38f6f613f6a50a7243ed3ec07c2aafa1077d5cdc6b22503ddc8b03da887042f3"
+      },
+      {
+        "path": "packages/marketing-sync/deploy/README.md",
+        "sha256": "0b9a0e04dd90a98e3eddd282d3a281fcb0cd86024bb5ec8002b6f930b862d1af"
+      },
+      {
+        "path": "packages/marketing-sync/deploy/scripts/check-public-imports.ts",
+        "sha256": "7e95113cf72e40cd8f4050505bef2742b4f664e414ad740cc848fcdf99ad6acb"
+      },
+      {
+        "path": "packages/marketing-sync/deploy/scripts/generate-deployment-files.test.ts",
+        "sha256": "6e5b3fd926256a5efcb7b84a1c9a454eeac24de1b4302c560bf845fb134aae3c"
+      },
+      {
+        "path": "packages/marketing-sync/deploy/scripts/generate-deployment-files.ts",
+        "sha256": "1034b9561fcb8a6b0d5517694106dc1dcf67ba43297faf98d5eeab8d7e23dd5b"
+      },
+      {
+        "path": "packages/marketing-sync/deploy/scripts/generated-spans.ts",
+        "sha256": "cf9a21347e5387e9ee0e0a7545db9e92a35f46997a77fc04d9af713e71c36d2d"
+      },
+      {
+        "path": "packages/marketing-sync/deploy/scripts/provider-admission.test.ts",
+        "sha256": "8869941cd42d3b4770618db69a44cf081ff29a38c68b197ed9596f31a7157d2d"
+      },
+      {
+        "path": "packages/marketing-sync/deploy/scripts/provider-admission.ts",
+        "sha256": "8b5ba974b634ac7e0ca7b5795cdfdd1a3d7b9cdcf08c3af8f4d90da38e3d648f"
+      },
+      {
+        "path": "packages/marketing-sync/deploy/src/airbyte-google-ads-source-container.ts",
+        "sha256": "221b6dddde003627790b48a2997161fce94961c12ceef3c790bceadaa302fed8"
+      },
+      {
+        "path": "packages/marketing-sync/deploy/src/airbyte-google-search-console-source-container.ts",
+        "sha256": "9e3162d0082f9ae6c4c6aaed296b0545794aba5a1946548df688c0e847f8a344"
+      },
+      {
+        "path": "packages/marketing-sync/deploy/src/airbyte-linkedin-ads-source-container.ts",
+        "sha256": "24284eaf993ede35c4d6426470dcf1aef37da29eed2c2729334edade3b17f002"
+      },
+      {
+        "path": "packages/marketing-sync/deploy/src/airbyte-meta-ads-source-container.ts",
+        "sha256": "1ed64c3a8257c0c583c11c6cc674031ae6dedc373284524734f5401846e6a2f3"
+      },
+      {
+        "path": "packages/marketing-sync/deploy/src/airbyte-microsoft-ads-source-container.ts",
+        "sha256": "5e79085b83f33caf199ce60dd330a75480bcf526e37c6ec550ca64a833eeee44"
+      },
+      {
+        "path": "packages/marketing-sync/deploy/src/airbyte-postgres-destination-container.ts",
+        "sha256": "dd0b4ea8026e64a4517b68da60c31589e44721fffa870fc7f00f4f516b0fa26d"
+      },
+      {
+        "path": "packages/marketing-sync/deploy/src/airbyte-tiktok-ads-source-container.ts",
+        "sha256": "e0edefc213bcdec2685c620dd1e62c35374c22f419def458da3b8e84f8ae9e29"
+      },
+      {
+        "path": "packages/marketing-sync/deploy/src/connection-set.test.ts",
+        "sha256": "50ea426cb5b870fd7c8c786b6770a5d526eb1e68078dee5b446df3d38d97506f"
+      },
+      {
+        "path": "packages/marketing-sync/deploy/src/connection-set.ts",
+        "sha256": "d92643da91a8e13207d42576d5876664ac2bb133da9936d9c2cbab86ebfea5c9"
+      },
+      {
+        "path": "packages/marketing-sync/deploy/src/container-pins.ts",
+        "sha256": "d08c38439e79360fc65d5995ee5efafac514df0ed9db57c9214d866a4807c8cc"
+      },
+      {
+        "path": "packages/marketing-sync/deploy/src/containers.ts",
+        "sha256": "a6eef885ff751c267bced946a2866f478f85f79563e5bc6dc7ba4a87846849ca"
+      },
+      {
+        "path": "packages/marketing-sync/deploy/src/index.test.ts",
+        "sha256": "32f9820d0fd6fb6571c0b34fb89e605c9cd68c192f4133ca3045ff2d5c4c38b7"
+      },
+      {
+        "path": "packages/marketing-sync/deploy/src/index.ts",
+        "sha256": "c1581c16890910f1674292f7b6a6d97bd05dca3ae4e521bee3edd59b173771df"
+      },
+      {
+        "path": "packages/marketing-sync/deploy/src/run-context.ts",
+        "sha256": "063d45573a10e75d8cf89105c859f0bce1a29bd1501fb5abf1beab8825ab97c9"
+      },
+      {
+        "path": "packages/marketing-sync/deploy/src/run-dispatch.test.ts",
+        "sha256": "2c9c9231ea3d520639505ccd4d165d44a08d5276cea9f5da7115565709561671"
+      },
+      {
+        "path": "packages/marketing-sync/deploy/src/run-dispatch.ts",
+        "sha256": "125a15634f51210a08a5f0628d46d3d63c86a633184198f84c1796bf075d06c6"
+      },
+      {
+        "path": "packages/marketing-sync/deploy/src/run-dispatcher.ts",
+        "sha256": "aacb9c2996e74e8f9b7408093a2e0d8d78843e43a0d5743144378a973b9397b3"
+      },
+      {
+        "path": "packages/marketing-sync/deploy/src/schedule-store.test.ts",
+        "sha256": "e56d0f80fb2656e549b0f7c85a1918a5b874fb6426b919b51e15a737f10ce6d9"
+      },
+      {
+        "path": "packages/marketing-sync/deploy/src/schedule-store.ts",
+        "sha256": "30388ec7f54ab0d72058138a4ebfa2ed43b857533b7a2cdff7f900d27b3ad2ab"
+      },
+      {
+        "path": "packages/marketing-sync/deploy/src/worker.test.ts",
+        "sha256": "ae8eb73e1a61313226e141eb6bdfadb38bba0de369f56140d5a42baa5dd291d3"
+      },
+      {
+        "path": "packages/marketing-sync/deploy/src/worker.ts",
+        "sha256": "15df9df8da933c4dddeead61b82f8f8ac937cdd5aab23c5b55af8a4f93c8f3e3"
+      },
+      {
+        "path": "packages/marketing-sync/deploy/tsconfig.json",
+        "sha256": "5120dfdcd56e62ec9d613766743f013a199d0e2a62c88e58723102bffefc8916"
+      },
+      {
+        "path": "packages/marketing-sync/deploy/vitest.config.ts",
+        "sha256": "6b3f634e76f0d7f56750ae390227475494716862050e2382e3d034ef6a441b47"
+      },
+      {
+        "path": "packages/marketing-sync/deploy/wrangler.jsonc",
+        "sha256": "07e668800e8bb25b55b570b6e106f44add5d8288093f80bf4635084241206353"
+      },
+      {
+        "path": "packages/marketing-sync/package.json",
+        "sha256": "d1f12c128d6334b596621e4ec468110a2fada1a8133e4fca09db5cf4abb3bb38"
+      },
+      {
+        "path": "packages/marketing-sync/README.md",
+        "sha256": "80f9db94a2bbc920eef37f0653f0b70cd1f078a2abc49ed6f4f26af39e0b3118"
+      },
+      {
+        "path": "packages/marketing-sync/scripts/benchmark-streaming-artifacts.ts",
+        "sha256": "4ed749d1fbe3460ea690ea6852e789545fd69623634585168cf87cda14f1b23d"
+      },
+      {
+        "path": "packages/marketing-sync/src/__snapshots__/instance-goldens/every-profile.json.txt",
+        "sha256": "b8f9c2b160c60acb7d3f37b3654607b6ccaf6cdaa03762e89f982a06645f96ee"
+      },
+      {
+        "path": "packages/marketing-sync/src/__snapshots__/instance-goldens/example.json.txt",
+        "sha256": "c3209c6a3b740e505f734e391fc8bb4871e5ade2b8d9e25428c404b93095e724"
+      },
+      {
+        "path": "packages/marketing-sync/src/__snapshots__/instance-goldens/fictional.json.txt",
+        "sha256": "fc4c2fd182c9182a3d4f87fb2436f1b78e05cd97bdcbebe0c69ed03435a0fce4"
+      },
+      {
+        "path": "packages/marketing-sync/src/__snapshots__/instance-goldens/missing-account-refusals.json.txt",
+        "sha256": "17dca5438dc3e28ff65ab3511ef89f3856ea179c09130e27a9f194dd06c5cc8f"
+      },
+      {
+        "path": "packages/marketing-sync/src/__snapshots__/instance-goldens/patronage.json.txt",
+        "sha256": "09cd8b0fb31d9d7f36a7f3988a406c7f136c68a8056582f7f126459194230251"
+      },
+      {
+        "path": "packages/marketing-sync/src/__snapshots__/instance-goldens/sample-one.json.txt",
+        "sha256": "ffe249956da0a3e8a4aa38be0981db17f67c6cd1cbe03c9e55163e24fbbf3582"
+      },
+      {
+        "path": "packages/marketing-sync/src/__snapshots__/instance-goldens/sample-two.json.txt",
+        "sha256": "851522cb68704129404f87034a34e5792f0f0a8d08889ecbd46bfe9decf64ab9"
+      },
+      {
+        "path": "packages/marketing-sync/src/__snapshots__/provider-goldens/campaign-daily.json.txt",
+        "sha256": "f142d0eea2eea74c5ac102528dcdafdae6eb378ecb7c509ebf8c937987235e6b"
+      },
+      {
+        "path": "packages/marketing-sync/src/__snapshots__/provider-goldens/credentials.json.txt",
+        "sha256": "5384d1fdb000504a7668b5f6a447756a467319624bdb587def35cd47eaa0d4df"
+      },
+      {
+        "path": "packages/marketing-sync/src/__snapshots__/provider-goldens/google_ads.custody.json.txt",
+        "sha256": "631f135040a35d6c1ad60ce965aeee321f54edaece83966b7cf6e7c014527cd3"
+      },
+      {
+        "path": "packages/marketing-sync/src/__snapshots__/provider-goldens/google_ads.template.json.txt",
+        "sha256": "a7bae59ae3edd49bc1a9ead03fe98945280b89163fd66eb0746d6fa86fc8be3a"
+      },
+      {
+        "path": "packages/marketing-sync/src/__snapshots__/provider-goldens/google_ads.window.json.txt",
+        "sha256": "5dc9006035f5ea1c891e8a255daebdb5d75fc7ebcc940f68f31c6fbc5bb7c24e"
+      },
+      {
+        "path": "packages/marketing-sync/src/__snapshots__/provider-goldens/google_search_console.access-token.json.txt",
+        "sha256": "7ffb5c2affece4f2bc6705f676bc541c93c35872ff106a9eba9914853a82ab59"
+      },
+      {
+        "path": "packages/marketing-sync/src/__snapshots__/provider-goldens/google_search_console.custody.json.txt",
+        "sha256": "a82c4cd4d7c70664160054e43bba6d5e306c20bf14961d771e83d13d754f0afb"
+      },
+      {
+        "path": "packages/marketing-sync/src/__snapshots__/provider-goldens/google_search_console.template.json.txt",
+        "sha256": "ffc6759a56090e45e95f6f30308f95463196b956032c1aab4dc73876b489c518"
+      },
+      {
+        "path": "packages/marketing-sync/src/__snapshots__/provider-goldens/google_search_console.token-request.json.txt",
+        "sha256": "e5dbb244507001b03e4033d25cdf173b8e81fc544202037ab4327b3a59583a5d"
+      },
+      {
+        "path": "packages/marketing-sync/src/__snapshots__/provider-goldens/google_search_console.window.json.txt",
+        "sha256": "1063bd0f0c7492fbcf8e71ee2a61ed48790df7ff6185400dc5adb0583f410651"
+      },
+      {
+        "path": "packages/marketing-sync/src/__snapshots__/provider-goldens/meta_ads.access-token.json.txt",
+        "sha256": "af441ba4497fb8c93e363cf730e2c435ce5ef7aff8191f2199ad24acf3d55afc"
+      },
+      {
+        "path": "packages/marketing-sync/src/__snapshots__/provider-goldens/meta_ads.custody.json.txt",
+        "sha256": "4699b39bd1fd3a296a639da6949eea749fc9792ebd22ac85ead2fb95a2642b48"
+      },
+      {
+        "path": "packages/marketing-sync/src/__snapshots__/provider-goldens/meta_ads.template.json.txt",
+        "sha256": "836cc6d2960a7ea30999d33a656aa12dad88d766435025db368fbfcdb1429c43"
+      },
+      {
+        "path": "packages/marketing-sync/src/__snapshots__/provider-goldens/meta_ads.window.json.txt",
+        "sha256": "e632867ea72be36f3f11279c7c02c49649956f703a20fa047b2ca07dcf08449d"
+      },
+      {
+        "path": "packages/marketing-sync/src/__snapshots__/provider-goldens/provider-modules.json.txt",
+        "sha256": "0595bded0a7bbb01024be4e160100025055d2eaa46a431fcb6c2989bbd6a16c5"
+      },
+      {
+        "path": "packages/marketing-sync/src/__snapshots__/provider-goldens/registry.json.txt",
+        "sha256": "1b5e371928a22f16d52ee60ab9afc0fac6e98e8bcd891d6aeb5ffdb0436d84da"
+      },
+      {
+        "path": "packages/marketing-sync/src/ad-level-reporting.postgres.test.ts",
+        "sha256": "1962dca1160905ecfaae9ff6d3321b1f559246fb45c832b616cb35e9cfac85e3"
+      },
+      {
+        "path": "packages/marketing-sync/src/canary.test.ts",
+        "sha256": "5b38e83035db4b85c86bb8e91fc8e317a283c6343c3b8f0b00c05e66e1180002"
+      },
+      {
+        "path": "packages/marketing-sync/src/canary.ts",
+        "sha256": "ebedf8f60293a8269b616e20f05dca9d2f4e7b1c27bf8871a14ff9d10325d919"
+      },
+      {
+        "path": "packages/marketing-sync/src/cli/__snapshots__/database.test.ts.snap",
+        "sha256": "1fc4a37a8c45681e89f0faf5c3cacf2312bdb90ee09ec6ce494626bd3b9faac7"
+      },
+      {
+        "path": "packages/marketing-sync/src/cli/__snapshots__/sources.test.ts.snap",
+        "sha256": "65bfe363de48ebbd8d59239a8c256fe31bb94b1b27645b87afb303ec4a551929"
+      },
+      {
+        "path": "packages/marketing-sync/src/cli/bin.test.ts",
+        "sha256": "2a36f9c0aa3a9c4a9f4b3fe2d929033d691fa351a3ded99e76278f467b22be3e"
+      },
+      {
+        "path": "packages/marketing-sync/src/cli/bin.ts",
+        "sha256": "206a8a852b940ba913b86a7c0eb1ba908fb9a507240002ae15b2087d8c417140"
+      },
+      {
+        "path": "packages/marketing-sync/src/cli/calendar.ts",
+        "sha256": "1b9fe3fcac103942cc15b8956f98431a0413650bbfd9e1b4113da4d83fb81540"
+      },
+      {
+        "path": "packages/marketing-sync/src/cli/cli.ts",
+        "sha256": "275eb4ee6fd92e2688fe9ee30e17dc6e40a27ed650a6a2f21cd0a027ad851a83"
+      },
+      {
+        "path": "packages/marketing-sync/src/cli/database.test.ts",
+        "sha256": "eb55eb8282cfe8b774ab13248371eec10619c22b40e993ac9bc004b15c76ace1"
+      },
+      {
+        "path": "packages/marketing-sync/src/cli/database.ts",
+        "sha256": "a048aae8c657e78a135fba2bbaf5b1139c259c9091b46e415c8acbebd5a96d10"
+      },
+      {
+        "path": "packages/marketing-sync/src/cli/demo/command.ts",
+        "sha256": "1419e50265b9c8c50fa0fcd852b7364f20defe19f97d054f60cd1f258e488a0f"
+      },
+      {
+        "path": "packages/marketing-sync/src/cli/demo/demo.test.ts",
+        "sha256": "44448e20ff23ff9006d431584797cbddacdee326f75cd1333764aa323e712d9d"
+      },
+      {
+        "path": "packages/marketing-sync/src/cli/demo/demo.ts",
+        "sha256": "01685241f658e4e43a8d9daf00b6858f14e78f96707f2d3fe108b839a9d2b653"
+      },
+      {
+        "path": "packages/marketing-sync/src/cli/demo/docker.ts",
+        "sha256": "f747f8582738ae5c9f3d3eef81ad5824c08c538f9a5bff5231dc008b8184a3f8"
+      },
+      {
+        "path": "packages/marketing-sync/src/cli/demo/hosted.ts",
+        "sha256": "f22671eba1f390847d33d939e2ef1a928eda40ab53ddab2d5ea242b0eb8f8712"
+      },
+      {
+        "path": "packages/marketing-sync/src/cli/demo/seed.test.ts",
+        "sha256": "5b954b22373f4e525e9ec97ac51b6ce352323c9a3284eff90d859b8213da1d47"
+      },
+      {
+        "path": "packages/marketing-sync/src/cli/demo/seed.ts",
+        "sha256": "e8a0b52e6ec70289abd2d314da1a2f9ff68e8a8cf4b205881010f0179bf68ccf"
+      },
+      {
+        "path": "packages/marketing-sync/src/cli/demo/tenant-seed.test.ts",
+        "sha256": "6dc0c60bea91828944df28ac08a91d3001945288460037c4eb5f8d73b7585ca0"
+      },
+      {
+        "path": "packages/marketing-sync/src/cli/demo/tenant-seed.ts",
+        "sha256": "d72aeb3e6c08fdbad439d38c36035ef1d224a51146feda0237c5bd9487539fb8"
+      },
+      {
+        "path": "packages/marketing-sync/src/cli/entry-isolation.test.ts",
+        "sha256": "31c732190c9c0f1151a9f694ff43a3d647316e182d8e521ddf12563f46134032"
+      },
+      {
+        "path": "packages/marketing-sync/src/cli/five-source-demo.test.ts",
+        "sha256": "c9a766957bee5e5101f34d30a62672edb182ebb969646931a0dde17cc85e86c7"
+      },
+      {
+        "path": "packages/marketing-sync/src/cli/pscale.test.ts",
+        "sha256": "e8e7e9d982c9b995e16e9ada918661d32218753e52f6df37f7aa438bee3cc8bc"
+      },
+      {
+        "path": "packages/marketing-sync/src/cli/pscale.ts",
+        "sha256": "3d4722e26b80d87d776a82da0d3a99f2678b1ce6766bb84fcc4b8fab4bd6afef"
+      },
+      {
+        "path": "packages/marketing-sync/src/cli/reads.ts",
+        "sha256": "f0955ac000cfd10c11709afaf73e91a9c7a70a270fb9c4a50486a01087021a6f"
+      },
+      {
+        "path": "packages/marketing-sync/src/cli/report.ts",
+        "sha256": "b8e333acd890f05ee4a3473cc63fff34a77d2e416364a13b72fc56ff09cae1ee"
+      },
+      {
+        "path": "packages/marketing-sync/src/cli/sources.test.ts",
+        "sha256": "cb88beeedaf790dd5cbd4bf9addbc0e2fdd252d4b377c68ee17cbde54b4ce6a9"
+      },
+      {
+        "path": "packages/marketing-sync/src/cli/sources.ts",
+        "sha256": "af3cbbb13ec6bbf99e51d0c06b5a19439bc143b267afa147e9a9dcc3ceb23fe0"
+      },
+      {
+        "path": "packages/marketing-sync/src/cli/status.ts",
+        "sha256": "9e4353eaaca1c1ccf4941dbe05d4324cea432a0e24ce0d711755f77476c90cf9"
+      },
+      {
+        "path": "packages/marketing-sync/src/cli/table.ts",
+        "sha256": "90abd4700ac17d76cb338eff32d7ab02ac44b0a2538d1c2763bce6098f6435b5"
+      },
+      {
+        "path": "packages/marketing-sync/src/cli/terminal-text.ts",
+        "sha256": "0d020172ef2ed4671ec72dd12abb338333dfdfb3d7e82f1707592da30b1a3203"
+      },
+      {
+        "path": "packages/marketing-sync/src/comparison-metrics.ts",
+        "sha256": "471ad477ba40b34cfd3aaee30bb785ccd71aac9ed4ab30835c3fc78a6a4664d5"
+      },
+      {
+        "path": "packages/marketing-sync/src/comparison.test.ts",
+        "sha256": "30c4762088cb1d8445404c7a7843f377b90f2475ac53932094f5690e5b3ee476"
+      },
+      {
+        "path": "packages/marketing-sync/src/comparison.ts",
+        "sha256": "9c8371e0cb34ee7ff9eb12bc18e377e5b37c9f7b8c7241d19bad604fd9e161fc"
+      },
+      {
+        "path": "packages/marketing-sync/src/config.ts",
+        "sha256": "e2ad8866f2fc16c96fbaa00662653c5fc87e655de36e4927dcd55f9ffe71e102"
+      },
+      {
+        "path": "packages/marketing-sync/src/connection-control.test.ts",
+        "sha256": "6e303b472620448ebde0ba4d5022ca9c52c8fa88cad0177281f889f7905df126"
+      },
+      {
+        "path": "packages/marketing-sync/src/connection-control.ts",
+        "sha256": "cb3e08033140f2d78e21bee7e4fd4edc2f90d1a364689d7823959e8501a02af9"
+      },
+      {
+        "path": "packages/marketing-sync/src/core.test.ts",
+        "sha256": "2198ac13829059ece87a08e3e90a91c1e27187f06c3f0e1a2478316e8beeba77"
+      },
+      {
+        "path": "packages/marketing-sync/src/core.ts",
+        "sha256": "c78bb686bd5c9459cec363cfb38c54777ece6cd163211c23d43fe06cc0cbcaf0"
+      },
+      {
+        "path": "packages/marketing-sync/src/credentials.test.ts",
+        "sha256": "ea6e1ffcc3bc4dec2396be27b4f0419392913985192207d2d61479fcda563c0a"
+      },
+      {
+        "path": "packages/marketing-sync/src/credentials.ts",
+        "sha256": "42f35c92210dce9dbc8794dd91f7604191b15cee6a416a70f6c6bdec5cd5617e"
+      },
+      {
+        "path": "packages/marketing-sync/src/derivations.test.ts",
+        "sha256": "5016b4be4dc93d433a0af81656c821892d0ce60d23536061b9d17c86b9f70d32"
+      },
+      {
+        "path": "packages/marketing-sync/src/google-ads.ts",
+        "sha256": "5df20c580bb1215701e04901ef89e99ccf82c38b0d8d70c59f828bfe99612ed7"
+      },
+      {
+        "path": "packages/marketing-sync/src/google-search-console.test.ts",
+        "sha256": "27462d6604b5bdc9b420f6594409754d5ff5f174c370c934677f8fe57807e09f"
+      },
+      {
+        "path": "packages/marketing-sync/src/google-search-console.ts",
+        "sha256": "e8be7df5ff18dae8db311e6f314c8e1bf5530ce722a23657e76184ac205c5b2a"
+      },
+      {
+        "path": "packages/marketing-sync/src/google-service-account.test.ts",
+        "sha256": "046d3c249cbfd6fe29405d3c7a044134e501000a461fdeb50b0c1c6bc9021ee4"
+      },
+      {
+        "path": "packages/marketing-sync/src/google-service-account.ts",
+        "sha256": "4bf53fc274a99b5c69ca18a89270609d991fbcbd4411d82ac0de695f2a2ce1af"
+      },
+      {
+        "path": "packages/marketing-sync/src/index.ts",
+        "sha256": "40507012a2c6acace323f4596e45be2ec2c0b3a3a377cad1920b467af6c4191e"
+      },
+      {
+        "path": "packages/marketing-sync/src/instance.test.ts",
+        "sha256": "77afb0aef145bc90726063ca35539efddc14d46719f8f4e9581e1d50929fd005"
+      },
+      {
+        "path": "packages/marketing-sync/src/instance.ts",
+        "sha256": "4c85af6b4dec03a18aad3de091109efad368cd8723d46960c78ce8fba4c50608"
+      },
+      {
+        "path": "packages/marketing-sync/src/meta-ads.ts",
+        "sha256": "244ac9af189c84302ed699706a87222de30e867a0f37a19f2ca5ed01403ba26c"
+      },
+      {
+        "path": "packages/marketing-sync/src/package-scripts.test.ts",
+        "sha256": "ca43063417d85c1d5ad6b419f7d873eb6499c27cfd6881099ee89638de2916f4"
+      },
+      {
+        "path": "packages/marketing-sync/src/persisted-names.test.ts",
+        "sha256": "30e80837db87d8e558e2d383ef401146cf80658d941953774ddd481154886c6e"
+      },
+      {
+        "path": "packages/marketing-sync/src/provider-contract.ts",
+        "sha256": "ac6de2822bf907681a12576f4a2c6747033c2cafbae21163ae1901164e416f7b"
+      },
+      {
+        "path": "packages/marketing-sync/src/provider-goldens.test.ts",
+        "sha256": "8d384cd9e2b2ff20b3dad3a0ffa0cc9cc8b6e03a668a4332d9e6e0449a206291"
+      },
+      {
+        "path": "packages/marketing-sync/src/provider-manifest.test.ts",
+        "sha256": "086861a9be60b13f4d659f4937eb111444415eee2908e0c537cdba72032b1641"
+      },
+      {
+        "path": "packages/marketing-sync/src/provider-names.test.ts",
+        "sha256": "e7744e687693cd3dbaf8fc707e2f7cf396f8332bce026e3bc3931a61b6881e20"
+      },
+      {
+        "path": "packages/marketing-sync/src/provider-names.ts",
+        "sha256": "5784360c736afa54bc5b202e79bbcda93d4279acabdf693c5c9200074d7eb8ce"
+      },
+      {
+        "path": "packages/marketing-sync/src/provider-set.ts",
+        "sha256": "e5965d6e246204e3bc07789d637b806807186e0eeb0fba5ce37f9492523ee662"
+      },
+      {
+        "path": "packages/marketing-sync/src/providers.test.ts",
+        "sha256": "4945281c340102050001bcd3f6b7c8e86f5dafec45e49849515cf4335e411876"
+      },
+      {
+        "path": "packages/marketing-sync/src/providers.ts",
+        "sha256": "4dc4c7fc9371927d94dac2a5d73fa45735547a183a8f3479607d2058666d4b4c"
+      },
+      {
+        "path": "packages/marketing-sync/src/providers/google_ads/catalog.test.ts",
+        "sha256": "8930d111f3e205343bb552b8df33da2f29f8cbf79bdcfedc1574cb2996f366f8"
+      },
+      {
+        "path": "packages/marketing-sync/src/providers/google_ads/catalog.ts",
+        "sha256": "33fa13dff2bb0705be3f0438a6800a5c4d62276a4a1865b36ca2212480201019"
+      },
+      {
+        "path": "packages/marketing-sync/src/providers/google_ads/compatibility.json",
+        "sha256": "509c2a4480fa0a33c118a6578b4b181b6ee52b4d15d2902913e2c4b93713046b"
+      },
+      {
+        "path": "packages/marketing-sync/src/providers/google_ads/fixtures/admission/catalog.json",
+        "sha256": "a705c9e7165d3632be8331b68d3a6d79cb9a0781ef7234d22e1f51675332cc20"
+      },
+      {
+        "path": "packages/marketing-sync/src/providers/google_ads/fixtures/admission/source-config.json",
+        "sha256": "e0bbfad0f590953891388f5240478472313509bcdaccef5f2f5858603b00b65d"
+      },
+      {
+        "path": "packages/marketing-sync/src/providers/google_ads/fixtures/replay/google_ads/ad_daily_performance.jsonl",
+        "sha256": "4c0e262871df2b848510b1a1f0b0066deb6c6684ee40736fd4228cef2ba640b5"
+      },
+      {
+        "path": "packages/marketing-sync/src/providers/google_ads/fixtures/replay/google_ads/ad_group_daily_performance.jsonl",
+        "sha256": "30ff8b956d221e1711a0f8e764935eb83320c7cb1ac18e976b9c556bfa212be1"
+      },
+      {
+        "path": "packages/marketing-sync/src/providers/google_ads/fixtures/replay/google_ads/ads.jsonl",
+        "sha256": "47b74f4f6e58772af410b028d2f5c7d55eeb9eb5427294471596f9102bbf31db"
+      },
+      {
+        "path": "packages/marketing-sync/src/providers/google_ads/fixtures/replay/google_ads/campaign_daily_performance.jsonl",
+        "sha256": "a503b2bdf3bbc8283b2dd3c8cd7427de8f8893f0cf4662912821b3dfdc8987af"
+      },
+      {
+        "path": "packages/marketing-sync/src/providers/google_ads/fixtures/replay/google_ads/keyword_daily_performance.jsonl",
+        "sha256": "55ee9c5c800aaabdaad19386424742f0d5b64a63af3b877d8a1889844fe90ecf"
+      },
+      {
+        "path": "packages/marketing-sync/src/providers/google_ads/fixtures/replay/google_ads/manifest.json",
+        "sha256": "55035ddffe46a71ba527629f26e2c6c36ea38970425abd04af967ce05d818a03"
+      },
+      {
+        "path": "packages/marketing-sync/src/providers/google_ads/fixtures/replay/google_ads/search_term_daily_performance.jsonl",
+        "sha256": "7304bfe079d9d9306bbe62e1b6e2ee42c9c6a0eeced295485a46dbde70754177"
+      },
+      {
+        "path": "packages/marketing-sync/src/providers/google_ads/manifest.ts",
+        "sha256": "a535f3d6e19f0a09e7bbff5fe7233863f159d05ad01c895ed9412810b81373f8"
+      },
+      {
+        "path": "packages/marketing-sync/src/providers/google_ads/normalizers.ts",
+        "sha256": "c11d047a0e050ab7f60df914997be236fbc8831a6911b5f7cbd987f4df7c6763"
+      },
+      {
+        "path": "packages/marketing-sync/src/providers/google_ads/report-sql.ts",
+        "sha256": "4e780d67f1775786121c436cf31317b158be018efe6ea815b88f8e15d12d56f1"
+      },
+      {
+        "path": "packages/marketing-sync/src/providers/google_ads/source-config.ts",
+        "sha256": "c9a6cbeff3dd242d817eb36974ce3744de783e2d7b32a841054f704b3ea87ec5"
+      },
+      {
+        "path": "packages/marketing-sync/src/providers/google_search_console/catalog.ts",
+        "sha256": "3fc984a616cfbdbfe936a4f13cf51439eeb49e884d0dd011d60520c32a76c51e"
+      },
+      {
+        "path": "packages/marketing-sync/src/providers/google_search_console/compatibility.json",
+        "sha256": "142e116b43d9763dceb1f93252a0856c8890011bf9378b696a2f869fc9a2a4cd"
+      },
+      {
+        "path": "packages/marketing-sync/src/providers/google_search_console/fixtures/admission/catalog.json",
+        "sha256": "3ead382a606b8f0809579849811c09835fdbb8f95896d620439d59dad67f6eff"
+      },
+      {
+        "path": "packages/marketing-sync/src/providers/google_search_console/fixtures/admission/source-config.json",
+        "sha256": "069a839098f03ac80ad28ece50030b98523f93dec4b301427f122d4f3702d581"
+      },
+      {
+        "path": "packages/marketing-sync/src/providers/google_search_console/fixtures/replay/google_search_console/manifest.json",
+        "sha256": "9a6184b8aba5924b983108192ee99140171a2a51d9b2ad3569d426eb00d3896f"
+      },
+      {
+        "path": "packages/marketing-sync/src/providers/google_search_console/fixtures/replay/google_search_console/search_analytics_query_page.jsonl",
+        "sha256": "11539bdb122da3607fa2aeaa034103a018d56d7dda70ed08c5bd9f560d6b3133"
+      },
+      {
+        "path": "packages/marketing-sync/src/providers/google_search_console/manifest.ts",
+        "sha256": "e0aef53da4398e2f9eb019c6595ddaae7ef8d7d14067b6db66595ba3aa764972"
+      },
+      {
+        "path": "packages/marketing-sync/src/providers/google_search_console/report-sql.ts",
+        "sha256": "40ddc874b9e06648e0752cf3411d075944a227136d520c1964aaf38e51716fd5"
+      },
+      {
+        "path": "packages/marketing-sync/src/providers/google_search_console/source-config.ts",
+        "sha256": "9af30203c6289e28763d52b9ba6321bb6ec3b658496970b5b44ec415e0b9ab80"
+      },
+      {
+        "path": "packages/marketing-sync/src/providers/linkedin_ads/catalog.ts",
+        "sha256": "0430b7c10119a1e7e86b5e735ac96909c567851c345167659b1f42ef3eba17f2"
+      },
+      {
+        "path": "packages/marketing-sync/src/providers/linkedin_ads/compatibility.json",
+        "sha256": "53f6073d6314a24e135b8908d8541ffca9f29738ca9b93dfc53e766d46e263e7"
+      },
+      {
+        "path": "packages/marketing-sync/src/providers/linkedin_ads/fixtures/admission/catalog.json",
+        "sha256": "cbcca51d784e88bd0fb30efa4529237b41f389cef4edd80130262479cd6ea018"
+      },
+      {
+        "path": "packages/marketing-sync/src/providers/linkedin_ads/fixtures/admission/source-config.json",
+        "sha256": "d262429a40964a3df88a13978b1e6da327040558fade57398d7cd47808e38af7"
+      },
+      {
+        "path": "packages/marketing-sync/src/providers/linkedin_ads/fixtures/replay/linkedin_ads/accounts.jsonl",
+        "sha256": "a8b453b4279c0e810db181e3da97dc978fe7722f57e1cc2b5f1c2eaf81e2f6ac"
+      },
+      {
+        "path": "packages/marketing-sync/src/providers/linkedin_ads/fixtures/replay/linkedin_ads/ad_campaign_analytics.jsonl",
+        "sha256": "cf329a560c6e9a35f7349d8710dd5532ff808f19babfd5859e334ba67aeac5a1"
+      },
+      {
+        "path": "packages/marketing-sync/src/providers/linkedin_ads/fixtures/replay/linkedin_ads/ad_creative_analytics.jsonl",
+        "sha256": "99ef10691e878585a451a21c78ed197b8222fe3edf04946b8bdc7b1f8f3f83ef"
+      },
+      {
+        "path": "packages/marketing-sync/src/providers/linkedin_ads/fixtures/replay/linkedin_ads/campaigns.jsonl",
+        "sha256": "618ede8fc09ed5893cda9e4556f2b2163c1ff7ad910460fd1c816dc0c48dbfe1"
+      },
+      {
+        "path": "packages/marketing-sync/src/providers/linkedin_ads/fixtures/replay/linkedin_ads/creatives.jsonl",
+        "sha256": "fba1b7ab41c4f92c8552a0f7d1940154db0624c1046eb24e32cb26afe51a5ae8"
+      },
+      {
+        "path": "packages/marketing-sync/src/providers/linkedin_ads/fixtures/replay/linkedin_ads/manifest.json",
+        "sha256": "81faf144fed7b7e5b464fe1bb3e9f1e6d9cf0df587064457686ea6e148eeff7d"
+      },
+      {
+        "path": "packages/marketing-sync/src/providers/linkedin_ads/manifest.test.ts",
+        "sha256": "82e24bf1c75d62b6cf83c96a93d07630b7a7a854a77ec374162752a858ea9506"
+      },
+      {
+        "path": "packages/marketing-sync/src/providers/linkedin_ads/manifest.ts",
+        "sha256": "63270a92a8400d037181bc0ab57fc16aa62e86e0fc00179bd6f45f5af495f7f3"
+      },
+      {
+        "path": "packages/marketing-sync/src/providers/linkedin_ads/normalizers.test.ts",
+        "sha256": "c07699107828572d53e6068036ce824ea853dcc839bd1550d1c763f23afea02c"
+      },
+      {
+        "path": "packages/marketing-sync/src/providers/linkedin_ads/normalizers.ts",
+        "sha256": "ba8592ed524096d84b4c6f71d913213650ab65b9eda61606e2bbb0baaff02df6"
+      },
+      {
+        "path": "packages/marketing-sync/src/providers/linkedin_ads/report-sql.postgres.test.ts",
+        "sha256": "34609f6bb166a56922ed4baf22a8682effae24acdbbcd80c8ede585140563f64"
+      },
+      {
+        "path": "packages/marketing-sync/src/providers/linkedin_ads/report-sql.ts",
+        "sha256": "64807e35406571190a1f70586f37b9ac8cb1a97a330bd6c7c47ffbb471b484f0"
+      },
+      {
+        "path": "packages/marketing-sync/src/providers/linkedin_ads/source-config.test.ts",
+        "sha256": "243e50412fd25d20962d04684436185844170c3ead0bb99a5c9a7611a099cbe0"
+      },
+      {
+        "path": "packages/marketing-sync/src/providers/linkedin_ads/source-config.ts",
+        "sha256": "26dc524fac1be401acd29afb8c710260eb0774ae5f66805562bb02211555a858"
+      },
+      {
+        "path": "packages/marketing-sync/src/providers/meta_ads/catalog.ts",
+        "sha256": "1c89014f4b19eb7b3b9604127e05f847460faec8fceef81f79afc6feea2e00be"
+      },
+      {
+        "path": "packages/marketing-sync/src/providers/meta_ads/compatibility.json",
+        "sha256": "d9c731421b2e85133a6aa085f26e60a7d955efdd94651c189dc019029d66c524"
+      },
+      {
+        "path": "packages/marketing-sync/src/providers/meta_ads/fixtures/admission/catalog.json",
+        "sha256": "bcffd595612df47177f8b89a27984e9b8b757566ffdfbf293ec8931e88f4d649"
+      },
+      {
+        "path": "packages/marketing-sync/src/providers/meta_ads/fixtures/admission/source-config.json",
+        "sha256": "d349ff03586f723b8b6aa314cdd967c11fb4a77cc96aa955017cab1293cdb468"
+      },
+      {
+        "path": "packages/marketing-sync/src/providers/meta_ads/fixtures/replay/meta_ads/ad_creatives.jsonl",
+        "sha256": "97f9b0c7d5d4ae9c7450f8d891904a68f3a31041a4bce2ab46855fd111fc97a0"
+      },
+      {
+        "path": "packages/marketing-sync/src/providers/meta_ads/fixtures/replay/meta_ads/ads.jsonl",
+        "sha256": "69ad097c190241c7f55af0913d8370829386be422690c9c5d1bcb32862025225"
+      },
+      {
+        "path": "packages/marketing-sync/src/providers/meta_ads/fixtures/replay/meta_ads/customad_daily_performance.jsonl",
+        "sha256": "8b42d9f76701818ca565fdc045227d4bd85c2744663313c743caf160992234fd"
+      },
+      {
+        "path": "packages/marketing-sync/src/providers/meta_ads/fixtures/replay/meta_ads/customadset_daily_performance.jsonl",
+        "sha256": "dad5604be55164d6c924eb6c0091c6cb20efe2bfd12c93b3b7cc403f6330f8c2"
+      },
+      {
+        "path": "packages/marketing-sync/src/providers/meta_ads/fixtures/replay/meta_ads/customcampaign_daily_performance.jsonl",
+        "sha256": "6e8c3cdebc9a5ca88413ef61e4180ba49df73de08295f9cec07e324e67bc98ab"
+      },
+      {
+        "path": "packages/marketing-sync/src/providers/meta_ads/fixtures/replay/meta_ads/manifest.json",
+        "sha256": "dae13226750f59420085f3c425384d852e32f769b48601fd429360c336f9ee40"
+      },
+      {
+        "path": "packages/marketing-sync/src/providers/meta_ads/manifest.ts",
+        "sha256": "f636d5e7ed4f0d949d7bdf9411bed19a642c79ff7d09834eeaa99ab0901d6cad"
+      },
+      {
+        "path": "packages/marketing-sync/src/providers/meta_ads/normalizers.ts",
+        "sha256": "209d4f9ed7ebe5f1ae7578f6e77c87d032a7b948f9a7b8e827a7e74a8012a00d"
+      },
+      {
+        "path": "packages/marketing-sync/src/providers/meta_ads/report-sql.ts",
+        "sha256": "7f95dc82c99ea9e8f61fe4c2af1216f57a6221f2a2ef32e96b168c61971a1f40"
+      },
+      {
+        "path": "packages/marketing-sync/src/providers/meta_ads/source-config.ts",
+        "sha256": "94f91c823bf2c96a6a51a598ed7a2034e52495ce6887965c239be3a5e7d5cf02"
+      },
+      {
+        "path": "packages/marketing-sync/src/providers/microsoft_ads/catalog.ts",
+        "sha256": "947b0bc2702731204813375b403a8edddd3236605583213f0f71db9d69cdbea8"
+      },
+      {
+        "path": "packages/marketing-sync/src/providers/microsoft_ads/compatibility.json",
+        "sha256": "ef51c462e3d316d34d51d6d22af4d391f87218168e4f3b781dd4457ab8d6ca72"
+      },
+      {
+        "path": "packages/marketing-sync/src/providers/microsoft_ads/fixtures/admission/catalog.json",
+        "sha256": "969aa17ea6db99f83cef538bf0248a4c974f83587deec9f38c9bea3fa13acf59"
+      },
+      {
+        "path": "packages/marketing-sync/src/providers/microsoft_ads/fixtures/admission/source-config.json",
+        "sha256": "45179639ba3e5e585280fde4a8c58755e19b4f0c14100236675035de1fce58a3"
+      },
+      {
+        "path": "packages/marketing-sync/src/providers/microsoft_ads/fixtures/replay/microsoft_ads/campaign_daily_performance.jsonl",
+        "sha256": "ee572af8f4d99d98d5b36500b2e8cf6d60252e8093d8d75147581ccff84506c7"
+      },
+      {
+        "path": "packages/marketing-sync/src/providers/microsoft_ads/fixtures/replay/microsoft_ads/manifest.json",
+        "sha256": "f33efa7f0916d35153fd2a5852145f0988d72c9eca148bfd620a093cb6525f96"
+      },
+      {
+        "path": "packages/marketing-sync/src/providers/microsoft_ads/manifest.test.ts",
+        "sha256": "0ff62af9674c6eaf9146ebe82c8e15f8911bea81bb482346f11fde31b92a4ed5"
+      },
+      {
+        "path": "packages/marketing-sync/src/providers/microsoft_ads/manifest.ts",
+        "sha256": "1f1f54099ac2d82ebf1c94184f66868d6adf50ba1f103447c5d28173a7ccf73d"
+      },
+      {
+        "path": "packages/marketing-sync/src/providers/microsoft_ads/normalizers.test.ts",
+        "sha256": "fc3e19f92bde60ea46182d480a526f84f47ada17af6728432561931ade1a25c1"
+      },
+      {
+        "path": "packages/marketing-sync/src/providers/microsoft_ads/normalizers.ts",
+        "sha256": "e2457c340e532604745ef2b422a3f5a53cbddb4a934abe039e7a679a9f454836"
+      },
+      {
+        "path": "packages/marketing-sync/src/providers/microsoft_ads/report-sql.postgres.test.ts",
+        "sha256": "8fbaa29d5a986aed4eb4457cd3de65d77de68d4ac42733243615477434369156"
+      },
+      {
+        "path": "packages/marketing-sync/src/providers/microsoft_ads/report-sql.ts",
+        "sha256": "1ab2068a8ec2d0134a0a42dd2dac6bbc6741460c7e065b1fc441f143059e4efa"
+      },
+      {
+        "path": "packages/marketing-sync/src/providers/microsoft_ads/sandbox-hosts-patch.test.ts",
+        "sha256": "1cd6646f363be1d636fb3c605984b4431030c472ee631ae7fca89d80d76700fb"
+      },
+      {
+        "path": "packages/marketing-sync/src/providers/microsoft_ads/source-config.test.ts",
+        "sha256": "8b909197cd54166f562ed1f55fb3aaa493957f12dd7f87f2aff06b060d1c9a63"
+      },
+      {
+        "path": "packages/marketing-sync/src/providers/microsoft_ads/source-config.ts",
+        "sha256": "45c279b59ba3bddf04c3ca2eff913137c7ef6d62a85b16814b92a19413959648"
+      },
+      {
+        "path": "packages/marketing-sync/src/providers/registry.generated.ts",
+        "sha256": "72b861828cf96fb83716adb6071efb398e9729d7041a041a4f0fcdcada15ca3c"
+      },
+      {
+        "path": "packages/marketing-sync/src/providers/registry.test.ts",
+        "sha256": "72c22f4bef4f9143e9f10e39b80956d1ded48696dfdb9f7dec4e01d6b7a2b3dd"
+      },
+      {
+        "path": "packages/marketing-sync/src/providers/tiktok_ads/catalog.ts",
+        "sha256": "89844528d22705e8172f949dcdcad221a7dd0562a08a2203f5460ff0c927f43a"
+      },
+      {
+        "path": "packages/marketing-sync/src/providers/tiktok_ads/compatibility.json",
+        "sha256": "ecafa8b6d7e36d56f93925965fae61c75cbc67089d8abce872187931382f8e28"
+      },
+      {
+        "path": "packages/marketing-sync/src/providers/tiktok_ads/fixtures/admission/catalog.json",
+        "sha256": "6535d5d43c4d970e91cc0f74885a84c8084df6b192bf405f42fa30db57c0583f"
+      },
+      {
+        "path": "packages/marketing-sync/src/providers/tiktok_ads/fixtures/admission/source-config.json",
+        "sha256": "fccb73292a42f7d54d59e5d6b2dda25e5abf16a8bfe214b34ecd075834e78725"
+      },
+      {
+        "path": "packages/marketing-sync/src/providers/tiktok_ads/fixtures/replay/tiktok_ads/advertisers.jsonl",
+        "sha256": "425459018956430323396cd216d2219c583e5d060f6e20308efbc4aff78788f5"
+      },
+      {
+        "path": "packages/marketing-sync/src/providers/tiktok_ads/fixtures/replay/tiktok_ads/campaigns_reports_daily.jsonl",
+        "sha256": "c4eba1bea7797e0fe0011d414c5ed9da95e719ad45160c2af71b681b3cedeaf0"
+      },
+      {
+        "path": "packages/marketing-sync/src/providers/tiktok_ads/fixtures/replay/tiktok_ads/campaigns.jsonl",
+        "sha256": "59acbe35c1e50125a36122db038158074ca6bc2f80b631511c0d9a28e27b38f1"
+      },
+      {
+        "path": "packages/marketing-sync/src/providers/tiktok_ads/fixtures/replay/tiktok_ads/manifest.json",
+        "sha256": "af66a080892adccaa8d2603a5355757c543abef31d3ef1f0023bb03ef79e4b5e"
+      },
+      {
+        "path": "packages/marketing-sync/src/providers/tiktok_ads/manifest.test.ts",
+        "sha256": "878435046447dc594a5191556c1e7fa6229aa40172888463931b8c98234c1859"
+      },
+      {
+        "path": "packages/marketing-sync/src/providers/tiktok_ads/manifest.ts",
+        "sha256": "4ce88a5380deac16beda2945f592081e6adab8ab1c242712fa16948797beb301"
+      },
+      {
+        "path": "packages/marketing-sync/src/providers/tiktok_ads/normalizers.test.ts",
+        "sha256": "291dff20dd828033360eba71e1509892e647adf70d7f4f5306577201a86f59aa"
+      },
+      {
+        "path": "packages/marketing-sync/src/providers/tiktok_ads/normalizers.ts",
+        "sha256": "188675c4dfa217d419be20e719068eded858d603526ccbd11b6a0322cd80a11b"
+      },
+      {
+        "path": "packages/marketing-sync/src/providers/tiktok_ads/report-sql.postgres.test.ts",
+        "sha256": "f12488ffe6d5501f23d59b652f7a9662a632759314b5e3b6d010079b9a8a4837"
+      },
+      {
+        "path": "packages/marketing-sync/src/providers/tiktok_ads/report-sql.ts",
+        "sha256": "93b89acc218c68adda95ed2ac2a43ce09727740ea60b8c65706162a9154ee66b"
+      },
+      {
+        "path": "packages/marketing-sync/src/providers/tiktok_ads/source-config.test.ts",
+        "sha256": "0dfb4d42f453030cdaef939091927882e720680c1e9134403756fb47a6325f9d"
+      },
+      {
+        "path": "packages/marketing-sync/src/providers/tiktok_ads/source-config.ts",
+        "sha256": "8b777b08f1f5ea478a499e98fbd82923c346e687e2ba675df4c1965750af312d"
+      },
+      {
+        "path": "packages/marketing-sync/src/public-contract.test.ts",
+        "sha256": "7ca91b26f0897b3fc97b73b1692abaf0e52e694f27c06929ef8306e86292f76a"
+      },
+      {
+        "path": "packages/marketing-sync/src/replay-fixtures/date-shift.test.ts",
+        "sha256": "ef63e3aeb674c5763e03b3e0a1fcd6207d58390c1cdede77cd01e3c0a203f6dd"
+      },
+      {
+        "path": "packages/marketing-sync/src/replay-fixtures/date-shift.ts",
+        "sha256": "687228dc367d3e7de208c5c6c66dff883b31fea11a9b4d0b16718a12de44db32"
+      },
+      {
+        "path": "packages/marketing-sync/src/replay-fixtures/direct-load.ts",
+        "sha256": "8ddbcf5ffd472fe795cb13dabf28e149f9941ed71c6258af1869a3bff33d0c3b"
+      },
+      {
+        "path": "packages/marketing-sync/src/replay-fixtures/fixtures.ts",
+        "sha256": "b46148b8a5e62b4888bfdad1da244205bde96af3d1b14e00a6d8474c6cfa058b"
+      },
+      {
+        "path": "packages/marketing-sync/src/replay-fixtures/index.ts",
+        "sha256": "ceda225d303acf08f80a217eb933f659e6ee8706c0e9d9419c34ffdcc3f18c19"
+      },
+      {
+        "path": "packages/marketing-sync/src/replay-fixtures/load.ts",
+        "sha256": "a09e5cf8dae83efeb48a1830620d81daaea82bc42cf7f643c43430814e3b1b47"
+      },
+      {
+        "path": "packages/marketing-sync/src/replay-fixtures/replay-fixtures.test.ts",
+        "sha256": "da3fc30bc428c36426be600942a77a26940b0829c50e90499b8b67e005860f7f"
+      },
+      {
+        "path": "packages/marketing-sync/src/replay-fixtures/tenant.ts",
+        "sha256": "cdddd5866c4fd907dbb85b202cba5718a5942830f2353a70dd87d0039a521c11"
+      },
+      {
+        "path": "packages/marketing-sync/src/reporting-view-keys.postgres.test.ts",
+        "sha256": "eac3ddeafd4f9f28f7e910f22c0a626b332319d4d5302e54daf9bce00a1c565f"
+      },
+      {
+        "path": "packages/marketing-sync/src/run-artifacts.test.ts",
+        "sha256": "72604d2424263a10c838bcb756f142acdd792e2465182c8db41835137bf82060"
+      },
+      {
+        "path": "packages/marketing-sync/src/run-artifacts.ts",
+        "sha256": "2baa261e8db044bb5313f651102b968617234fd059d5e85147acf1cc12c87ce9"
+      },
+      {
+        "path": "packages/marketing-sync/src/run-containers.test.ts",
+        "sha256": "3fd050533b0d3bc204ed6fce41ec80ab1c0ede96ffbe3f630293c5aed7ec0462"
+      },
+      {
+        "path": "packages/marketing-sync/src/run-containers.ts",
+        "sha256": "e1547ed638b943f3e63128151ed8de51f1c0ddf56981fa51d01686736e7df0ec"
+      },
+      {
+        "path": "packages/marketing-sync/src/run-control-scope.test.ts",
+        "sha256": "59758864f9743bb2a9edf3da516e01045e00b6e1f4bc67cd8eac9f1f373039ec"
+      },
+      {
+        "path": "packages/marketing-sync/src/run-control-session.test.ts",
+        "sha256": "7849464e9a0d0469564fc79790b061e76d2bc721e4cfe812d383d4a8c4aeb0a4"
+      },
+      {
+        "path": "packages/marketing-sync/src/run-control.ts",
+        "sha256": "0bd2650cbb646bb17add1eedd90206c180958858ff0a00e9771a272480b3d9ff"
+      },
+      {
+        "path": "packages/marketing-sync/src/run-custody-plan.test.ts",
+        "sha256": "4cf3beb1c13ebdc658abafef5a4da173a8025e967eee6361e2d811a02fa36d84"
+      },
+      {
+        "path": "packages/marketing-sync/src/run-custody-plan.ts",
+        "sha256": "2a795b5d0bf03ae974433edb24a2e6ced7865f1aff87beff2525e0811f1a7b0d"
+      },
+      {
+        "path": "packages/marketing-sync/src/run-custody-tenant.test.ts",
+        "sha256": "02787796bb7ee55b31af8fff30fcd1d53d155e5696bcca3b7a26acd3552221d9"
+      },
+      {
+        "path": "packages/marketing-sync/src/run-custody.test.ts",
+        "sha256": "25494bf3f3e41ea544be1fc3de93d3fc52922015450e3eca23e942e1c4dc91c2"
+      },
+      {
+        "path": "packages/marketing-sync/src/run-custody.ts",
+        "sha256": "3e4110a8fd6d518d218d5cafc67d557dfe507dcf84f8e7e6ab2d2b98e35d024c"
+      },
+      {
+        "path": "packages/marketing-sync/src/run-publish.test.ts",
+        "sha256": "72739faece845fa21030fcef229cc505f17ae31629a16905301e7637065b8d62"
+      },
+      {
+        "path": "packages/marketing-sync/src/run-publish.ts",
+        "sha256": "e09c5c6060f29ee5ead55456bd4bc05ee9207c44122ee43a214b2741b306e8ec"
+      },
+      {
+        "path": "packages/marketing-sync/src/run-reporting.test.ts",
+        "sha256": "00973cb26dfe63532d976650b95a5bbd99b2435a9e9ffc7747070e64467631b7"
+      },
+      {
+        "path": "packages/marketing-sync/src/run-reporting.ts",
+        "sha256": "6a3b725d544d94e526f9d452447e9e2a66b2500ac59fa54ae77b583a83613e30"
+      },
+      {
+        "path": "packages/marketing-sync/src/run.test.ts",
+        "sha256": "c5ba7d622a22b1e2574227a99162b74b7b28078f87e831044631d63db7ac7b9b"
+      },
+      {
+        "path": "packages/marketing-sync/src/run.ts",
+        "sha256": "32e3c3276b5a2b7fe7b4e68c455a50de931c4e0ee99fd4f61dca5759eae43daf"
+      },
+      {
+        "path": "packages/marketing-sync/src/schedule-runs.test.ts",
+        "sha256": "9c0b4c6a42c8ccbbc07a92b7ad1016a829ed9e7f546e3eeb6e750a860503af02"
+      },
+      {
+        "path": "packages/marketing-sync/src/schedule-runs.ts",
+        "sha256": "d8e120bf4b4a30ced3efa8266db265232bcb7c1a160a037334615210cc2b783f"
+      },
+      {
+        "path": "packages/marketing-sync/src/schedule-window.test.ts",
+        "sha256": "f9bb7f5225f07bfdfa2696db1183ef99a50d2ad4e49e94b91b3ba53d19b9bb0f"
+      },
+      {
+        "path": "packages/marketing-sync/src/schedule-window.ts",
+        "sha256": "078cc05ec4837f11adb784205553dd4d259a28943ff4028cc353c56b835bbef8"
+      },
+      {
+        "path": "packages/marketing-sync/src/schedule.ts",
+        "sha256": "0a1aab0f2847fde68e6acec36682d5d6bf139cf5e3edfb1cf39d50f075500cd1"
+      },
+      {
+        "path": "packages/marketing-sync/src/scheduled-run.test.ts",
+        "sha256": "98587b4ea29fe4955c01ab4a7b1257b126e08bfdd3c2e0b26a098727449826d2"
+      },
+      {
+        "path": "packages/marketing-sync/src/scheduled-run.ts",
+        "sha256": "ef030d911789db6b3b3bf2ab423efa0f77c956c2cb943b1583d8c3bcdf8a387e"
+      },
+      {
+        "path": "packages/marketing-sync/src/sql-reporting-views.postgres.test.ts",
+        "sha256": "c7329501413020fbfc6b6745514293367ebe5db1cd4ed4c68418f3321ca65572"
+      },
+      {
+        "path": "packages/marketing-sync/src/sql-reporting-views.test.ts",
+        "sha256": "a733c8b0467b8e2c8698cb70768ccf25cb34cb958290a139306284d50cc739d8"
+      },
+      {
+        "path": "packages/marketing-sync/src/sql-sync-progress.test.ts",
+        "sha256": "a1edd91efed318d255f6d98b32d23ebc0276633b6a3b18ebf630dd373b5058f7"
+      },
+      {
+        "path": "packages/marketing-sync/src/sql-tenant-boundary.test.ts",
+        "sha256": "b876d6db9c37080d13437c942ce11d6964061bc71819606a535c3d0c78df5bc3"
+      },
+      {
+        "path": "packages/marketing-sync/src/sql-tenant-connection.test.ts",
+        "sha256": "7659cc21332a62167c25dc9ed51c21d8cdf704a775c7cfd32863ca1abbe91cdd"
+      },
+      {
+        "path": "packages/marketing-sync/src/sql.ts",
+        "sha256": "e2b07301bf232778d40cbff54ec1d201b4d7aba00d5f27b90e9f59f440348c16"
+      },
+      {
+        "path": "packages/marketing-sync/src/sql/__snapshots__/sql-output/controlSchemaCatalogSnapshotSql.sql",
+        "sha256": "2538eb1c8bb20ae36c36de8eea08869ecde7ee73c7b6a32afc154fcacae46620"
+      },
+      {
+        "path": "packages/marketing-sync/src/sql/__snapshots__/sql-output/controlSchemaMigrationInput.sql",
+        "sha256": "c9113af8124082b4f19797ab9ccdf9b0f3dcb450de780f2a395a33a353d374e9"
+      },
+      {
+        "path": "packages/marketing-sync/src/sql/__snapshots__/sql-output/controlSchemaMigrationLedgerSql.sql",
+        "sha256": "2e36c114e5143750317b9c033ed354ad6b9cadd542b5043f34cf03201ceb71a4"
+      },
+      {
+        "path": "packages/marketing-sync/src/sql/__snapshots__/sql-output/controlSchemaSql.sql",
+        "sha256": "edbfa7f93a89a1d30a4fa3a6499ffcc40c76073e12f872a0903e9158cbd72110"
+      },
+      {
+        "path": "packages/marketing-sync/src/sql/__snapshots__/sql-output/dropSingleTenantPolicySql.sql",
+        "sha256": "69a455708964bbc3af0f6c4209b1b24badebf9fe8becdceffa4c1e155db158c7"
+      },
+      {
+        "path": "packages/marketing-sync/src/sql/__snapshots__/sql-output/export-surface.json.txt",
+        "sha256": "74c8de712c9a572326b2932d28d33fea73e2551c76fcc8a2864fb3dbcdf38e78"
+      },
+      {
+        "path": "packages/marketing-sync/src/sql/__snapshots__/sql-output/record-control-schema-migration.sql",
+        "sha256": "6659a8cc7c4fccec8596ac08d3d1b2c339e2de5728a0e0e5bff8e0822cade758"
+      },
+      {
+        "path": "packages/marketing-sync/src/sql/__snapshots__/sql-output/refusals.json.txt",
+        "sha256": "4110dbd98eb935bc0733f3e735ca59d8f00737ab2de77ad19275bc23587d43d5"
+      },
+      {
+        "path": "packages/marketing-sync/src/sql/__snapshots__/sql-output/reporting-contract-queries.json.txt",
+        "sha256": "201b96a88bbb1c80cb78dfd19b7b102cf1352483c1bd1d0c0584448c430174db"
+      },
+      {
+        "path": "packages/marketing-sync/src/sql/__snapshots__/sql-output/reportingViewSql.sql",
+        "sha256": "c29120352578c71428bd3c51e60e462d1e86963e9487e0bb680ceeb62b4afb4d"
+      },
+      {
+        "path": "packages/marketing-sync/src/sql/__snapshots__/sql-output/shared-control-runtime-grants.sql",
+        "sha256": "511fe99e58836b31556b365fa623b7309fa13f093ba1462180180cdbc4fed523"
+      },
+      {
+        "path": "packages/marketing-sync/src/sql/__snapshots__/sql-output/sync-progress-view.sql",
+        "sha256": "519a584366268499f109ff389a826c028b5e4d8d6a67e4fce3244603d6da3d56"
+      },
+      {
+        "path": "packages/marketing-sync/src/sql/__snapshots__/sql-output/TENANT_CONTROL_BOUNDARY_SQL.sql",
+        "sha256": "fac6d7e202c724adc80428d464c025ca009e91bada9d2ea05a0093b76520b2e3"
+      },
+      {
+        "path": "packages/marketing-sync/src/sql/__snapshots__/sql-output/tenant-connection-schema--google_ads_default.sql",
+        "sha256": "44395d616c738399b56d3e47243139ad472d7306574ca5c7374bacf3ca542ac5"
+      },
+      {
+        "path": "packages/marketing-sync/src/sql/__snapshots__/sql-output/tenant-connection-schema--google_search_console_default.sql",
+        "sha256": "b3e273f985ae38e9dfd92846f26ac5b25e342c4ef919d9f2afcfda0bba4d16d1"
+      },
+      {
+        "path": "packages/marketing-sync/src/sql/__snapshots__/sql-output/tenant-connection-schema--meta_ads_metadata.sql",
+        "sha256": "348bdaf399decd654018136edeb84721b33b43d0477245512252a0d44498a2ac"
+      },
+      {
+        "path": "packages/marketing-sync/src/sql/__snapshots__/sql-output/tenant-connection-schema--meta_ads_performance.sql",
+        "sha256": "821d8d12efacf0a6a5aba796968d360baf93285dfafff49d2d909a88d9b1af7e"
+      },
+      {
+        "path": "packages/marketing-sync/src/sql/__snapshots__/sql-output/tenant-destination-default-privileges.sql",
+        "sha256": "c0c09b2c14adaa72ca84064deb6d2e1a10a099f3c4ef262c0dba12cc47164e8a"
+      },
+      {
+        "path": "packages/marketing-sync/src/sql/__snapshots__/sql-output/tenant-destination-schema.sql",
+        "sha256": "9a587de4090f06a80eb67e3894894e6e31d609c4c6aa6b5f2de94129ab8b7057"
+      },
+      {
+        "path": "packages/marketing-sync/src/sql/__snapshots__/sql-output/tenant-grant-matrices.json.txt",
+        "sha256": "d36370ff10550926da4ad1b1cd050d98606dfd3dcd68073d815682594b1263e4"
+      },
+      {
+        "path": "packages/marketing-sync/src/sql/__snapshots__/sql-output/tenant-names.json.txt",
+        "sha256": "9d86d295dff83efc8c38146a3b1cce92101f2adbbe0d5c97d23254e0e8d04347"
+      },
+      {
+        "path": "packages/marketing-sync/src/sql/__snapshots__/sql-output/tenant-reporting-views--google_ads_default.sql",
+        "sha256": "5efaa74cdad1436c836098bda175c2a3ebc58e19631c3960aa8b6fcdfebc05ef"
+      },
+      {
+        "path": "packages/marketing-sync/src/sql/__snapshots__/sql-output/tenant-reporting-views--google_ads_default+google_search_console_default.sql",
+        "sha256": "ecd4e35885d5f046b6358a477e896ee67c00ba78e14bb148e16a912ef410a0a5"
+      },
+      {
+        "path": "packages/marketing-sync/src/sql/__snapshots__/sql-output/tenant-reporting-views--google_ads_default+google_search_console_default+meta_ads_metadata.sql",
+        "sha256": "618b38b176423ee80f8232e6080fe71f9e2ea9800febdc89ead3a9463f529113"
+      },
+      {
+        "path": "packages/marketing-sync/src/sql/__snapshots__/sql-output/tenant-reporting-views--google_ads_default+google_search_console_default+meta_ads_metadata+meta_ads_performance.sql",
+        "sha256": "c2287b1d858319cf324a1f2e50aec4b065ebf46fd30d681619e01fcc4b44c222"
+      },
+      {
+        "path": "packages/marketing-sync/src/sql/__snapshots__/sql-output/tenant-reporting-views--google_ads_default+google_search_console_default+meta_ads_performance.sql",
+        "sha256": "87135d985b2e6acf4ee5be3ad88760bc40c7797f75ef6f1b17124321a4b58d54"
+      },
+      {
+        "path": "packages/marketing-sync/src/sql/__snapshots__/sql-output/tenant-reporting-views--google_ads_default+meta_ads_metadata.sql",
+        "sha256": "e93664264c4610547d84f019ea572c09d24e2c06bbffa5fa9b4b653e8a9e7bfa"
+      },
+      {
+        "path": "packages/marketing-sync/src/sql/__snapshots__/sql-output/tenant-reporting-views--google_ads_default+meta_ads_metadata+meta_ads_performance.sql",
+        "sha256": "f8fead24723bc27df8fd1fecde907c3367f11e2150a4bfbc326ca1bfa6295ddc"
+      },
+      {
+        "path": "packages/marketing-sync/src/sql/__snapshots__/sql-output/tenant-reporting-views--google_ads_default+meta_ads_performance.sql",
+        "sha256": "7fb6034962a6e4eedea25391dd7f786c871023d6d84c6b5daf5acc61f0ac76ed"
+      },
+      {
+        "path": "packages/marketing-sync/src/sql/__snapshots__/sql-output/tenant-reporting-views--google_search_console_default.sql",
+        "sha256": "81aefcfe855d44f8b00c5a49220ebf62ad7c75d7d60746cfc1eafaaba7e3d6f6"
+      },
+      {
+        "path": "packages/marketing-sync/src/sql/__snapshots__/sql-output/tenant-reporting-views--google_search_console_default+meta_ads_metadata.sql",
+        "sha256": "53cebffc2fd0b985e5c6919e95c71f062de101d5f067a22da734022515f47902"
+      },
+      {
+        "path": "packages/marketing-sync/src/sql/__snapshots__/sql-output/tenant-reporting-views--google_search_console_default+meta_ads_metadata+meta_ads_performance.sql",
+        "sha256": "3f9bed9740c90be5dd9b5e80dc5d99b15121a9f877ce337ed356491892d9870d"
+      },
+      {
+        "path": "packages/marketing-sync/src/sql/__snapshots__/sql-output/tenant-reporting-views--google_search_console_default+meta_ads_performance.sql",
+        "sha256": "4552d69c4491841bf409a888e08d4d932ff60a0a151fe2aabe6232ef578919e8"
+      },
+      {
+        "path": "packages/marketing-sync/src/sql/__snapshots__/sql-output/tenant-reporting-views--meta_ads_metadata.sql",
+        "sha256": "38afef007d21d7dfd3c5619a97a02ddd0e70893b7fb734cc1846d584019e17e4"
+      },
+      {
+        "path": "packages/marketing-sync/src/sql/__snapshots__/sql-output/tenant-reporting-views--meta_ads_metadata+meta_ads_performance.sql",
+        "sha256": "8d6f33e672d04a11d688cf0bfe3d451ecd17e7101b4595a205eca38050590c75"
+      },
+      {
+        "path": "packages/marketing-sync/src/sql/__snapshots__/sql-output/tenant-reporting-views--meta_ads_performance.sql",
+        "sha256": "5bb86f2678bdc6197ad1cc6c2998961808a4f3fada31965c3c25d4817aafda97"
+      },
+      {
+        "path": "packages/marketing-sync/src/sql/control-schema.ts",
+        "sha256": "00289163f682207fde8af60fb72767a0d14cb723fc112db37fb3cc3cc5033ac6"
+      },
+      {
+        "path": "packages/marketing-sync/src/sql/identifiers.ts",
+        "sha256": "bf4d18a2b9226fe55e59b99c374a53f7e9133ab6fc01c9e64fc4b6aa6ae09f00"
+      },
+      {
+        "path": "packages/marketing-sync/src/sql/provider-set.test.ts",
+        "sha256": "2f5ff08b3f9c49dab081510c8cb789dd36c60883f522058dc8fb5fa612d8f77a"
+      },
+      {
+        "path": "packages/marketing-sync/src/sql/provider-set.ts",
+        "sha256": "896cb3661605ca2ed08573e7ae1d314f2323a1742d29a770e2cf62c232224682"
+      },
+      {
+        "path": "packages/marketing-sync/src/sql/reporting-assembler.test.ts",
+        "sha256": "ed59b4226c29af380a400a4b0ff5edd4454fc7d5f079cf1fcb69fe6b39eb46d4"
+      },
+      {
+        "path": "packages/marketing-sync/src/sql/reporting-assembler.ts",
+        "sha256": "a5e379d1be84da6f84e06aa04f9ce337ca9967424732c530ff4edbe46d77bc7e"
+      },
+      {
+        "path": "packages/marketing-sync/src/sql/reporting-provider.ts",
+        "sha256": "990b2409f7dd227cbe0e5c12bd49303ac31ea9a69e502a2ddecd63e8f355fdef"
+      },
+      {
+        "path": "packages/marketing-sync/src/sql/reporting-views.ts",
+        "sha256": "e8218b0067a2207cc39dd60f421ad3a3b059a7d1e699d243fb8c1d5b29253570"
+      },
+      {
+        "path": "packages/marketing-sync/src/sql/sql-output.test.ts",
+        "sha256": "ea53aac8f61d9567444203b27ad9bd5ee073b9aa92ad71ea4692021b58e384e5"
+      },
+      {
+        "path": "packages/marketing-sync/src/sql/sql-types.test.ts",
+        "sha256": "6cc9d7d88f7bbc597c19c1582e502b54b85d8425793d8f3e514c37429351a47b"
+      },
+      {
+        "path": "packages/marketing-sync/src/sql/sync-progress.ts",
+        "sha256": "83df61e7fd674cdbc73d3d348cae97b63a4ede0b8af0639bcab1977357e7a99e"
+      },
+      {
+        "path": "packages/marketing-sync/src/sql/tenant-boundary.ts",
+        "sha256": "5088e0e500d2aa2cddcdf610dee70bbe229e0a3844abf83d3191e4adf8f5d01b"
+      },
+      {
+        "path": "packages/marketing-sync/src/sql/tenant-destination.ts",
+        "sha256": "1ab78b7d7eebd86f8a3f7998a6dbee47f57279ff323cf32cc2c664b524bb0370"
+      },
+      {
+        "path": "packages/marketing-sync/src/tenant-read-model.postgres.test.ts",
+        "sha256": "d06d4ae383534ba2997db86087cd284eb2872e69d7074209e1d905dfcc4aa12b"
+      },
+      {
+        "path": "packages/marketing-sync/src/tenant-reader-boundary.postgres.test.ts",
+        "sha256": "0d67d2e184ec1c559767f8c49f8018fdcf2e2f01ae54b82b5f74747c5f4794e8"
+      },
+      {
+        "path": "packages/marketing-sync/src/tenant-source-template.test.ts",
+        "sha256": "2e4ffabfa83673e5b44799662cf2880b35e6696012d64620fc76e27560c14460"
+      },
+      {
+        "path": "packages/marketing-sync/src/test-fixtures/meta-catalog.example.json",
+        "sha256": "7d440a82dbba829eac01bec9a936ee5a63a00c4c07c5f5ece52a0cf11bf18ab8"
+      },
+      {
+        "path": "packages/marketing-sync/src/test-fixtures/qualified-run-doubles.ts",
+        "sha256": "28e7169ecec7b19689c32d04c3173942d8f80688538960cfb3acb900179ad33b"
+      },
+      {
+        "path": "packages/marketing-sync/src/test-fixtures/synthetic-manifest.ts",
+        "sha256": "349f2a00492d07c29528abe69d6a760d56bc97f7167577827ebeb01013df20c5"
+      },
+      {
+        "path": "packages/marketing-sync/src/test-fixtures/synthetic-provider/catalog.ts",
+        "sha256": "604d28e2393d76c1c4626e9eaeea1a18e243b2ea511342019839dd4aa8dddeb9"
+      },
+      {
+        "path": "packages/marketing-sync/src/test-fixtures/synthetic-provider/compatibility.json",
+        "sha256": "3d92c673476e43cdcc6da7bb270fc50030bac9c9537aaf74a416dd2521677677"
+      },
+      {
+        "path": "packages/marketing-sync/src/test-fixtures/synthetic-provider/fixtures/admission/catalog.json",
+        "sha256": "0210d6c2b784b309eeb6ae68c0b1b1f53fcb76851288cc05b6fd0740fde6bf5f"
+      },
+      {
+        "path": "packages/marketing-sync/src/test-fixtures/synthetic-provider/fixtures/admission/source-config.json",
+        "sha256": "41c9bde0270d2bd369750e70d35aa3503b1a813636776204cc5351585424a7a4"
+      },
+      {
+        "path": "packages/marketing-sync/src/test-fixtures/synthetic-provider/image/Dockerfile.synthetic",
+        "sha256": "6724173fa155355486d60cc638c797946254a752f93624ae03074d08a17bd0d7"
+      },
+      {
+        "path": "packages/marketing-sync/src/test-fixtures/synthetic-provider/image/patch-synthetic-manifest.py",
+        "sha256": "ce219d16454700b6ff6e4d545d83792d4f7c16638afbaad82ff405b328c1faec"
+      },
+      {
+        "path": "packages/marketing-sync/src/test-fixtures/synthetic-provider/manifest.ts",
+        "sha256": "93984ad66c648e8bcea3b05a2d592af0c036b5c6ba6edfd06d73ccbee0c44f18"
+      },
+      {
+        "path": "packages/marketing-sync/src/test-fixtures/synthetic-provider/normalizers.ts",
+        "sha256": "5106d530dc389462768fe7e892acc1fcd16c7bf5849533b62f9ec70f760776d0"
+      },
+      {
+        "path": "packages/marketing-sync/src/test-fixtures/synthetic-provider/report-sql.ts",
+        "sha256": "70a426a4126c4fdc0f9336327abe8aa02eeeedfd0326c6f157b75662ac3af8dc"
+      },
+      {
+        "path": "packages/marketing-sync/src/test-fixtures/synthetic-provider/source-config.ts",
+        "sha256": "4bef543d6aba6322fbfc95eda7c7ed0bc1e8664153e2a5024972ee09bb6ec525"
+      },
+      {
+        "path": "packages/marketing-sync/src/test-support/.npmignore",
+        "sha256": "16e05383fb890914e2d34425b8a80ce34ed3a87c3e87203fc555986725b65d66"
+      },
+      {
+        "path": "packages/marketing-sync/src/test-support/pscale-standin.ts",
+        "sha256": "14f6b85f946730713251538d57f83e8d42cdf7ece42211aa183b8d39c12defc8"
+      },
+      {
+        "path": "packages/marketing-sync/src/test-support/reporting-database.ts",
+        "sha256": "f181e4f9957a32a79ee9753725d80dba573e5b86ce9838ca236e5a027973bb20"
+      },
+      {
+        "path": "packages/marketing-sync/src/test-support/wire-database.ts",
+        "sha256": "a2763c82eacafde00042fbebc017c4a4689f4217b60bd262370bd67251c06c22"
+      },
+      {
+        "path": "packages/marketing-sync/src/tutorials/configure-connections.ts",
+        "sha256": "749ea833938c586c6661dc76dfa705efdc828680c1d15bad63dfa0002aa830f7"
+      },
+      {
+        "path": "packages/marketing-sync/src/tutorials/prepare-bounded-run.ts",
+        "sha256": "fc6f2cddc8af23c2687c336faf6d601e58b8ef8e3e6ba69ac210d00ddb4c49cb"
+      },
+      {
+        "path": "packages/marketing-sync/src/tutorials/run-historical-comparison.ts",
+        "sha256": "887f8c784ec4520713d5999f4d5b2f6ef854e8e39bf0dadff6be9fb978d77355"
+      },
+      {
+        "path": "packages/marketing-sync/src/tutorials/tutorials.test.ts",
+        "sha256": "ccc4f53bfb6372250676a5c9a5467e363216371fc4a549d4a6a1123df834bc43"
+      },
+      {
+        "path": "packages/marketing-sync/tsconfig.json",
+        "sha256": "c28e420ac759b0617e561fe51d2101d58ddc8958b9f51b077a34438b6261a7c5"
+      },
+      {
+        "path": "packages/marketing-sync/tsdown.config.ts",
+        "sha256": "cce32c99306f1d708c5bf4d7a3dccb9231587fd32c5b55eb813d1d739666ee3e"
+      },
+      {
+        "path": "packages/marketing-sync/vitest.config.ts",
+        "sha256": "71f2f9411c90be922b00c4778762185642e37543d4a53f5757033270af835697"
+      },
+      {
         "path": "packages/meta-ads/examples/preview-boost-plan.test.ts",
-        "sha256": "2ab8acad3a0a1f7a347f09990fe24bda862cf51d8baa3b332715c6d15be32c3b"
+        "sha256": "39a5184400dde2e0819c39b48277d773eab87ae3318588355e13dcff99b91999"
       },
       {
         "path": "packages/meta-ads/examples/preview-boost-plan.ts",
-        "sha256": "bce618d33af4ae1771536be38d734e25e371a437eff2eae348e2383b51261aee"
+        "sha256": "a0c8ec71c1ea5955d08f091d5f70cbcf92d9aeb1a6f5b8dfda775f1a6f11d762"
       },
       {
         "path": "packages/meta-ads/package.json",
-        "sha256": "b083174815126c63f7fc18740e61c94c9b17a29507a9aff9f92dffd9ba745db2"
+        "sha256": "d69961ac0bc2eeae7354e3c06f781c04e01221af03862c602392f48d143d52b0"
       },
       {
         "path": "packages/meta-ads/product.json",
@@ -1223,7 +2751,7 @@
       },
       {
         "path": "packages/meta-ads/README.md",
-        "sha256": "4cacd9de7f78fdca16dcdf563db8cc304f0cc34f4283a3a3ba84f8467b867bd7"
+        "sha256": "4c64f9ee4369fc66eae475488dfd7965b727e1043ec78445b3430fb7c2e93749"
       },
       {
         "path": "packages/meta-ads/scripts/live-smoke-options.mjs",
@@ -1238,36 +2766,124 @@
         "sha256": "d40bbe6c21b95cce38de8f01684ebd14f1b0c10b1a7984d1a423bb365deb3d1e"
       },
       {
-        "path": "packages/meta-ads/src/boost-deployment.test.ts",
-        "sha256": "8825b70b523387cc8b9d534d081da419b2854b96a50adebe5bf159ac7f1e38f4"
+        "path": "packages/meta-ads/src/ad-connector-manifest.test.ts",
+        "sha256": "552f3decdaf475f76ac1ef1273493010f1cf5177439b9b8c904351f3bca12fee"
+      },
+      {
+        "path": "packages/meta-ads/src/body-credential-transport.test.ts",
+        "sha256": "d2221a8fc53b2a5d8d1488987ac2d152c7e26fa91086852895d0bfcdee21140a"
+      },
+      {
+        "path": "packages/meta-ads/src/campaign-creative-deployment.test.ts",
+        "sha256": "a72f70cf3f9dc4e3dc4b0f6506e4a20184732325cdba13fcc4e38ec1d6c86763"
       },
       {
         "path": "packages/meta-ads/src/campaign-deployment.test.ts",
-        "sha256": "1f4fc5d63814aa3b67590524a39816a9912a8f341504d9b930fc2700f4d0c11f"
+        "sha256": "1f3ae3323fbf54c10a900408dd31e771d83ac7fcc739f993dacfa7ccd425788b"
+      },
+      {
+        "path": "packages/meta-ads/src/code-mode-carousel-video.test.ts",
+        "sha256": "30bd458fa7757a58a2f325b8179434bfaded9a8d72b01822bc5f59cd2f20eb0a"
+      },
+      {
+        "path": "packages/meta-ads/src/code-mode-creatives.test.ts",
+        "sha256": "803948d41d7baaee29cf84481d34f53d7cbb39b0d926ecfcc2fe4844e33d5f7d"
+      },
+      {
+        "path": "packages/meta-ads/src/code-mode-lists.test.ts",
+        "sha256": "699704a8cea0f4d955d02b3668c5fb64ff16acc3fd9c0b292921bcce70c70f43"
+      },
+      {
+        "path": "packages/meta-ads/src/code-mode-live-fixes.test.ts",
+        "sha256": "42f4c9d14d869294888ef4185add244021e913a93bcbe67624f1c9ea0cc6e7f4"
+      },
+      {
+        "path": "packages/meta-ads/src/code-mode-reads.test.ts",
+        "sha256": "e2674f8ede961e99d6b7339e10507f7252de17d797e1495d990847ea444f2d13"
+      },
+      {
+        "path": "packages/meta-ads/src/code-mode-rerun-fixes.test.ts",
+        "sha256": "78ff36a63cb32abc5a97c7ca0fd9548c093a2a90b3014d8a33842daeb825b2ae"
+      },
+      {
+        "path": "packages/meta-ads/src/code-mode-review-r1.test.ts",
+        "sha256": "236129a58bdf02fe8a775683fcd3f5701a1c080853ffef47fc94fef6afebeaf3"
+      },
+      {
+        "path": "packages/meta-ads/src/code-mode-write-gaps.test.ts",
+        "sha256": "7619a889865a4abb38089fce180da71170e6f3d9768c1bd6e485c2a1a4685557"
+      },
+      {
+        "path": "packages/meta-ads/src/code-mode.test.ts",
+        "sha256": "002eb0a03910076afaa950941c8c7e9b003ef0f7372c193f202a4752bf5bdd5f"
+      },
+      {
+        "path": "packages/meta-ads/src/code-mode.ts",
+        "sha256": "dc7cf03303e533c0cb6de8c6eb175fe522b55e7a2d292ddfffde6d8d4993d58b"
       },
       {
         "path": "packages/meta-ads/src/connector-safety.test.ts",
-        "sha256": "4a32795609954e29f3ea1ca273fb7718548260cb604720bb301418927379b9a2"
+        "sha256": "5dd72591ea792834441a38a7fbcd93fe130f31a5fc51ebc562aafafd434e31fe"
       },
       {
         "path": "packages/meta-ads/src/deployment.ts",
-        "sha256": "a4667c572ab4eb6862109497eb4e4dc98ac3af2b69ed1f8b5144bf7792ab796d"
+        "sha256": "63d78720ab02637e8aabed944359c5849ccd88eb9c15337c5efabfe00ed40416"
+      },
+      {
+        "path": "packages/meta-ads/src/fixtures/ad-connector/account.json",
+        "sha256": "0b231028fa242672c2d9cfa3409c63ddae8ad94aef3b8cefc85e41d07aecac51"
       },
       {
         "path": "packages/meta-ads/src/import-boundary.test.ts",
-        "sha256": "9e88fc1ee52d9e35390da859062b894423d109827cb0c00edf9d05c83e4255a2"
+        "sha256": "c9431cde821d5363d6cb096271e98631335777f1a600a847ce91e9aaae0e6397"
       },
       {
         "path": "packages/meta-ads/src/index.ts",
-        "sha256": "b20f3161c0fb8651f6bd2efe6db169d20ccbaebaed4631ec804775d6bc5bcb29"
+        "sha256": "52b6332baba47369efd06fb5b6059d6837d2ea641987d874fa7908465dd1b04a"
       },
       {
-        "path": "packages/meta-ads/src/internal/boost-deployment.ts",
-        "sha256": "1118323dfe0562603e03ec3b5a83d4dd097c721b434302ab87b6ebdc61437520"
+        "path": "packages/meta-ads/src/internal/ad-connector-manifest.ts",
+        "sha256": "33a4d4bf4d14877ea847f6201f39086345eb0fb074e9bee1bd079ffb2e318263"
+      },
+      {
+        "path": "packages/meta-ads/src/internal/body-credential-transport.ts",
+        "sha256": "bc5824654d2eaddd5c2cb976aa3b0e0a76f2557e4c1ce4138d95b76d1a8f1cfb"
+      },
+      {
+        "path": "packages/meta-ads/src/internal/boost-options.ts",
+        "sha256": "b6128cc19032d965711de56ccc3be61f74c14632615a79635a4c9100209e2d67"
       },
       {
         "path": "packages/meta-ads/src/internal/campaign-deployment.ts",
-        "sha256": "d0d718f7d80b87729c7531b3e3652c5b1de884f4e931d4f83b24e5a738baba09"
+        "sha256": "4d0a6f48a150fb1b0471b6f9701e0d179895069bbeb9411f2bbaa9052dbd0114"
+      },
+      {
+        "path": "packages/meta-ads/src/internal/code-mode-method.ts",
+        "sha256": "0255f3ad682a49e9cef7ee2e670a15fcfa29c9816c0fcd3a8c3da0405b5927d7"
+      },
+      {
+        "path": "packages/meta-ads/src/internal/code-mode-reads.ts",
+        "sha256": "15b6f3618a4c7a06bc325038dd7a029c196768da6d5e3fdcce17ff8e089a7bad"
+      },
+      {
+        "path": "packages/meta-ads/src/internal/creative-url-tags.ts",
+        "sha256": "b6a8e8674d896b041ee9bbcecbb94a3ef6c318c071c12c364dfdfd7b1faa9666"
+      },
+      {
+        "path": "packages/meta-ads/src/internal/destination-spec.ts",
+        "sha256": "847d3cad2897a97a8acd5f0ba7928d7235fb29f4a59bcb63e47258c6c3b7fb85"
+      },
+      {
+        "path": "packages/meta-ads/src/internal/iso-country-codes.ts",
+        "sha256": "358a5bac277080fe8576d52f3c23f47a9d36602e9b472f85b53128e0e9a1ba3c"
+      },
+      {
+        "path": "packages/meta-ads/src/internal/link-creative-input.ts",
+        "sha256": "e849195f71358d98404d0925117bc279f24da4cbdbca236e441cc6c33697cf41"
+      },
+      {
+        "path": "packages/meta-ads/src/internal/lookalike-location.ts",
+        "sha256": "19b615770bead2ffab47fb6323bb9c4a6ec2b4f340f57f3b9002f4f8fa5adec5"
       },
       {
         "path": "packages/meta-ads/src/internal/meta-ads-ambiguous-write-error.ts",
@@ -1275,35 +2891,87 @@
       },
       {
         "path": "packages/meta-ads/src/internal/meta-ads-api-error.ts",
-        "sha256": "8b0afd1eeb55911ef901c39270235be905bf737b433be9f79f52b676c3caf528"
+        "sha256": "4a211a5a11a41950f66780cefaa4b6fe705a7a7af8f2ee514bee8793e4bc8910"
       },
       {
         "path": "packages/meta-ads/src/internal/meta-ads-client.ts",
-        "sha256": "fac88dec8ebba8c66e0341980ced89e73316d2d6add6a894e973eeb4bdad2ce7"
+        "sha256": "b3bab66ad0ca10030c5d75c9ad9af26e107d671300619447dedb8f95e9bbb18c"
       },
       {
         "path": "packages/meta-ads/src/internal/meta-ads-contract-drift-error.ts",
-        "sha256": "09d1932d0c9c96a9b067eeff6f34c0702f4c3301a036540348789e999bdf7c40"
+        "sha256": "7f162a769218e836bae5d5923510a145ecac9e93827a16990708d5e38d097f82"
+      },
+      {
+        "path": "packages/meta-ads/src/internal/meta-ads-deadline-error.ts",
+        "sha256": "6209131a6d4808e9f9b2941ceea4692e5fedc4be2c42ed940fb99c7b50b28dd4"
+      },
+      {
+        "path": "packages/meta-ads/src/internal/meta-ads-rate-limit-error.ts",
+        "sha256": "d7adc20ac2a5f9951fae746e670ddcc91abf27152fe2006e006c1ddb56f46e1a"
+      },
+      {
+        "path": "packages/meta-ads/src/internal/meta-ads-transient-write-error.ts",
+        "sha256": "a07be10ad28f501b63d9bd8810b00a53bc84fa7a0441bddab0dac18db406114f"
       },
       {
         "path": "packages/meta-ads/src/internal/mutation-canary.ts",
-        "sha256": "fb2e391ad0f2b8e0704dfe7292cc76bcd98b47c584025eb5033130dfd08df3c2"
+        "sha256": "5b067a2e6db67cfd4671a4af33cd9b4bea6883ff21bda1bc6a49e40aed8c2bb5"
+      },
+      {
+        "path": "packages/meta-ads/src/internal/post-campaign-deployment.ts",
+        "sha256": "587ab8c35ccf8becc0b50d2455554681288069aef9d9cef329391fb29b4fdf43"
+      },
+      {
+        "path": "packages/meta-ads/src/internal/post-creative-check.ts",
+        "sha256": "d0e1cd0f81df635614b827ac00a45d787a50f6fea856a9a70e4174ebe1077161"
       },
       {
         "path": "packages/meta-ads/src/internal/provider-version.ts",
-        "sha256": "b33fbfc18e42f4eb0fb71055aa0df6d0e8ad1253d9c1dbf4b2c9dcb0491b4647"
+        "sha256": "debdec20887b1c0b2bd9158338bbe5ffaf1f627eb9deec5265f6468e6751db5a"
+      },
+      {
+        "path": "packages/meta-ads/src/internal/rate-limit.ts",
+        "sha256": "4ceac83b55ea1f4b450ec066cc9107fde122477ac250dc0c86f8e01dc8ab2a93"
       },
       {
         "path": "packages/meta-ads/src/internal/read-canary.ts",
         "sha256": "63b2a368c1de64f3f8113db89c02af223a7e288627c3c612e5b9d8288e298b33"
       },
       {
+        "path": "packages/meta-ads/src/internal/redact.ts",
+        "sha256": "23b0991fa3d8390e7bd75e76e3b04974bfff811ad21e1c3fdea68c8a858b706c"
+      },
+      {
+        "path": "packages/meta-ads/src/internal/removed-placements.ts",
+        "sha256": "319ea38f904f6b01693bcd887a7c1b428109795f3f8585780dad7e9fb80d9cbe"
+      },
+      {
+        "path": "packages/meta-ads/src/internal/request-trace.ts",
+        "sha256": "92178770102259b2a987dcaf44b3893746fe2380049c2af30ab3276e64ff0032"
+      },
+      {
+        "path": "packages/meta-ads/src/internal/resource-readback.ts",
+        "sha256": "68dca24e05fae653f5abb0b56817e58dfcf1eb047fdc618ddde3389e757a56d4"
+      },
+      {
         "path": "packages/meta-ads/src/internal/types.ts",
-        "sha256": "01a98c635a728caafde410a092310520f5ddcb6a1db66fb26860b24da69ff1c1"
+        "sha256": "6e3c6c2eb31630d99707a458e7079f1e520a2221f6b980ee689364f16a8a4624"
+      },
+      {
+        "path": "packages/meta-ads/src/internal/write-readiness.ts",
+        "sha256": "efd5f5c4210851c267f9248ce1577981698c6ad2e8a49ab576187807be5f58c5"
+      },
+      {
+        "path": "packages/meta-ads/src/manifest.ts",
+        "sha256": "1f1dbe675bfaeec382ef691ea774fe14677a9b92a4836f81a5145fc0856ffac3"
       },
       {
         "path": "packages/meta-ads/src/meta-ads-client.test.ts",
-        "sha256": "9238096f003a062d954b4fd4554425da084c4cba917c2efaca1b531f9a7e24f2"
+        "sha256": "7376fa37ab3f7a2f7a4770a0214e230b094e81f03f7d6ee197ce5cd07397fde5"
+      },
+      {
+        "path": "packages/meta-ads/src/meta-ads-rate-limit.test.ts",
+        "sha256": "864ed788bf115a83751578d6bfd9200aeb4a4a31c0f38a5593c2a8fd2314aeda"
       },
       {
         "path": "packages/meta-ads/src/mutation-canary.test.ts",
@@ -1314,12 +2982,24 @@
         "sha256": "aef2c6f40adc6818eb9c96857b83c1853d2b40fda35731d04f0843a87c4500a4"
       },
       {
+        "path": "packages/meta-ads/src/post-campaign-deployment.test.ts",
+        "sha256": "dde4d6dac6cd09415adc4fa7ec2a0477f62d4e63bfe94fca07eaf909ac082381"
+      },
+      {
         "path": "packages/meta-ads/src/read-canary.test.ts",
         "sha256": "d9b6652188880f3966cba31a538d8700a71d934e725abcf6254719103dee62cc"
       },
       {
+        "path": "packages/meta-ads/src/resource-readback.test.ts",
+        "sha256": "9ad315cf3777ce447fe645d29fba7f3dff435d32051913fde3e53cb34e00d3a4"
+      },
+      {
         "path": "packages/meta-ads/src/response-validation.test.ts",
-        "sha256": "9939e1586430d190456f8b76d57e47ab9f8118b104971cae3704716c6d79daa0"
+        "sha256": "09a5d891a638512ca414bdc95e5d20f6854615ae4dcda9381fde01b800038861"
+      },
+      {
+        "path": "packages/meta-ads/src/write-readiness.test.ts",
+        "sha256": "45b5402e4c0e133642fae2ea9a3c5fddf997f3a2ac86f6a400e69c97987516e6"
       },
       {
         "path": "packages/meta-ads/tsconfig.json",
@@ -1327,7 +3007,7 @@
       },
       {
         "path": "packages/meta-ads/tsdown.config.ts",
-        "sha256": "6544584b5cdc056b985c354b7b3a5f7da018321004e58b6d42aa5ad56a149a36"
+        "sha256": "055f9b896a3b3415537e2a473f8f3282fe4a7d85e33fbbf96451500fa007f2e5"
       },
       {
         "path": "packages/meta-ads/vitest.config.ts",
@@ -1335,43 +3015,79 @@
       },
       {
         "path": "packages/meta-social/package.json",
-        "sha256": "170dfc57f9448b44bb1c822e5459e91d6162582e953a8c608bdfaff37b4f2920"
+        "sha256": "ebb1c3ac4b12649f6442c1458fd021b71e37347d53a35c9a20bd8e0fcee647f9"
       },
       {
         "path": "packages/meta-social/product.json",
-        "sha256": "83f339e8deae7accd330f7f85ca482d2e85bb2efce8646bb8abbdff8ae4a3c24"
+        "sha256": "10a717341e72bcc7b5245fb9db73ff832bce64c8b303ded5bdf4c00ce354b73a"
       },
       {
         "path": "packages/meta-social/README.md",
-        "sha256": "5cd215172a520460b7558a6f9c01fecb66d9949edf219c29ceba55f9970d3dab"
+        "sha256": "e450a3aa3a4c345afcd9956f793d7cb84687059119faa5da784b11f4b325667e"
+      },
+      {
+        "path": "packages/meta-social/scripts/live-smoke.mjs",
+        "sha256": "bbb0ddf2338b7ad0ba43c68e7518bd12cbc50bb33b7734305fe4485245640368"
+      },
+      {
+        "path": "packages/meta-social/src/comments.ts",
+        "sha256": "4c7f622a41dbe7f07ee44f49114c41c3dffb5d2ef6045963255e783423d77294"
       },
       {
         "path": "packages/meta-social/src/connector-safety.test.ts",
-        "sha256": "a13215f566ad9526f31f426c06222775a6d66c132c3ff7fec075833663d7fdae"
+        "sha256": "336f52d782f9cad592538a18188e3e0bb388e3b48f13a92b2854acbfc98deac5"
       },
       {
         "path": "packages/meta-social/src/import-boundary.test.ts",
-        "sha256": "746a675c41aa5d7e92f0b799a05ce68b0b6ba3bb63896b7819676073dc566570"
+        "sha256": "c1f21d9669231683f4a26cdbe2b674b1fb9e9b19fb67c6ff1d7cb0092ea0eceb"
       },
       {
         "path": "packages/meta-social/src/index.ts",
-        "sha256": "da56adee113b0c8c865f0c9ea94f067e7ba0a899d43b23faefc41a68a5567ab9"
+        "sha256": "e7bcf71d19bd8e58049de48a7e471472842aa42b25477dd5d225d74e6bdeacd6"
       },
       {
-        "path": "packages/meta-social/src/meta-social-api-error.ts",
+        "path": "packages/meta-social/src/instagram.ts",
+        "sha256": "1996c9b0e9986aba7e9ccd66d38d88b155acf35f3c40b80ed54eb946076fe03d"
+      },
+      {
+        "path": "packages/meta-social/src/internal/long-lived-token.ts",
+        "sha256": "e7b8c9405ecbe41ff63cbfeb855d1d4a760775e9d40c92e89f14eaa54755b27a"
+      },
+      {
+        "path": "packages/meta-social/src/internal/meta-social-api-error.ts",
         "sha256": "0ad5663afc1ebdd7c793f8881cec9c8933c0f4514d58f6dea4df72496e9b23b3"
       },
       {
+        "path": "packages/meta-social/src/internal/meta-social-client.ts",
+        "sha256": "b2e183dc54023be67e1487929e6a7c0e670c0bb8087be0716134cb3e28bd9e9b"
+      },
+      {
+        "path": "packages/meta-social/src/internal/provider-version.ts",
+        "sha256": "0340d8b4ce685fab4caee8b484b348277966f4a5cc3938a933d53b596f95c180"
+      },
+      {
+        "path": "packages/meta-social/src/internal/read-canary.ts",
+        "sha256": "03256305c4371526a2167f68537cb516b53cdb393cb282a8ba1df4af5bb281e2"
+      },
+      {
+        "path": "packages/meta-social/src/internal/types.ts",
+        "sha256": "63dd9d52df9f215257d5293d6832238f1e52a531b1416d694b77b1b6fb1b562f"
+      },
+      {
         "path": "packages/meta-social/src/meta-social-client.test.ts",
-        "sha256": "aa6bb12a19419036876d57e5d69c694403b2b0bc95a9666961d39cf39171745d"
+        "sha256": "ae3389c38bd4f80f71d77219faeda475d1ceb3281c7ea6e6905b7d4b602f46c6"
       },
       {
-        "path": "packages/meta-social/src/meta-social-client.ts",
-        "sha256": "1a7e83adedc57d915ddd4e06948b29df7f68130dd0f5ea54a3c2f00a2f06aaa1"
+        "path": "packages/meta-social/src/oauth.ts",
+        "sha256": "f3b3aa302a3c8105621a54d65676b23079651c3cacda8b8fe88e81b5728e4ab1"
       },
       {
-        "path": "packages/meta-social/src/types.ts",
-        "sha256": "e010faba080caa52f85579066038e0a3779107e0ed10468cf869eeba44007c05"
+        "path": "packages/meta-social/src/pages.ts",
+        "sha256": "48d16303243e079fbfa0149a2a7a571c06066c7291831cf0c29f7e37a98f6e01"
+      },
+      {
+        "path": "packages/meta-social/src/read-canary.test.ts",
+        "sha256": "7338ad8dfb91e0e35dc5f6f0136fce6cc7b572297050004773b11ecc145202c2"
       },
       {
         "path": "packages/meta-social/tsconfig.json",
@@ -1379,7 +3095,7 @@
       },
       {
         "path": "packages/meta-social/tsdown.config.ts",
-        "sha256": "7046d273029f3755fd71241866234eb3bc072138db714fed09ec73039c037fa0"
+        "sha256": "315448d7ec044ed54e970fcdf0315a7e1af0c050db7e873d146401dc6f5df113"
       },
       {
         "path": "packages/meta-social/vitest.config.ts",
@@ -1391,7 +3107,7 @@
       },
       {
         "path": "packages/reddit-ads/package.json",
-        "sha256": "afb88df2786ee89636314ce609d8374b8e5e77de1fcb5ee44c3850bfa1c0a47f"
+        "sha256": "ac8e7172e345f3d8ff878ce92b12c57c3b2f4545c90ba26802b9d7510b82d597"
       },
       {
         "path": "packages/reddit-ads/product.json",
@@ -1455,7 +3171,7 @@
       },
       {
         "path": "packages/tiktok-ads/package.json",
-        "sha256": "cf87c543929d9f684ab1b7806822578c68cf5ec4fcf0b668b12713a40934cc7f"
+        "sha256": "399e3f4ecdc237529e15f709ae281d3f60824a3d2ce392e9acbda34b8c86d048"
       },
       {
         "path": "packages/tiktok-ads/README.md",
@@ -1487,11 +3203,11 @@
       },
       {
         "path": "packages/tiktok-ads/src/internal/types.ts",
-        "sha256": "883c3a0edb3c4e76f2021f1daecadc5ec1a1b706a66044af65dd93d2bd477940"
+        "sha256": "538c25c49e5320f4dbcc16177aa588a1d8c066e77ce7793f5211a2151e2a6a57"
       },
       {
         "path": "packages/tiktok-ads/src/tiktok-ads-client.test.ts",
-        "sha256": "248d3e5f590ff32553d2d79753e561e53afdbd9b434bcbb1775ebe32204b4f17"
+        "sha256": "7993a89ca7386ec86d88dd201224a4cac65c477ea55a7ca1fc32dead8f0433e9"
       },
       {
         "path": "packages/tiktok-ads/tsconfig.json",
@@ -1511,19 +3227,19 @@
       },
       {
         "path": "packages/x-posts/examples/recent-post-intake.ts",
-        "sha256": "677b7ae25ed3586f4812b9017c95c07d758f71ee90551eccea8568f32267f93a"
+        "sha256": "e8dd1f0c905206fc53866255078745da1841ca032a5de4496bb4017eeb47f826"
       },
       {
         "path": "packages/x-posts/package.json",
-        "sha256": "3a174119a90be4cf88b8036b4057b21fd0092c2c7c1f3d8ee28f95a866d0665a"
+        "sha256": "60a4d11e1e6b950fa2c5f3503aa02ddfeab51e8fea490d9bdb09cfe56209f3ed"
       },
       {
         "path": "packages/x-posts/product.json",
-        "sha256": "7745d0eb651ed67a0288c55759a5645a79d0397438f16093d103b08203b1d886"
+        "sha256": "0dd5fd515c2f409819f1b980a844d82c01d5dc8bc568f38493ac374a3c6957bd"
       },
       {
         "path": "packages/x-posts/README.md",
-        "sha256": "de9c1359f5459cf536c4acf627ea75eb1ef6060878a2f5ad0a1ace63269ce8a0"
+        "sha256": "c2ff54ef308faf39694448d63592a70eeec80aec3a7e033cdd1f0b691b47fc34"
       },
       {
         "path": "packages/x-posts/src/compare-providers.test.ts",
@@ -1531,31 +3247,71 @@
       },
       {
         "path": "packages/x-posts/src/compare-providers.ts",
-        "sha256": "90be1b1bdcac23b30b967c2e74d83e36873cfe4907023dbeabcfa851c5eb5456"
+        "sha256": "72660bce97f55bb71b7a2318687942e6fcd7696e41216b51a9fe904d08f3f185"
       },
       {
         "path": "packages/x-posts/src/connector-safety.test.ts",
-        "sha256": "e1c55b073de0391b33ad2cd8100af1e0aa1b35327c7e2e8313853d648d87ef36"
+        "sha256": "dff86b7c55468a4b9b6e60ed79d02bedf5ac25087a4cc3c5b3456df91c8f1d51"
       },
       {
         "path": "packages/x-posts/src/import-boundary.test.ts",
-        "sha256": "ef09916e9731008ebe412ab118dc6b203bab2856a9d9e54e9497e21a3576fa82"
+        "sha256": "179b70328cc931c1a534785a63a861baee0a9a27937e4e5e22d22c4a5ade4cb6"
       },
       {
         "path": "packages/x-posts/src/index.ts",
-        "sha256": "81a842918e3b74150d608a14274e84f91ffc01242488665c754460126bbc562d"
+        "sha256": "88e150e0f38493813c02aa007494d7c20d5b0e8c40514652727c6dd3fe3c532f"
+      },
+      {
+        "path": "packages/x-posts/src/internal/x-api-error.ts",
+        "sha256": "98c057231039921e3f3c78ac23914cf7fba1293fe16efc65252046c42a806810"
+      },
+      {
+        "path": "packages/x-posts/src/internal/x-api-response.ts",
+        "sha256": "eab8e20c448c027461747eeb1940e59e5505f0663fafb066074d12f1ae5d169d"
+      },
+      {
+        "path": "packages/x-posts/src/list-post-reposting-users.test.ts",
+        "sha256": "58236f4b3682ef3a1ec841bf75b82b27688ff6eff7a64387ff966d43ae7ca5f9"
+      },
+      {
+        "path": "packages/x-posts/src/list-post-reposting-users.ts",
+        "sha256": "cda6772a4284ef1dbebcb7019f6f32956d2f5233cb2810e56585f8bf39dda355"
       },
       {
         "path": "packages/x-posts/src/list-recent-posts.test.ts",
-        "sha256": "db21100d666fb512697812a6d3d1e9d324b058ba18ca6b74c7d0b0670bd4d191"
+        "sha256": "c9bbaf161634035a08cc37dfbe32c82ed7429d713bc9d06bbfd187e06d9af18e"
       },
       {
         "path": "packages/x-posts/src/list-recent-posts.ts",
-        "sha256": "d22ccc7ad7e5135084b0b3b62b328b826f1861246de64613d7064b7448cad51a"
+        "sha256": "fc549e4bc83e778f695256cbb2b6252fa64881c63542acbcdc9da0ffbd549873"
+      },
+      {
+        "path": "packages/x-posts/src/lookup-posts.test.ts",
+        "sha256": "4f80525566d2942cb97cb943c1041d210421a8e41c1624cc5f3e91be08d75aae"
+      },
+      {
+        "path": "packages/x-posts/src/lookup-posts.ts",
+        "sha256": "201db7e6be33c3cf6d4f9e1be887f3ab41cc1f828c31af5c182735e2b1eb8954"
+      },
+      {
+        "path": "packages/x-posts/src/lookup-user.test.ts",
+        "sha256": "1554687d32af8f9283d04526a590ad0129025cf2ada696837a9bd9ab81c3fe29"
+      },
+      {
+        "path": "packages/x-posts/src/lookup-user.ts",
+        "sha256": "aebd83e6079a378ca121e19f35329334378ea11b1fb95a9b8c6b0f0e10c04843"
+      },
+      {
+        "path": "packages/x-posts/src/provider-capabilities.test.ts",
+        "sha256": "8261d947f240eb7f12b5719c9983d38927a9894139bad8bb94aa37a22d722acf"
+      },
+      {
+        "path": "packages/x-posts/src/provider-capabilities.ts",
+        "sha256": "23e766db7cf8f95d92fa83de56b0091af9687063bfaced9a2198eb1218b0dcda"
       },
       {
         "path": "packages/x-posts/src/providers/provider.ts",
-        "sha256": "be9325f52db1546844c7ab9117f0a3564b118e393fcd25cda73d59c5d14da0bf"
+        "sha256": "dcff710f2f426a3f7091067ca2971262dc0c104b8b16083ebd72c7a464b869b0"
       },
       {
         "path": "packages/x-posts/src/providers/x-api-timeline-provider.test.ts",
@@ -1563,19 +3319,39 @@
       },
       {
         "path": "packages/x-posts/src/providers/x-api-timeline-provider.ts",
-        "sha256": "eec7d0eff7f286098d205dda048eab8f10312d8810cd57156e18889eba24a0c4"
+        "sha256": "daf37d9d36718cc3e2c39c5a07f22b29ba9a5f74c463e73035e36ac19ea0ab5a"
+      },
+      {
+        "path": "packages/x-posts/src/providers/x-api-user-lookup-provider.ts",
+        "sha256": "ca51ed6596bfa4fa99fed2b858657bf628ceeaa9ae8f0fb5856d73f2fda1dd2d"
       },
       {
         "path": "packages/x-posts/src/providers/xai-grok-search-provider.test.ts",
-        "sha256": "92e0ff66034904dfbdb05eb8770f42de2ecc6899702e1e9e970cef84042428c1"
+        "sha256": "aa8e3c1b72c01785ad50e6fc5bab07e92a215f9bf841cb4c8558db39075f89d9"
       },
       {
         "path": "packages/x-posts/src/providers/xai-grok-search-provider.ts",
-        "sha256": "7518ffa4090d3a7a34f4fad0b0d21d1441dfc00b8eaaabb721777c93b7bf24b2"
+        "sha256": "18c3de0962bdfe372167a67e75e9e458eef1759c17ad4b4adc33cae26741eacc"
+      },
+      {
+        "path": "packages/x-posts/src/search-recent-posts.test.ts",
+        "sha256": "19e78a36c7e8687c7331424849c9e301446e414d0961026db64caf65166ee572"
+      },
+      {
+        "path": "packages/x-posts/src/search-recent-posts.ts",
+        "sha256": "69b58e63e945a5232e0ab612b767a5bd64bed57483621d9c9845f94e77a66a68"
       },
       {
         "path": "packages/x-posts/src/types.ts",
-        "sha256": "42f4c3eb135cf202dc87f173ebb79c725334739a426496fbcc031431372ba5bd"
+        "sha256": "6de790d16dc1b8aeac30e94f4986b88871271f9172e1fec10872afe022a51cac"
+      },
+      {
+        "path": "packages/x-posts/src/write-requests.test.ts",
+        "sha256": "1e1f87527317b640808e460511f24387aef1ad1bc5347baf2bcc41492d79c3b6"
+      },
+      {
+        "path": "packages/x-posts/src/write-requests.ts",
+        "sha256": "18a843227174708b731788bf0f99fa32840d67ac44be5972293773a6577a4762"
       },
       {
         "path": "packages/x-posts/tsconfig.json",
@@ -1583,7 +3359,7 @@
       },
       {
         "path": "packages/x-posts/tsdown.config.ts",
-        "sha256": "7046d273029f3755fd71241866234eb3bc072138db714fed09ec73039c037fa0"
+        "sha256": "251ad695ea4ee15dc8cf018bcea8ffe330ffea6722317897181305e76e164d6f"
       },
       {
         "path": "packages/x-posts/vitest.config.ts",
@@ -1591,25 +3367,25 @@
       },
       {
         "path": "pnpm-workspace.yaml",
-        "sha256": "556a1d872174bff006294a6020884d38b7a708f7f6ff9bb26f421c74a9fe5c56"
+        "sha256": "2655e4141d7acc5edf0ca16cb5b655889d072193d8f7b301494d24453ea928f4"
       },
       {
         "path": "public-release-manifest.json",
-        "sha256": "dc6fdb301ed235f0dfff784c58a9aa404424f484108da43ae2fefc2ef704490a"
+        "sha256": "a33932ab2443d92cd4006f395a37d2190cb42a06f9c6abdfef67b2eeceea8cef"
       },
       {
         "path": "README.md",
-        "sha256": "56576021b147b5e9f083ed732629033888c9da3059b15bd950a407688eb1abe3"
+        "sha256": "78e432654e5111a35830e56c8af7967323a7699cbd3307f1a5ada7c4eb98856f"
       },
       {
         "path": "tsconfig.base.json",
         "sha256": "da044d00ebd5163e7554d30cb366c956b043e426919c02628e0a138f66b9fbf7"
       }
     ],
-    "sha256": "dd48cd950b1079c374810ba503c8106915fcb90394b34994a77294330d5660ca"
+    "sha256": "3824fceb5b73bd612b069c45baaca033aeef9a26e79dc55e7bf39efe711d4f15"
   },
   "schemaVersion": 1,
   "source": {
-    "commit": "e0e88596538c958797e2e9b1cc91ae649dccff0f"
+    "commit": "b04ea7611d8673b9f132e0d27345c7f1c9efd654"
   }
 }

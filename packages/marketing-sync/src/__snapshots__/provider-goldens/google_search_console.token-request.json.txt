@@ -1,0 +1,28 @@
+{
+  "assertion": {
+    "claim": {
+      "aud": "https://oauth2.googleapis.com/token",
+      "exp": 1795741200,
+      "iat": 1795737600,
+      "iss": "automation@example.iam.gserviceaccount.invalid",
+      "scope": "https://www.googleapis.com/auth/webmasters.readonly"
+    },
+    "header": {
+      "alg": "RS256",
+      "typ": "JWT"
+    },
+    "signed": true
+  },
+  "bodyKeys": [
+    "assertion",
+    "grant_type"
+  ],
+  "grantType": "urn:ietf:params:oauth:grant-type:jwt-bearer",
+  "headers": {
+    "content-type": "application/x-www-form-urlencoded"
+  },
+  "method": "POST",
+  "requests": 1,
+  "token": "synthetic-access-token",
+  "url": "https://oauth2.googleapis.com/token"
+}

@@ -1,0 +1,88 @@
+{
+  "deployment": {
+    "clientKey": "sample-two",
+    "connectionProfiles": [
+      "google_ads_default"
+    ],
+    "containerNamespaceIds": {
+      "AIRBYTE_GOOGLE_ADS_SOURCE": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "AIRBYTE_META_ADS_SOURCE": "cccccccccccccccccccccccccccccccc",
+      "AIRBYTE_POSTGRES_DESTINATION": "dddddddddddddddddddddddddddddddd"
+    },
+    "hyperdriveId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "instanceKey": "sample-two",
+    "optionalSecretNames": [
+      "GOOGLE_ADS_SOURCE_STATE_JSON"
+    ],
+    "placement": {
+      "region": "aws:us-west-2"
+    },
+    "postgres": {
+      "airbyteRole": "example_airbyte",
+      "branch": "main",
+      "branchId": "branchid",
+      "database": "example-ads-sync",
+      "host": "example.pg.psdb.cloud",
+      "migrationRole": "example_migration",
+      "organization": "example-org",
+      "port": 5432,
+      "postgresDatabase": "postgres",
+      "runtimeRole": "example_runtime"
+    },
+    "providers": [
+      "google_ads"
+    ],
+    "r2Name": "paitronage-ads-sync-sample-two-raw",
+    "requiredSecretNames": [
+      "ADS_SYNC_RUNNER_TOKEN",
+      "POSTGRES_DESTINATION_CONFIG_JSON",
+      "GOOGLE_ADS_SOURCE_CONFIG_JSON"
+    ],
+    "workerName": "paitronage-ads-sync-sample-two-container-runner",
+    "workflowName": "paitronage-ads-sync-sample-two-workflow",
+    "crons": [
+      "*/15 * * * *"
+    ],
+    "disabled": false,
+    "schemaVersion": 4
+  },
+  "spec": {
+    "clientKey": "sample-two",
+    "connections": [
+      "google_ads_default"
+    ],
+    "containerNamespaceIds": {
+      "AIRBYTE_GOOGLE_ADS_SOURCE": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "AIRBYTE_META_ADS_SOURCE": "cccccccccccccccccccccccccccccccc",
+      "AIRBYTE_POSTGRES_DESTINATION": "dddddddddddddddddddddddddddddddd"
+    },
+    "hyperdriveId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "instanceKey": "sample-two",
+    "placement": {
+      "region": "aws:us-west-2"
+    },
+    "postgres": {
+      "airbyteRole": "example_airbyte",
+      "branch": "main",
+      "branchId": "branchid",
+      "database": "example-ads-sync",
+      "host": "example.pg.psdb.cloud",
+      "migrationRole": "example_migration",
+      "organization": "example-org",
+      "port": 5432,
+      "postgresDatabase": "postgres",
+      "runtimeRole": "example_runtime"
+    },
+    "resourcePrefix": "paitronage-ads-sync-sample-two",
+    "accounts": {
+      "google_ads": [
+        "1234567890"
+      ],
+      "google_search_console": [],
+      "meta_ads": [
+        "2345678901"
+      ]
+    },
+    "schemaVersion": 4
+  }
+}

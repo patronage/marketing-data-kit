@@ -1,11 +1,14 @@
 import type { GraphApiError } from "./types.js";
 
 export class MetaAdsApiError extends Error {
+  /** Validated filter ID from the request, never the response. */
+  refusedObjectId?: string;
   readonly code: number | undefined;
   readonly errorSubcode: number | undefined;
   readonly fbtraceId: string | undefined;
   readonly type: string | undefined;
   readonly userMessage: string | undefined;
+  readonly userTitle: string | undefined;
 
   constructor(error: GraphApiError) {
     super(error.message);
@@ -15,5 +18,6 @@ export class MetaAdsApiError extends Error {
     this.fbtraceId = error.fbtrace_id;
     this.type = error.type;
     this.userMessage = error.error_user_msg;
+    this.userTitle = error.error_user_title;
   }
 }

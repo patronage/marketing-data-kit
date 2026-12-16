@@ -148,7 +148,7 @@ export class IsolateRunner extends Agent<Env, RunnerState> {
 
 export function getIsolateRunner(env: Env, sessionId: string) {
   const id = env.IsolateRunner.idFromName(sessionId);
-  return env.IsolateRunner.get(id) as DurableObjectStub<IsolateRunner>;
+  return env.IsolateRunner.get(id);
 }
 
 function buildTools(env: Env): BetaRunnableTool[] {

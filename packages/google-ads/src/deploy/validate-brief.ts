@@ -10,6 +10,15 @@ const BIDDING_STRATEGIES = [
   "maximize-clicks",
   "manual-cpc",
 ] as const;
+const MAX_CPC_BIDDING_STRATEGIES: ReadonlySet<string> = new Set([
+  "manual-cpc",
+  "maximize-clicks",
+]);
+// Google Ads responsive search ad asset limits.
+// https://support.google.com/google-ads/answer/7684791
+const MAX_RSA_HEADLINES = 15;
+const MAX_RSA_DESCRIPTIONS = 4;
+const MAX_DISPLAY_PATH_LENGTH = 15;
 
 // Google Ads rejects structuredSnippetAsset.header values outside its
 // predefined English list (INVALID_STRUCTURED_SNIPPET_HEADER); see
@@ -79,6 +88,29 @@ export function validateCampaignBrief(
           message: `Responsive search ads require at least 2 descriptions (found ${ad.descriptions.length})`,
           path: `${adPath}.descriptions`,
         });
+      }
+      if (ad.headlines.length > MAX_RSA_HEADLINES) {
+        findings.push({
+          message: `Responsive search ads allow at most ${MAX_RSA_HEADLINES} headlines (found ${ad.headlines.length})`,
+          path: `${adPath}.headlines`,
+        });
+      }
+      if (ad.descriptions.length > MAX_RSA_DESCRIPTIONS) {
+        findings.push({
+          message: `Responsive search ads allow at most ${MAX_RSA_DESCRIPTIONS} descriptions (found ${ad.descriptions.length})`,
+          path: `${adPath}.descriptions`,
+        });
+      }
+      for (const [pathIndex, displayPath] of [ad.path_1, ad.path_2].entries()) {
+        if (
+          displayPath !== undefined &&
+          displayPath.length > MAX_DISPLAY_PATH_LENGTH
+        ) {
+          findings.push({
+            message: `Display path exceeds ${MAX_DISPLAY_PATH_LENGTH} characters (${displayPath.length})`,
+            path: `${adPath}.path_${pathIndex + 1}`,
+          });
+        }
       }
       for (const [headlineIndex, headline] of ad.headlines.entries()) {
         if (headline.length > 30) {
@@ -155,9 +187,9 @@ function validateMaxCpc(frontmatter: BriefFrontmatter): CampaignBriefFinding[] {
   ) {
     findings.push({ message: "max_cpc must be between $0.01 and $1000", path });
   }
-  if (frontmatter.bidding !== "maximize-clicks") {
+  if (!MAX_CPC_BIDDING_STRATEGIES.has(frontmatter.bidding)) {
     findings.push({
-      message: `max_cpc only applies under maximize-clicks bidding; with bidding "${frontmatter.bidding}" the ceiling would be silently ignored`,
+      message: `max_cpc only applies under manual-cpc or maximize-clicks bidding; with bidding "${frontmatter.bidding}" the ceiling would be silently ignored`,
       path,
     });
   }

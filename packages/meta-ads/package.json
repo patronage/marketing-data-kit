@@ -1,12 +1,15 @@
 {
   "dependencies": {
-    "@patronage/connector-lifecycle": "workspace:*"
+    "@patronage/ad-connector-contract": "workspace:*",
+    "@patronage/connector-lifecycle": "workspace:*",
+    "zod": "4.6.7"
   },
   "description": "Worker-safe Meta Ads reporting and guarded mutation primitives for Patronage Core",
   "devDependencies": {
-    "tsdown": "0.22.4",
-    "typescript": "7.0.2",
-    "vitest": "4.1.10"
+    "tsdown": "0.23.2",
+    "tsrs": "0.20.0-ts7.1.0-beta",
+    "typescript": "7.1.0-beta",
+    "vitest": "4.1.11"
   },
   "engines": {
     "node": ">=24.0.0 <25.0.0"
@@ -17,10 +20,20 @@
       "development": "./src/index.ts",
       "default": "./dist/index.js"
     },
+    "./code-mode": {
+      "types": "./src/code-mode.ts",
+      "development": "./src/code-mode.ts",
+      "default": "./dist/code-mode.js"
+    },
     "./deployment": {
       "types": "./src/deployment.ts",
       "development": "./src/deployment.ts",
       "default": "./dist/deployment.js"
+    },
+    "./manifest": {
+      "types": "./src/manifest.ts",
+      "development": "./src/manifest.ts",
+      "default": "./dist/manifest.js"
     },
     "./mutation-canary": {
       "types": "./src/mutation-canary.ts",
@@ -49,9 +62,17 @@
         "types": "./dist/index.d.ts",
         "default": "./dist/index.js"
       },
+      "./code-mode": {
+        "types": "./dist/code-mode.d.ts",
+        "default": "./dist/code-mode.js"
+      },
       "./deployment": {
         "types": "./dist/deployment.d.ts",
         "default": "./dist/deployment.js"
+      },
+      "./manifest": {
+        "types": "./dist/manifest.d.ts",
+        "default": "./dist/manifest.js"
       },
       "./mutation-canary": {
         "types": "./dist/mutation-canary.d.ts",
@@ -72,7 +93,7 @@
     "prepack": "pnpm build",
     "smoke:live": "pnpm --filter @patronage/connector-lifecycle build && pnpm build && node scripts/live-smoke.mjs",
     "test": "vitest run",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsrs --noEmit"
   },
   "sideEffects": false,
   "type": "module",

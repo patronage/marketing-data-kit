@@ -20,7 +20,17 @@
   "name": "X Posts",
   "nonGoals": [],
   "packageName": "@patronage/x-posts",
-  "packageSurfaces": ["list-recent-posts", "compare-providers", "types"],
+  "packageSurfaces": [
+    "compare-providers",
+    "list-post-reposting-users",
+    "list-recent-posts",
+    "lookup-posts",
+    "lookup-user",
+    "provider-capabilities",
+    "search-recent-posts",
+    "types",
+    "write-requests"
+  ],
   "roadmap": [],
   "status": "preview",
   "tagline": "Recent post evidence without browser or CLI state."

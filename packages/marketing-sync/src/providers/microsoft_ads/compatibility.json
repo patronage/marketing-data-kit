@@ -1,0 +1,10 @@
+{
+  "imagePin": "airbyte/source-bing-ads:3.0.26@sha256:4da3bb08a90fe9ce0b5630e3b120e26e75c51c1c0a45a3139800df3c0bb90031",
+  "effectiveApi": "Microsoft Advertising API `v13` REST endpoints (`Reporting/v13`, `CampaignManagement/v13`, `CustomerManagement/v13`, `Bulk/v13`), read from the request paths in the upstream `manifest.yaml` and `components.py` at `dockerImageTag: 3.0.26` (checked in the upstream source, 2026-11-27; the image itself was not pulled)",
+  "deadline": "Microsoft's Advertising API release notes (read 2026-11-27, latest entry November 2026) state no sunset date for `v13`. Check that page again before requalifying a newer image.",
+  "source": "https://github.com/airbytehq/airbyte/blob/master/airbyte-integrations/connectors/source-bing-ads/manifest.yaml",
+  "status": {
+    "text": "static admission; live run pending. The refresh token rotates on use and Ads Sync does not save the new one",
+    "link": "https://github.com/patronage/paitronage/issues/2499"
+  }
+}

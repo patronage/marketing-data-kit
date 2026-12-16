@@ -1,0 +1,470 @@
+{
+  "streams": [
+    {
+      "cursor_field": [],
+      "destination_sync_mode": "append",
+      "generation_id": 0,
+      "minimum_generation_id": 0,
+      "primary_key": [],
+      "stream": {
+        "is_file_based": false,
+        "is_resumable": false,
+        "json_schema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "additionalProperties": true,
+          "properties": {
+            "campaign.advertising_channel_type": {
+              "enum": [
+                "DEMAND_GEN",
+                "DISPLAY",
+                "HOTEL",
+                "LOCAL",
+                "LOCAL_SERVICES",
+                "MULTI_CHANNEL",
+                "PERFORMANCE_MAX",
+                "SEARCH",
+                "SHOPPING",
+                "SMART",
+                "TRAVEL",
+                "UNKNOWN",
+                "UNSPECIFIED",
+                "VIDEO"
+              ],
+              "type": "string"
+            },
+            "campaign.id": {
+              "type": ["integer", "null"]
+            },
+            "campaign.name": {
+              "type": ["string", "null"]
+            },
+            "campaign.status": {
+              "enum": [
+                "ENABLED",
+                "PAUSED",
+                "REMOVED",
+                "UNKNOWN",
+                "UNSPECIFIED"
+              ],
+              "type": "string"
+            },
+            "customer.currency_code": {
+              "type": ["string", "null"]
+            },
+            "customer.descriptive_name": {
+              "type": ["string", "null"]
+            },
+            "customer.id": {
+              "type": ["integer", "null"]
+            },
+            "metrics.clicks": {
+              "type": ["integer", "null"]
+            },
+            "metrics.conversions": {
+              "type": ["number", "null"]
+            },
+            "metrics.conversions_value": {
+              "type": ["number", "null"]
+            },
+            "metrics.cost_micros": {
+              "type": ["integer", "null"]
+            },
+            "metrics.impressions": {
+              "type": ["integer", "null"]
+            },
+            "segments.date": {
+              "format": "date",
+              "type": ["string", "null"]
+            }
+          },
+          "type": "object"
+        },
+        "name": "campaign_daily_performance",
+        "supported_sync_modes": ["full_refresh"]
+      },
+      "sync_id": 0,
+      "sync_mode": "full_refresh"
+    },
+    {
+      "cursor_field": [],
+      "destination_sync_mode": "append",
+      "generation_id": 0,
+      "minimum_generation_id": 0,
+      "primary_key": [],
+      "stream": {
+        "is_file_based": false,
+        "is_resumable": false,
+        "json_schema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "additionalProperties": true,
+          "properties": {
+            "ad_group.id": {
+              "type": ["integer", "null"]
+            },
+            "ad_group.name": {
+              "type": ["string", "null"]
+            },
+            "ad_group.status": {
+              "type": ["string", "null"]
+            },
+            "ad_group.type": {
+              "type": ["string", "null"]
+            },
+            "campaign.id": {
+              "type": ["integer", "null"]
+            },
+            "campaign.name": {
+              "type": ["string", "null"]
+            },
+            "customer.currency_code": {
+              "type": ["string", "null"]
+            },
+            "customer.descriptive_name": {
+              "type": ["string", "null"]
+            },
+            "customer.id": {
+              "type": ["integer", "null"]
+            },
+            "metrics.clicks": {
+              "type": ["integer", "null"]
+            },
+            "metrics.conversions": {
+              "type": ["number", "null"]
+            },
+            "metrics.conversions_value": {
+              "type": ["number", "null"]
+            },
+            "metrics.cost_micros": {
+              "type": ["integer", "null"]
+            },
+            "metrics.impressions": {
+              "type": ["integer", "null"]
+            },
+            "segments.date": {
+              "format": "date",
+              "type": ["string", "null"]
+            }
+          },
+          "type": "object"
+        },
+        "name": "ad_group_daily_performance",
+        "supported_sync_modes": ["full_refresh"]
+      },
+      "sync_id": 0,
+      "sync_mode": "full_refresh"
+    },
+    {
+      "cursor_field": [],
+      "destination_sync_mode": "append",
+      "generation_id": 0,
+      "minimum_generation_id": 0,
+      "primary_key": [],
+      "stream": {
+        "is_file_based": false,
+        "is_resumable": false,
+        "json_schema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "additionalProperties": true,
+          "properties": {
+            "ad_group.id": {
+              "type": ["integer", "null"]
+            },
+            "ad_group.name": {
+              "type": ["string", "null"]
+            },
+            "ad_group_ad.ad.id": {
+              "type": ["integer", "null"]
+            },
+            "ad_group_ad.ad.name": {
+              "type": ["string", "null"]
+            },
+            "ad_group_ad.status": {
+              "type": ["string", "null"]
+            },
+            "campaign.id": {
+              "type": ["integer", "null"]
+            },
+            "campaign.name": {
+              "type": ["string", "null"]
+            },
+            "customer.currency_code": {
+              "type": ["string", "null"]
+            },
+            "customer.descriptive_name": {
+              "type": ["string", "null"]
+            },
+            "customer.id": {
+              "type": ["integer", "null"]
+            },
+            "metrics.clicks": {
+              "type": ["integer", "null"]
+            },
+            "metrics.conversions": {
+              "type": ["number", "null"]
+            },
+            "metrics.conversions_value": {
+              "type": ["number", "null"]
+            },
+            "metrics.cost_micros": {
+              "type": ["integer", "null"]
+            },
+            "metrics.impressions": {
+              "type": ["integer", "null"]
+            },
+            "segments.date": {
+              "format": "date",
+              "type": ["string", "null"]
+            }
+          },
+          "type": "object"
+        },
+        "name": "ad_daily_performance",
+        "supported_sync_modes": ["full_refresh"]
+      },
+      "sync_id": 0,
+      "sync_mode": "full_refresh"
+    },
+    {
+      "cursor_field": [],
+      "destination_sync_mode": "append",
+      "generation_id": 0,
+      "minimum_generation_id": 0,
+      "primary_key": [],
+      "stream": {
+        "is_file_based": false,
+        "is_resumable": false,
+        "json_schema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "additionalProperties": true,
+          "properties": {
+            "ad_group.id": {
+              "type": ["integer", "null"]
+            },
+            "ad_group.name": {
+              "type": ["string", "null"]
+            },
+            "ad_group_criterion.approval_status": {
+              "type": ["string", "null"]
+            },
+            "ad_group_criterion.criterion_id": {
+              "type": ["integer", "null"]
+            },
+            "ad_group_criterion.keyword.match_type": {
+              "type": ["string", "null"]
+            },
+            "ad_group_criterion.keyword.text": {
+              "type": ["string", "null"]
+            },
+            "ad_group_criterion.status": {
+              "type": ["string", "null"]
+            },
+            "ad_group_criterion.system_serving_status": {
+              "type": ["string", "null"]
+            },
+            "campaign.id": {
+              "type": ["integer", "null"]
+            },
+            "campaign.name": {
+              "type": ["string", "null"]
+            },
+            "customer.currency_code": {
+              "type": ["string", "null"]
+            },
+            "customer.descriptive_name": {
+              "type": ["string", "null"]
+            },
+            "customer.id": {
+              "type": ["integer", "null"]
+            },
+            "metrics.clicks": {
+              "type": ["integer", "null"]
+            },
+            "metrics.conversions": {
+              "type": ["number", "null"]
+            },
+            "metrics.conversions_value": {
+              "type": ["number", "null"]
+            },
+            "metrics.cost_micros": {
+              "type": ["integer", "null"]
+            },
+            "metrics.impressions": {
+              "type": ["integer", "null"]
+            },
+            "segments.date": {
+              "format": "date",
+              "type": ["string", "null"]
+            }
+          },
+          "type": "object"
+        },
+        "name": "keyword_daily_performance",
+        "supported_sync_modes": ["full_refresh"]
+      },
+      "sync_id": 0,
+      "sync_mode": "full_refresh"
+    },
+    {
+      "cursor_field": [],
+      "destination_sync_mode": "append",
+      "generation_id": 0,
+      "minimum_generation_id": 0,
+      "primary_key": [],
+      "stream": {
+        "is_file_based": false,
+        "is_resumable": false,
+        "json_schema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "additionalProperties": true,
+          "properties": {
+            "ad_group.id": {
+              "type": ["integer", "null"]
+            },
+            "ad_group.name": {
+              "type": ["string", "null"]
+            },
+            "campaign.id": {
+              "type": ["integer", "null"]
+            },
+            "campaign.name": {
+              "type": ["string", "null"]
+            },
+            "customer.currency_code": {
+              "type": ["string", "null"]
+            },
+            "customer.descriptive_name": {
+              "type": ["string", "null"]
+            },
+            "customer.id": {
+              "type": ["integer", "null"]
+            },
+            "metrics.clicks": {
+              "type": ["integer", "null"]
+            },
+            "metrics.conversions": {
+              "type": ["number", "null"]
+            },
+            "metrics.conversions_value": {
+              "type": ["number", "null"]
+            },
+            "metrics.cost_micros": {
+              "type": ["integer", "null"]
+            },
+            "metrics.impressions": {
+              "type": ["integer", "null"]
+            },
+            "search_term_view.search_term": {
+              "type": ["string", "null"]
+            },
+            "search_term_view.status": {
+              "type": ["string", "null"]
+            },
+            "segments.date": {
+              "format": "date",
+              "type": ["string", "null"]
+            },
+            "segments.keyword.info.match_type": {
+              "type": ["string", "null"]
+            },
+            "segments.keyword.info.text": {
+              "type": ["string", "null"]
+            }
+          },
+          "type": "object"
+        },
+        "name": "search_term_daily_performance",
+        "supported_sync_modes": ["full_refresh"]
+      },
+      "sync_id": 0,
+      "sync_mode": "full_refresh"
+    },
+    {
+      "cursor_field": [],
+      "destination_sync_mode": "append",
+      "generation_id": 0,
+      "minimum_generation_id": 0,
+      "primary_key": [],
+      "stream": {
+        "is_file_based": false,
+        "is_resumable": false,
+        "json_schema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "additionalProperties": true,
+          "properties": {
+            "ad_group.id": {
+              "type": ["integer", "null"]
+            },
+            "ad_group_ad.ad.expanded_text_ad.description": {
+              "type": ["string", "null"]
+            },
+            "ad_group_ad.ad.expanded_text_ad.headline_part1": {
+              "type": ["string", "null"]
+            },
+            "ad_group_ad.ad.expanded_text_ad.headline_part2": {
+              "type": ["string", "null"]
+            },
+            "ad_group_ad.ad.final_urls": {
+              "items": {
+                "type": ["string", "null"]
+              },
+              "type": ["null", "array"]
+            },
+            "ad_group_ad.ad.id": {
+              "type": ["integer", "null"]
+            },
+            "ad_group_ad.ad.image_ad.image_url": {
+              "type": ["string", "null"]
+            },
+            "ad_group_ad.ad.name": {
+              "type": ["string", "null"]
+            },
+            "ad_group_ad.ad.responsive_display_ad.descriptions": {
+              "items": {
+                "type": ["string", "null"]
+              },
+              "type": ["null", "array"]
+            },
+            "ad_group_ad.ad.responsive_display_ad.headlines": {
+              "items": {
+                "type": ["string", "null"]
+              },
+              "type": ["null", "array"]
+            },
+            "ad_group_ad.ad.responsive_display_ad.long_headline": {
+              "type": ["string", "null"]
+            },
+            "ad_group_ad.ad.responsive_search_ad.descriptions": {
+              "items": {
+                "type": ["string", "null"]
+              },
+              "type": ["null", "array"]
+            },
+            "ad_group_ad.ad.responsive_search_ad.headlines": {
+              "items": {
+                "type": ["string", "null"]
+              },
+              "type": ["null", "array"]
+            },
+            "ad_group_ad.ad.type": {
+              "type": ["string", "null"]
+            },
+            "ad_group_ad.status": {
+              "type": ["string", "null"]
+            },
+            "campaign.id": {
+              "type": ["integer", "null"]
+            },
+            "customer.id": {
+              "type": ["integer", "null"]
+            }
+          },
+          "type": "object"
+        },
+        "name": "ads",
+        "supported_sync_modes": ["full_refresh"]
+      },
+      "sync_id": 0,
+      "sync_mode": "full_refresh"
+    }
+  ]
+}

@@ -184,9 +184,29 @@ describe("update campaign bidding workflow", () => {
       })
     ).toThrow("campaignId");
 
+    // #2252: an empty maximize_conversions switches without a target CPA,
+    // through the target_cpa_micros path (a top-level mask is rejected).
+    expect(
+      buildUpdateCampaignBiddingOperations({
+        campaignBidding: [
+          { campaignId: "222", strategyType: "MAXIMIZE_CONVERSIONS" },
+        ],
+        customerId: "1234567890",
+      })
+    ).toStrictEqual([
+      {
+        campaignOperation: {
+          update: {
+            maximizeConversions: {},
+            resourceName: "customers/1234567890/campaigns/222",
+          },
+          updateMask: "maximize_conversions.target_cpa_micros",
+        },
+      },
+    ]);
+
     for (const campaignBidding of [
       { campaignId: "111", strategyType: "MANUAL_CPC" },
-      { campaignId: "222", strategyType: "MAXIMIZE_CONVERSIONS" },
       { campaignId: "333", strategyType: "MAXIMIZE_CONVERSION_VALUE" },
     ] as const) {
       expect(() =>

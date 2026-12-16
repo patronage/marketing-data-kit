@@ -106,7 +106,6 @@ describe("unified mutation harness command adoption", () => {
     const env = {
       GOOGLE_ADS_CLIENT_ID: "client",
       GOOGLE_ADS_CLIENT_SECRET: "secret",
-      GOOGLE_ADS_DEVELOPER_TOKEN: "developer",
       GOOGLE_ADS_REFRESH_TOKEN: "refresh",
     };
     const previous = Object.fromEntries(
@@ -566,7 +565,6 @@ function setGoogleEnvironment(): () => void {
   const env = {
     GOOGLE_ADS_CLIENT_ID: "client",
     GOOGLE_ADS_CLIENT_SECRET: "secret",
-    GOOGLE_ADS_DEVELOPER_TOKEN: "developer",
     GOOGLE_ADS_REFRESH_TOKEN: "refresh",
   };
   const previous = Object.fromEntries(

@@ -22,17 +22,39 @@ function createMockMetaSocialClient(
   overrides: Partial<MetaSocialClient>
 ): MetaSocialClient {
   return {
+    createInstagramCarouselItem:
+      vi.fn<MetaSocialClient["createInstagramCarouselItem"]>(),
+    deleteComment: vi.fn<MetaSocialClient["deleteComment"]>(),
+    getInstagramAccountInsights:
+      vi.fn<MetaSocialClient["getInstagramAccountInsights"]>(),
+    getInstagramBusinessDiscovery:
+      vi.fn<MetaSocialClient["getInstagramBusinessDiscovery"]>(),
     getInstagramMedia: vi.fn<MetaSocialClient["getInstagramMedia"]>(),
+    getInstagramMediaInsights:
+      vi.fn<MetaSocialClient["getInstagramMediaInsights"]>(),
     getPageInsights: vi.fn<MetaSocialClient["getPageInsights"]>(),
     getPagePosts: vi.fn<MetaSocialClient["getPagePosts"]>(),
+    getPostInsights: vi.fn<MetaSocialClient["getPostInsights"]>(),
     hideComment: vi.fn<MetaSocialClient["hideComment"]>(),
     listComments: vi.fn<MetaSocialClient["listComments"]>(),
+    listInstagramHashtagMedia:
+      vi.fn<MetaSocialClient["listInstagramHashtagMedia"]>(),
+    listInstagramTaggedMedia:
+      vi.fn<MetaSocialClient["listInstagramTaggedMedia"]>(),
     listManagedPages: vi.fn<MetaSocialClient["listManagedPages"]>(),
+    listPagePosts: vi.fn<MetaSocialClient["listPagePosts"]>(),
     moderateComment: vi.fn<MetaSocialClient["moderateComment"]>(),
     publishInstagramMedia: vi.fn<MetaSocialClient["publishInstagramMedia"]>(),
+    publishPagePhoto: vi.fn<MetaSocialClient["publishPagePhoto"]>(),
+    publishPagePost: vi.fn<MetaSocialClient["publishPagePost"]>(),
+    replyToComment: vi.fn<MetaSocialClient["replyToComment"]>(),
     async request<T>(): Promise<T> {
       throw new Error("Unexpected Meta Graph request in test.");
     },
+    async requestWithMetadata(): Promise<never> {
+      throw new Error("Unexpected Meta Graph request in test.");
+    },
+    searchInstagramHashtag: vi.fn<MetaSocialClient["searchInstagramHashtag"]>(),
     ...overrides,
   };
 }
@@ -475,6 +497,57 @@ describe("Meta ads CLI commands", () => {
     );
   });
 
+  it.each([
+    ["country", { country: "US" }],
+    ["location_spec", { location_spec: { countries: ["US"] } }],
+  ])(
+    "refuses a lookalike %s before planning, with no request (Graph API v27.0)",
+    async (key, location) => {
+      const fetchMock = vi.fn<typeof fetch>();
+      vi.stubGlobal("fetch", fetchMock);
+      const runLogDir = mkdtempSync(path.join(tmpdir(), "meta-lookalike-"));
+      const inputPath = path.join(runLogDir, "input.json");
+      writeFileSync(
+        inputPath,
+        JSON.stringify({
+          name: "Located",
+          originAudienceId: "aud-1",
+          ratio: 0.01,
+          ...location,
+        })
+      );
+      const stdoutWrite = vi
+        .spyOn(process.stdout, "write")
+        .mockReturnValue(true);
+      try {
+        await expect(
+          createMetaCommand().parseAsync(
+            [
+              "ads",
+              "audiences",
+              "create-lookalike",
+              "--input",
+              inputPath,
+              "--format",
+              "json",
+              "--run-log-dir",
+              runLogDir,
+            ],
+            { from: "user" }
+          )
+        ).rejects.toThrow(`takes no ${key}`);
+        expect(fetchMock).not.toHaveBeenCalled();
+        expect(
+          readdirSync(runLogDir).filter((file) => file !== "input.json")
+        ).toStrictEqual([]);
+      } finally {
+        stdoutWrite.mockRestore();
+        vi.unstubAllGlobals();
+        rmSync(runLogDir, { force: true, recursive: true });
+      }
+    }
+  );
+
   it("inspects explicit tokens without requiring ad account env", async () => {
     const fetchMock = vi
       .fn<typeof fetch>()
@@ -505,7 +578,7 @@ describe("Meta ads CLI commands", () => {
     }
 
     const requestUrl = new URL(String(fetchMock.mock.calls[0]?.[0]));
-    expect(requestUrl.pathname).toBe("/v25.0/debug_token");
+    expect(requestUrl.pathname).toBe("/v27.0/debug_token");
     expect(requestUrl.searchParams.get("access_token")).toBe("app|secret");
     expect(requestUrl.searchParams.get("input_token")).toBe("user-token");
   });
@@ -670,11 +743,33 @@ describe("Meta ads CLI commands", () => {
         },
       })
     );
+    const createdIds: Record<string, string> = {
+      ads: "ad-1",
+      adsets: "adset-1",
+      campaigns: "campaign-1",
+    };
     const fetchMock = vi
       .fn<typeof fetch>()
-      .mockResolvedValueOnce(Response.json({ id: "campaign-1" }))
-      .mockResolvedValueOnce(Response.json({ id: "adset-1" }))
-      .mockResolvedValueOnce(Response.json({ id: "ad-1" }));
+      .mockImplementation(async (url, init) => {
+        const body = init?.body as URLSearchParams | undefined;
+        if (!body) {
+          return Response.json({
+            account_id: "123",
+            account_status: 1,
+            currency: "USD",
+            id: "act_123",
+            name: "Synthetic",
+            timezone_id: 1,
+            timezone_name: "America/Los_Angeles",
+            timezone_offset_hours_utc: -8,
+          });
+        }
+        if (body.has("execution_options")) {
+          return Response.json({ success: true });
+        }
+        const edge = new URL(String(url)).pathname.split("/").at(-1) ?? "";
+        return Response.json({ id: createdIds[edge] });
+      });
     vi.stubGlobal("fetch", fetchMock);
     const command = createMetaCommand();
     let deployStdout = "";
@@ -720,8 +815,18 @@ describe("Meta ads CLI commands", () => {
       rmSync(runLogDir, { force: true, recursive: true });
     }
 
-    const adBody = fetchMock.mock.calls[2]?.[1]?.body as URLSearchParams;
-    expect(adBody.get("adset_id")).toBe("adset-1");
+    const bodies = fetchMock.mock.calls.flatMap(([, init]) =>
+      init?.body ? [init.body as URLSearchParams] : []
+    );
+    expect(bodies.map((body) => body.has("execution_options"))).toStrictEqual([
+      true,
+      false,
+      true,
+      false,
+      true,
+      false,
+    ]);
+    expect(bodies[5]?.get("adset_id")).toBe("adset-1");
     expect(deploymentRunLog).toMatchObject({
       result: {
         lifecycle: "executed",
@@ -836,7 +941,7 @@ describe("Meta ads CLI commands", () => {
     }
 
     const requestUrl = new URL(String(fetchMock.mock.calls[0]?.[0]));
-    expect(requestUrl.pathname).toBe("/v25.0/123_1/leadgen_forms");
+    expect(requestUrl.pathname).toBe("/v27.0/123_1/leadgen_forms");
     expect(requestUrl.searchParams.get("access_token")).toBe("page-token");
     expect(requestUrl.searchParams.has("appsecret_proof")).toBeFalsy();
   });
@@ -939,7 +1044,7 @@ describe("Meta ads CLI commands", () => {
     }
 
     const requestUrl = new URL(String(fetchMock.mock.calls[0]?.[0]));
-    expect(requestUrl.pathname).toBe("/v25.0/123_1/events");
+    expect(requestUrl.pathname).toBe("/v27.0/123_1/events");
     expect(requestUrl.searchParams.get("access_token")).toBe("pixel-token");
   });
 });

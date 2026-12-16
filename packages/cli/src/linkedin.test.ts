@@ -4,6 +4,7 @@ import {
   readdirSync,
   readFileSync,
   rmSync,
+  utimesSync,
   writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
@@ -50,30 +51,22 @@ describe("LinkedIn ads CLI commands", () => {
     expect(stdout.text).toContain("urn:li:share:1");
   });
 
-  it("downloads leads by form name as CSV", async () => {
-    const fetchMock = vi
-      .fn<typeof fetch>()
-      .mockResolvedValueOnce(
-        Response.json({
-          elements: [{ id: "form-1", name: "Signup" }],
-          paging: { total: 1 },
-        })
-      )
-      .mockResolvedValueOnce(
-        Response.json({
-          elements: [
-            {
-              id: "lead-1",
-              answers: {
-                email: "person@example.com",
-                name: '=HYPERLINK("https://example.test")',
-                note: "café, volunteer",
-              },
+  it("downloads account leads as CSV", async () => {
+    const fetchMock = vi.fn<typeof fetch>().mockResolvedValue(
+      Response.json({
+        elements: [
+          {
+            id: "lead-1",
+            answers: {
+              email: "person@example.com",
+              name: '=HYPERLINK("https://example.test")',
+              note: "café, volunteer",
             },
-          ],
-          paging: { total: 1 },
-        })
-      );
+          },
+        ],
+        paging: { total: 1 },
+      })
+    );
     vi.stubGlobal("fetch", fetchMock);
     const stdout = createStream();
     const stdoutWrite = vi
@@ -85,8 +78,6 @@ describe("LinkedIn ads CLI commands", () => {
           "ads",
           "leads",
           "download",
-          "--form",
-          "Signup",
           "--ad-account-id",
           "123",
           "--access-token",
@@ -103,6 +94,11 @@ describe("LinkedIn ads CLI commands", () => {
     expect(stdout.text).toContain('"person@example.com"');
     expect(stdout.text).toContain('"\'=HYPERLINK(""https://example.test"")"');
     expect(stdout.text).toContain('"café, volunteer"');
+    const url = String(fetchMock.mock.calls[0]?.[0]);
+    expect(url).toContain("q=owner");
+    expect(url).toContain(
+      "owner=(sponsoredAccount:urn%3Ali%3AsponsoredAccount%3A123)"
+    );
   });
 
   it("reports performance target and fatigue analysis", async () => {
@@ -151,6 +147,7 @@ describe("LinkedIn ads CLI commands", () => {
     expect(stdout.text).toContain('"fatigued": true');
     expect(stdout.text).toContain('"healthScore"');
   });
+
   it("resolves optimization fatigue campaigns by name", async () => {
     const fetchMock = vi
       .fn<typeof fetch>()
@@ -190,6 +187,7 @@ describe("LinkedIn ads CLI commands", () => {
       "urn:li:sponsoredCampaign:1"
     );
   });
+
   it("lists campaign groups through the provider client", async () => {
     const fetchMock = vi.fn<typeof fetch>().mockResolvedValue(
       Response.json({
@@ -307,6 +305,7 @@ describe("LinkedIn ads CLI commands", () => {
       rmSync(runLogDir, { force: true, recursive: true });
     }
   });
+
   it("rejects brief deployment without a real privacy policy URL", async () => {
     const runLogDir = mkdtempSync(path.join(tmpdir(), "linkedin-brief-log-"));
     const briefPath = path.join(runLogDir, "brief.html");
@@ -330,6 +329,7 @@ describe("LinkedIn ads CLI commands", () => {
       rmSync(runLogDir, { force: true, recursive: true });
     }
   });
+
   it("scopes brief resume identity to the effective dotenv account", async () => {
     const previousCwd = process.cwd();
     const previousAccount = process.env.LINKEDIN_AD_ACCOUNT_ID;
@@ -388,6 +388,7 @@ describe("LinkedIn ads CLI commands", () => {
       rmSync(root, { force: true, recursive: true });
     }
   });
+
   it("preflights every brief asset before execute can reach the provider", async () => {
     const runLogDir = mkdtempSync(path.join(tmpdir(), "linkedin-brief-asset-"));
     const briefPath = path.join(runLogDir, "brief.html");
@@ -427,6 +428,337 @@ describe("LinkedIn ads CLI commands", () => {
       rmSync(runLogDir, { force: true, recursive: true });
     }
   });
+
+  it.each([
+    [["--status", "ACTIVE"], /DRAFT or PAUSED/u],
+    [["--max-daily-budget", "0"], /--max-daily-budget/u],
+    [["--max-daily-budget", "20"], /exceeds the 20 USD limit/u],
+  ])(
+    "refuses a website-visit deploy with %j before any provider call",
+    async (extra, message) => {
+      const { cleanup, specPath } = writeWebsiteVisitSpec();
+      const fetchMock = vi.fn<typeof fetch>();
+      vi.stubGlobal("fetch", fetchMock);
+      try {
+        await expect(
+          createLinkedInCommand().parseAsync(
+            [
+              "ads",
+              "campaigns",
+              "deploy",
+              "--website-visit",
+              specPath,
+              ...extra,
+              "--ad-account-id",
+              "123",
+              "--access-token",
+              "token",
+              "--execute",
+              "--run-log-dir",
+              path.dirname(specPath),
+            ],
+            { from: "user" }
+          )
+        ).rejects.toThrow(message);
+        expect(fetchMock).not.toHaveBeenCalled();
+      } finally {
+        vi.unstubAllGlobals();
+        cleanup();
+      }
+    }
+  );
+
+  it("plans a DRAFT website-visit deploy with images resolved beside the spec", async () => {
+    const { cleanup, specPath } = writeWebsiteVisitSpec();
+    const stdout = createStream();
+    const stdoutWrite = vi
+      .spyOn(process.stdout, "write")
+      .mockImplementation((chunk) => stdout.write(String(chunk)));
+    const fetchMock = vi.fn<typeof fetch>();
+    vi.stubGlobal("fetch", fetchMock);
+    try {
+      await createLinkedInCommand().parseAsync(
+        [
+          "ads",
+          "campaigns",
+          "deploy",
+          "--website-visit",
+          specPath,
+          "--ad-account-id",
+          "123",
+          "--access-token",
+          "token",
+          "--format",
+          "json",
+          "--run-log-dir",
+          path.dirname(specPath),
+        ],
+        { from: "user" }
+      );
+    } finally {
+      stdoutWrite.mockRestore();
+      vi.unstubAllGlobals();
+    }
+    try {
+      const output = JSON.parse(stdout.text) as {
+        lifecycle: string;
+        result: {
+          plan: { ads: { image: string }[]; campaign: { status: string } };
+        };
+      };
+      expect(output.lifecycle).toBe("local-planned");
+      expect(output.result.plan.campaign.status).toBe("DRAFT");
+      expect(output.result.plan.ads[0]?.image).toBe(
+        path.join(path.dirname(specPath), "images", "one.png")
+      );
+      expect(fetchMock).not.toHaveBeenCalled();
+    } finally {
+      cleanup();
+    }
+  });
+
+  it("plans a Canadian CAD engagement campaign with a CPM bid from the spec", async () => {
+    const { cleanup, specPath } = writeWebsiteVisitSpec({
+      fields: {
+        currencyCode: "CAD",
+        dailyBudget: 40,
+        locale: { country: "CA", language: "fr" },
+        maxCpc: undefined,
+        maxCpm: 18.5,
+        objectiveType: "ENGAGEMENT",
+        targetingCriteria: {
+          include: {
+            and: [
+              {
+                or: {
+                  "urn:li:adTargetingFacet:locations": ["urn:li:geo:101174742"],
+                },
+              },
+            ],
+          },
+        },
+      },
+    });
+    const stdout = createStream();
+    const stdoutWrite = vi
+      .spyOn(process.stdout, "write")
+      .mockImplementation((chunk) => stdout.write(String(chunk)));
+    const fetchMock = vi.fn<typeof fetch>();
+    vi.stubGlobal("fetch", fetchMock);
+    try {
+      await createLinkedInCommand().parseAsync(
+        [
+          "ads",
+          "campaigns",
+          "deploy",
+          "--website-visit",
+          specPath,
+          "--max-daily-budget",
+          "50",
+          "--ad-account-id",
+          "123",
+          "--access-token",
+          "token",
+          "--format",
+          "json",
+          "--run-log-dir",
+          path.dirname(specPath),
+        ],
+        { from: "user" }
+      );
+      const output = JSON.parse(stdout.text) as {
+        result: { plan: { campaign: Record<string, unknown> } };
+      };
+      expect(output.result.plan.campaign).toMatchObject({
+        costType: "CPM",
+        dailyBudget: { amount: "40", currencyCode: "CAD" },
+        locale: { country: "CA", language: "fr" },
+        objectiveType: "ENGAGEMENT",
+        status: "DRAFT",
+        unitCost: { amount: "18.5", currencyCode: "CAD" },
+      });
+      expect(fetchMock).not.toHaveBeenCalled();
+    } finally {
+      stdoutWrite.mockRestore();
+      vi.unstubAllGlobals();
+      cleanup();
+    }
+  });
+
+  it("resumes a failed website-visit receipt even after a newer dry run", async () => {
+    const { cleanup, specPath } = writeWebsiteVisitSpec();
+    const runLogDir = path.join(path.dirname(specPath), "logs");
+    const args = (execute: boolean) => [
+      "ads",
+      "campaigns",
+      "deploy",
+      "--website-visit",
+      specPath,
+      "--ad-account-id",
+      "123",
+      "--access-token",
+      "token",
+      ...(execute ? ["--execute"] : []),
+      "--format",
+      "json",
+      "--run-log-dir",
+      runLogDir,
+    ];
+    const operationIds = () =>
+      readdirSync(runLogDir).flatMap((file) => {
+        const log = JSON.parse(
+          readFileSync(path.join(runLogDir, file), "utf-8")
+        ) as { result: { receipt?: { operationId: string } } };
+        return log.result.receipt ? [log.result.receipt.operationId] : [];
+      });
+    // Every LinkedIn read fails, so each execute fails before any write.
+    vi.stubGlobal(
+      "fetch",
+      vi.fn<typeof fetch>().mockRejectedValue(new Error("offline"))
+    );
+    const stdoutWrite = vi.spyOn(process.stdout, "write").mockReturnValue(true);
+    const runAt = async (execute: boolean, seconds: number) => {
+      const before = new Set(readdirSync(runLogDir));
+      await createLinkedInCommand()
+        .parseAsync(args(execute), { from: "user" })
+        .catch(() => {});
+      for (const file of readdirSync(runLogDir)) {
+        if (!before.has(file)) {
+          const at = new Date(Date.UTC(2026, 0, 1, 0, 0, seconds));
+          utimesSync(path.join(runLogDir, file), at, at);
+        }
+      }
+    };
+    try {
+      mkdirSync(runLogDir);
+      await runAt(true, 1);
+      await runAt(false, 2);
+      await runAt(true, 3);
+      const ids = operationIds();
+      expect(ids).toHaveLength(2);
+      expect(new Set(ids).size).toBe(1);
+    } finally {
+      stdoutWrite.mockRestore();
+      vi.unstubAllGlobals();
+      cleanup();
+    }
+  });
+
+  it("plans ads for a campaign it did not create, with no deploy receipt", async () => {
+    const directory = mkdtempSync(path.join(tmpdir(), "linkedin-add-ads-"));
+    mkdirSync(path.join(directory, "images"));
+    writeFileSync(path.join(directory, "images", "three.png"), "png");
+    const specPath = path.join(directory, "add.json");
+    writeFileSync(
+      specPath,
+      JSON.stringify({
+        ads: [
+          {
+            callToAction: "LEARN_MORE",
+            headline: "Headline",
+            id: "three",
+            image: "images/three.png",
+            introText: "Intro",
+            landingPageUrl: "https://example.com/landing",
+          },
+        ],
+        campaignId: "2002",
+        organizationUrn: "urn:li:organization:1001",
+      })
+    );
+    const runLogDir = path.join(directory, "logs");
+    mkdirSync(runLogDir);
+    const args = (extra: string[] = []) => [
+      "ads",
+      "campaigns",
+      "deploy",
+      "--website-visit-ads",
+      specPath,
+      "--ad-account-id",
+      "123",
+      "--access-token",
+      "token",
+      "--format",
+      "json",
+      "--run-log-dir",
+      runLogDir,
+      ...extra,
+    ];
+    const fetchMock = vi.fn<typeof fetch>();
+    vi.stubGlobal("fetch", fetchMock);
+    const stdout = createStream();
+    const stdoutWrite = vi
+      .spyOn(process.stdout, "write")
+      .mockImplementation((chunk) => stdout.write(String(chunk)));
+    try {
+      await expect(
+        createLinkedInCommand().parseAsync(args(["--status", "PAUSED"]), {
+          from: "user",
+        })
+      ).rejects.toThrow(/DRAFT creatives only/u);
+
+      await expect(
+        createLinkedInCommand().parseAsync(
+          args(["--website-visit", specPath, "--max-daily-budget", "25"]),
+          { from: "user" }
+        )
+      ).rejects.toThrow(
+        /cannot be combined with --website-visit, --max-daily-budget/u
+      );
+      await createLinkedInCommand().parseAsync(args(), { from: "user" });
+      const output = JSON.parse(stdout.text) as {
+        lifecycle: string;
+        result: {
+          plan: Record<string, unknown>;
+        };
+      };
+      expect(output.lifecycle).toBe("local-planned");
+      expect(output.result.plan).toMatchObject({
+        adAccountId: "123",
+        campaignId: "2002",
+      });
+      expect(output.result.plan).not.toHaveProperty("sourceOperationId");
+      expect(fetchMock).not.toHaveBeenCalled();
+    } finally {
+      stdoutWrite.mockRestore();
+      vi.unstubAllGlobals();
+      rmSync(directory, { force: true, recursive: true });
+    }
+  });
+
+  it("preflights every website-visit image before execute can reach the provider", async () => {
+    const { cleanup, specPath } = writeWebsiteVisitSpec({
+      image: "images/missing.png",
+    });
+    const fetchMock = vi.fn<typeof fetch>();
+    vi.stubGlobal("fetch", fetchMock);
+    try {
+      await expect(
+        createLinkedInCommand().parseAsync(
+          [
+            "ads",
+            "campaigns",
+            "deploy",
+            "--website-visit",
+            specPath,
+            "--ad-account-id",
+            "123",
+            "--access-token",
+            "token",
+            "--execute",
+            "--run-log-dir",
+            path.dirname(specPath),
+          ],
+          { from: "user" }
+        )
+      ).rejects.toThrow("missing.png");
+      expect(fetchMock).not.toHaveBeenCalled();
+    } finally {
+      vi.unstubAllGlobals();
+      cleanup();
+    }
+  });
+
   it("validates boost creation without constructing a LinkedIn client", async () => {
     const runLogDir = mkdtempSync(path.join(tmpdir(), "linkedin-run-log-"));
     const command = createLinkedInCommand();
@@ -503,17 +835,32 @@ describe("LinkedIn ads CLI commands", () => {
           objectiveType: "ENGAGEMENT",
           status: "PAUSED",
           targetingCriteria: {
-            includedTargetingFacets: {
-              interfaceLocales: ["urn:li:locale:en_US"],
-              locations: ["urn:li:geo:103644278"],
+            include: {
+              and: [
+                {
+                  or: {
+                    "urn:li:adTargetingFacet:interfaceLocales": [
+                      "urn:li:locale:en_US",
+                    ],
+                  },
+                },
+                {
+                  or: {
+                    "urn:li:adTargetingFacet:locations": [
+                      "urn:li:geo:103644278",
+                    ],
+                  },
+                },
+              ],
             },
           },
         },
         creative: {
-          account: "urn:li:sponsoredAccount:12345",
+          // A creative's account is read-only; LinkedIn refuses it (#3149).
           campaign: "$campaignId",
           content: { reference: "urn:li:share:123" },
           intendedStatus: "ACTIVE",
+          reference: "urn:li:share:123",
         },
       },
       runLogPath: expect.stringMatching(
@@ -669,7 +1016,9 @@ describe("LinkedIn ads CLI commands", () => {
 
     expect(fetchMock).toHaveBeenCalledTimes(3);
     const [request, init] = fetchMock.mock.calls[2] ?? [];
-    expect(String(request)).toContain("/creatives/2");
+    expect(String(request)).toContain(
+      "/creatives/urn%3Ali%3AsponsoredCreative%3A2"
+    );
     expect(init).toMatchObject({ method: "POST" });
     expect(JSON.parse(stdout.text)).toMatchObject({
       lifecycle: "executed",
@@ -1094,8 +1443,8 @@ describe("LinkedIn ads CLI commands", () => {
           "ads",
           "leads",
           "download",
-          "--form-id",
-          "123",
+          "--versioned-form-urn",
+          "urn:li:versionedLeadGenForm:(urn:li:leadGenForm:123,1)",
           "--ad-account-id",
           "456",
           "--access-token",
@@ -1145,8 +1494,8 @@ describe("LinkedIn ads CLI commands", () => {
           "ads",
           "leads",
           "download",
-          "--form-id",
-          "123",
+          "--versioned-form-urn",
+          "urn:li:versionedLeadGenForm:(urn:li:leadGenForm:123,1)",
           "--ad-account-id",
           "456",
           "--access-token",
@@ -1165,6 +1514,52 @@ describe("LinkedIn ads CLI commands", () => {
     expect(stdout.text).toContain("lead-1");
   });
 });
+
+function writeWebsiteVisitSpec(
+  options: { fields?: Record<string, unknown>; image?: string } = {}
+) {
+  const directory = mkdtempSync(path.join(tmpdir(), "linkedin-website-visit-"));
+  mkdirSync(path.join(directory, "images"));
+  writeFileSync(path.join(directory, "images", "one.png"), "png");
+  const specPath = path.join(directory, "spec.json");
+  writeFileSync(
+    specPath,
+    JSON.stringify({
+      ads: [
+        {
+          callToAction: "LEARN_MORE",
+          headline: "Headline",
+          id: "one",
+          image: options.image ?? "images/one.png",
+          introText: "Intro",
+          landingPageUrl: "https://example.com/landing",
+        },
+      ],
+      campaignGroupName: "Group",
+      campaignName: "Campaign",
+      dailyBudget: 25,
+      maxCpc: 8,
+      organizationUrn: "urn:li:organization:1001",
+      politicalIntent: "NOT_POLITICAL",
+      targetingCriteria: {
+        include: {
+          and: [
+            {
+              or: {
+                "urn:li:adTargetingFacet:locations": ["urn:li:geo:103644278"],
+              },
+            },
+          ],
+        },
+      },
+      ...options.fields,
+    })
+  );
+  return {
+    cleanup: () => rmSync(directory, { force: true, recursive: true }),
+    specPath,
+  };
+}
 
 function createStream() {
   let text = "";

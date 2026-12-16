@@ -51,7 +51,7 @@ describe("Meta response validation", () => {
     const client = createMetaAdsClient({
       accessToken: "page-token",
       adAccountId: "act_unused",
-      apiVersion: "v25.0",
+      apiVersion: "v27.0",
       fetch: fetchMock,
     });
 
@@ -61,7 +61,7 @@ describe("Meta response validation", () => {
       name: "MetaAdsContractDriftError",
       operation: "/123_1/leadgen_forms",
       providerRequestId: "trace-form",
-      providerVersion: "v25.0",
+      providerVersion: "v27.0",
     });
   });
 
@@ -69,13 +69,8 @@ describe("Meta response validation", () => {
     const fetchMock = vi.fn<typeof fetch>().mockResolvedValue(
       Response.json(
         {
-          data: [
-            {
-              id: "line-1",
-              params: { geo_locations: { countries: ["US"] } },
-              targetingsentencelines: "not-a-list",
-            },
-          ],
+          id: "123_1/targetingsentencelines",
+          targetingsentencelines: [{ children: "United States", content: 1 }],
         },
         { headers: { "x-fb-trace-id": "trace-targeting" } }
       )
@@ -83,7 +78,7 @@ describe("Meta response validation", () => {
     const client = createMetaAdsClient({
       accessToken: "ad-token",
       adAccountId: "act_unused",
-      apiVersion: "v25.0",
+      apiVersion: "v27.0",
       fetch: fetchMock,
     });
 
@@ -93,7 +88,7 @@ describe("Meta response validation", () => {
       name: "MetaAdsContractDriftError",
       operation: "/123_1/targetingsentencelines",
       providerRequestId: "trace-targeting",
-      providerVersion: "v25.0",
+      providerVersion: "v27.0",
     });
   });
 
@@ -116,7 +111,7 @@ describe("Meta response validation", () => {
     const client = createMetaAdsClient({
       accessToken: "lead-token",
       adAccountId: "act_unused",
-      apiVersion: "v25.0",
+      apiVersion: "v27.0",
       fetch: fetchMock,
     });
 
@@ -124,7 +119,7 @@ describe("Meta response validation", () => {
       name: "MetaAdsContractDriftError",
       operation: "/123_2/leads",
       providerRequestId: "trace-lead",
-      providerVersion: "v25.0",
+      providerVersion: "v27.0",
     });
   });
 
@@ -162,7 +157,7 @@ describe("Meta response validation", () => {
       const client = createMetaAdsClient({
         accessToken: "account-token",
         adAccountId: "act_123",
-        apiVersion: "v25.0",
+        apiVersion: "v27.0",
         fetch: fetchMock,
       });
 
@@ -170,12 +165,12 @@ describe("Meta response validation", () => {
         name: "MetaAdsContractDriftError",
         operation: "/act_123",
         providerRequestId: "trace-account",
-        providerVersion: "v25.0",
+        providerVersion: "v27.0",
       });
     }
   );
 
-  it("accepts an ad account response without conditional monetary fields", async () => {
+  it("accepts an ad account response without conditional monetary fields and returns its request evidence", async () => {
     const {
       amount_spent: _amountSpent,
       balance: _balance,
@@ -190,13 +185,14 @@ describe("Meta response validation", () => {
     const client = createMetaAdsClient({
       accessToken: "account-token",
       adAccountId: "act_123",
-      apiVersion: "v25.0",
+      apiVersion: "v27.0",
       fetch: fetchMock,
     });
 
-    await expect(client.getAdAccount()).resolves.toStrictEqual(
-      accountWithoutConditionalFields
-    );
+    await expect(client.getAdAccount()).resolves.toStrictEqual({
+      ...accountWithoutConditionalFields,
+      providerRequestId: "trace-account",
+    });
   });
 
   it("rejects a malformed successful conversion response", async () => {
@@ -211,7 +207,7 @@ describe("Meta response validation", () => {
     const client = createMetaAdsClient({
       accessToken: "pixel-token",
       adAccountId: "act_unused",
-      apiVersion: "v25.0",
+      apiVersion: "v27.0",
       fetch: fetchMock,
     });
 
@@ -232,7 +228,7 @@ describe("Meta response validation", () => {
     ).rejects.toMatchObject({
       method: "POST",
       name: "MetaAdsAmbiguousWriteError",
-      path: "/v25.0/123_1/events",
+      path: "/v27.0/123_1/events",
       providerRequestId: "trace-conversion",
     });
   });
@@ -261,7 +257,7 @@ describe("Meta response validation", () => {
     const client = createMetaAdsClient({
       accessToken: "token",
       adAccountId: "act_123",
-      apiVersion: "v25.0",
+      apiVersion: "v27.0",
       fetch: fetchMock,
     });
 
@@ -280,7 +276,7 @@ describe("Meta response validation", () => {
     ).rejects.toMatchObject({
       method: "POST",
       name: "MetaAdsAmbiguousWriteError",
-      path: "/v25.0/123_1/ad_accounts",
+      path: "/v27.0/123_1/ad_accounts",
       providerRequestId: "trace-share-write",
     });
     await expect(
@@ -291,7 +287,7 @@ describe("Meta response validation", () => {
     ).rejects.toMatchObject({
       method: "DELETE",
       name: "MetaAdsAmbiguousWriteError",
-      path: "/v25.0/123_1/ad_accounts",
+      path: "/v27.0/123_1/ad_accounts",
       providerRequestId: "trace-unshare-write",
     });
   });

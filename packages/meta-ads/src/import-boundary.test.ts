@@ -54,13 +54,23 @@ describe("worker-safe public boundary", () => {
     expect(Object.keys(root).toSorted()).toStrictEqual([
       "DEFAULT_META_GRAPH_API_VERSION",
       "META_ADS_READ_VERIFICATION_MATRIX",
+      "META_BOOST_CALL_TO_ACTION_TYPES",
+      "META_BOOST_OPTIMIZATION_GOALS",
       "META_GRAPH_API_VERSION_POLICY",
+      "META_LINK_CALL_TO_ACTION_TYPES",
+      "META_REMOVED_PLACEMENTS",
       "MetaAdsAmbiguousWriteError",
       "MetaAdsApiError",
       "MetaAdsContractDriftError",
-      "buildBoostPostPlan",
+      "MetaAdsDeadlineError",
+      "MetaAdsRateLimitError",
+      "assertLookalikeTakesNoLocation",
+      "buildMetaPostCampaignPlan",
+      "checkMetaWriteReadiness",
       "createMetaAdsClient",
       "extractAdPreviewUrl",
+      "isMetaRateLimitCode",
+      "removedMetaPlacement",
       "runMetaAdsReadCanary",
     ]);
   });
@@ -77,9 +87,14 @@ describe("worker-safe public boundary", () => {
     const deployment = await import("./deployment.js");
 
     expect(Object.keys(deployment).toSorted()).toStrictEqual([
-      "deployMetaBoostPlan",
+      "MetaCampaignDeploymentRefusalError",
+      "MetaPostCampaignPreparationError",
       "deployMetaCampaignPlan",
+      "deployMetaPostCampaignPlan",
+      "prepareMetaPostCampaignDeployment",
       "previewMetaCampaignPlan",
+      "removeMetaCampaignDeployment",
+      "tagMetaCampaignPlan",
     ]);
   });
 

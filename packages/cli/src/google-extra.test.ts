@@ -8,6 +8,7 @@ describe("Google CLI safety helpers", () => {
       buildUndoOperationsFromRunLog({ mode: "validate", operations: [] })
     ).toThrow("execute-mode");
   });
+
   it("restores the logged prior status", () => {
     const operations = buildUndoOperationsFromRunLog({
       mode: "execute",
@@ -37,6 +38,7 @@ describe("Google CLI safety helpers", () => {
       },
     ]);
   });
+
   it("restores prior state from lifecycle-labeled harness logs", () => {
     const operations = buildUndoOperationsFromRunLog({
       mode: "execute",
@@ -74,6 +76,7 @@ describe("Google CLI safety helpers", () => {
       },
     ]);
   });
+
   it("refuses operations without prior state", () => {
     expect(() =>
       buildUndoOperationsFromRunLog({
@@ -83,6 +86,7 @@ describe("Google CLI safety helpers", () => {
       })
     ).toThrow("cannot be safely inverted");
   });
+
   it("renders volume rows as CSV", () => {
     expect(
       renderCsv([{ avgMonthlySearches: 20, keyword: "tax help" }])

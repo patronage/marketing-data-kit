@@ -1,0 +1,19 @@
+# TikTok Ads source image for Ads Sync.
+# Build: see build-images.sh (one command builds and optionally pushes all images).
+# The upstream image is a declarative-manifest connector, so the command is the
+# manifest runner rather than a connector entrypoint script.
+FROM airbyte/source-tiktok-marketing:5.4.1@sha256:b62e44b712e54da14b3451c142605f8494046add49cd5e908c35deec01d4d23b
+
+USER root
+WORKDIR /airbyte/integration_code
+
+COPY airbyte-source-server.py /app/airbyte-source-server.py
+
+ENV AIRBYTE_CONNECTOR_COMMAND="python /airbyte/integration_code/main.py"
+ENV AIRBYTE_CONNECTOR_IMAGE="airbyte/source-tiktok-marketing:5.4.1@sha256:b62e44b712e54da14b3451c142605f8494046add49cd5e908c35deec01d4d23b"
+ENV AIRBYTE_CONNECTOR_SERVICE="airbyte-tiktok-ads-source"
+
+USER airbyte
+
+EXPOSE 8080
+ENTRYPOINT ["python", "/app/airbyte-source-server.py"]

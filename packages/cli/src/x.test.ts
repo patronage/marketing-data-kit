@@ -66,6 +66,28 @@ describe("X CLI commands", () => {
   it("compares providers with markdown output by default", async () => {
     const stdout = createStream();
     const compareProviders = vi.fn<CompareProviders>().mockResolvedValue({
+      capabilities: {
+        "x-api": {
+          "create-post": false,
+          "delete-post": false,
+          "list-post-reposting-users": false,
+          "list-recent-posts": true,
+          "lookup-posts": false,
+          "lookup-users": false,
+          "search-recent-posts": false,
+          "upload-media": false,
+        },
+        "xai-grok": {
+          "create-post": false,
+          "delete-post": false,
+          "list-post-reposting-users": false,
+          "list-recent-posts": true,
+          "lookup-posts": false,
+          "lookup-users": false,
+          "search-recent-posts": false,
+          "upload-media": false,
+        },
+      },
       comparison: {
         metricsAvailability: {
           "x-api": 1,

@@ -1,7 +1,4 @@
-import {
-  microsToCurrency,
-  type GoogleAdsRow,
-} from "@patronage/google-ads/core";
+import { microsToCurrency } from "@patronage/google-ads/core";
 import type { GoogleAdsClient } from "@patronage/google-ads/rest";
 
 export interface CampaignSnapshot {
@@ -37,7 +34,7 @@ export async function fetchCampaignSnapshot(
     query: campaignSnapshotQuery,
   });
 
-  const [row] = result.rows as GoogleAdsRow[];
+  const [row] = result.rows;
   const campaign = asRecord(row?.campaign);
   const customer = asRecord(row?.customer);
   const metrics = asRecord(row?.metrics);

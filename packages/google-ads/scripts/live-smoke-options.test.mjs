@@ -38,6 +38,6 @@ describe("mutation smoke result summaries", () => {
       passed: 1,
       skipped: 2,
     });
-    expect(hasFailedSmokeResults(results)).toBe(false);
+    expect(hasFailedSmokeResults(results)).toBeFalsy();
   });
 });

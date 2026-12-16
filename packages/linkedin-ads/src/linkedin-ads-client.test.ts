@@ -38,7 +38,7 @@ describe(createLinkedInAdsClient, () => {
         since: { day: 31, month: 3, year: 2026 },
         until: { day: 1, month: 4, year: 2026 },
       })
-    ).resolves.toHaveLength(1);
+    ).resolves.toMatchObject({ rows: [expect.any(Object)] });
 
     const requestUrl = new URL(String(fetchMock.mock.calls[0]?.[0]));
     const request = fetchMock.mock.calls[0]?.[1];
@@ -58,7 +58,7 @@ describe(createLinkedInAdsClient, () => {
     );
     expect(request?.headers).toMatchObject({
       Authorization: "Bearer token",
-      "LinkedIn-Version": "202606",
+      "LinkedIn-Version": "202608",
       "X-Restli-Protocol-Version": "2.0.0",
     });
   });
@@ -289,6 +289,23 @@ describe(createLinkedInAdsClient, () => {
     expect(fetchMock.mock.calls[0]?.[1]).toMatchObject({ method: "POST" });
   });
 
+  it("calls fetch as a plain function, as Cloudflare Workers requires", async () => {
+    // Workers' fetch throws "Illegal invocation" when its `this` is another
+    // object, such as the client (#2468).
+    const fetchMock = vi
+      .fn<typeof fetch>()
+      .mockResolvedValue(Response.json({ id: "12345" }));
+    const client = createLinkedInAdsClient({
+      accessToken: "token",
+      adAccountId: "12345",
+      fetch: fetchMock,
+    });
+
+    await client.getAdAccount();
+
+    expect(fetchMock.mock.contexts).toStrictEqual([undefined]);
+  });
+
   it("checks token validity with the configured ad account", async () => {
     const fetchMock = vi
       .fn<typeof fetch>()
@@ -407,6 +424,57 @@ describe(createLinkedInAdsClient, () => {
     });
   });
 
+  it("builds a LIFETIME-paced boost with a daily budget and a fixed end date, and sends that pacing on create", async () => {
+    const plan = buildBoostPostPlan(
+      {
+        campaignGroup: "group-1",
+        dailyBudget: 40,
+        days: 3,
+        organizationUrn: "urn:li:organization:999",
+        pacingStrategy: "LIFETIME",
+        postUrn: "urn:li:share:123",
+      },
+      "12345"
+    );
+    expect(plan.campaign.pacingStrategy).toBe("LIFETIME");
+    expect(plan.campaign.runSchedule?.end).toBe(
+      (plan.campaign.runSchedule?.start ?? 0) + 3 * 86_400_000
+    );
+    expect(plan.campaign).not.toHaveProperty("totalBudget");
+    expect(
+      buildBoostPostPlan(
+        {
+          campaignGroup: "group-1",
+          organizationUrn: "urn:li:organization:999",
+          postUrn: "urn:li:share:123",
+        },
+        "12345"
+      ).campaign
+    ).not.toHaveProperty("pacingStrategy");
+
+    const fetchMock = vi
+      .fn<typeof fetch>()
+      .mockImplementation(async () =>
+        Response.json({ id: "urn:li:sponsoredCampaign:1" }, { status: 201 })
+      );
+    const client = createLinkedInAdsClient({
+      accessToken: "token",
+      adAccountId: "12345",
+      fetch: fetchMock,
+    });
+    await client.createCampaign(plan.campaign);
+    await client.createCampaign({ campaignGroup: "456", name: "Default" });
+    const [paced, unpaced] = fetchMock.mock.calls.map(
+      ([, init]) => JSON.parse(String(init?.body)) as Record<string, unknown>
+    );
+    expect(paced).toMatchObject({
+      dailyBudget: { amount: "40", currencyCode: "USD" },
+      pacingStrategy: "LIFETIME",
+    });
+    expect(paced?.totalBudget).toBeUndefined();
+    expect(unpaced).not.toHaveProperty("pacingStrategy");
+  });
+
   it("requires an organization URN for boost plans", () => {
     expect(() =>
       buildBoostPostPlan(
@@ -421,7 +489,7 @@ describe(createLinkedInAdsClient, () => {
     );
   });
 
-  it("lists lead forms and retrieves lead responses", async () => {
+  it("lists lead forms and retrieves lead responses with the owner finder", async () => {
     const fetchMock = vi
       .fn<typeof fetch>()
       .mockResolvedValueOnce(
@@ -448,8 +516,15 @@ describe(createLinkedInAdsClient, () => {
     });
     await expect(
       client.getLeadFormResponses({
-        formId: "1",
-        submittedAfter: 1_779_553_200_000,
+        leadType: "SPONSORED",
+        limitedToTestLeads: false,
+        owner: { sponsoredAccount: "urn:li:sponsoredAccount:12345" },
+        submittedAtTimeRange: {
+          end: 1_779_639_600_000,
+          start: 1_779_553_200_000,
+        },
+        versionedLeadGenFormUrn:
+          "urn:li:versionedLeadGenForm:(urn:li:leadGenForm:1,2)",
       })
     ).resolves.toStrictEqual({
       leads: [{ id: "lead-1", submittedAt: 1_779_553_200_000 }],
@@ -461,8 +536,9 @@ describe(createLinkedInAdsClient, () => {
     expect(String(fetchMock.mock.calls[0]?.[0])).toContain(
       "owner=(sponsoredAccount:urn%3Ali%3AsponsoredAccount%3A12345)"
     );
-    const responsesUrl = new URL(String(fetchMock.mock.calls[1]?.[0]));
-    expect(responsesUrl.searchParams.get("form")).toBe("urn:li:leadGenForm:1");
+    expect(String(fetchMock.mock.calls[1]?.[0])).toBe(
+      "https://api.linkedin.com/rest/leadFormResponses?q=owner&owner=(sponsoredAccount:urn%3Ali%3AsponsoredAccount%3A12345)&leadType=(leadType:SPONSORED)&limitedToTestLeads=false&versionedLeadGenFormUrn=urn%3Ali%3AversionedLeadGenForm%3A%28urn%3Ali%3AleadGenForm%3A1%2C2%29&submittedAtTimeRange=(start:1779553200000,end:1779639600000)&count=100&start=0"
+    );
   });
 
   it("lists organization posts for boost discovery", async () => {
@@ -511,5 +587,154 @@ describe(createLinkedInAdsClient, () => {
     ).toStrictEqual({
       patch: { $set: { status: "PAUSED" } },
     });
+  });
+});
+
+describe("LinkedIn versioned campaign targetingCriteria", () => {
+  const versionedDefault = {
+    include: {
+      and: [
+        {
+          or: { "urn:li:adTargetingFacet:locations": ["urn:li:geo:103644278"] },
+        },
+        {
+          or: {
+            "urn:li:adTargetingFacet:interfaceLocales": ["urn:li:locale:en_US"],
+          },
+        },
+      ],
+    },
+  };
+
+  it("builds boost plans with the versioned default targeting", () => {
+    const plan = buildBoostPostPlan(
+      {
+        campaignGroup: "456",
+        organizationUrn: "urn:li:organization:1",
+        postUrn: "urn:li:share:1",
+      },
+      "12345"
+    );
+    expect(plan.campaign.targetingCriteria).toStrictEqual(versionedDefault);
+  });
+
+  it("sends legacy facet maps to adCampaigns in the versioned shape", async () => {
+    const fetchMock = vi
+      .fn<typeof fetch>()
+      .mockResolvedValue(
+        Response.json({ id: "urn:li:sponsoredCampaign:1" }, { status: 201 })
+      );
+    const client = createLinkedInAdsClient({
+      accessToken: "token",
+      adAccountId: "12345",
+      fetch: fetchMock,
+    });
+    await client.createCampaign({
+      campaignGroup: "456",
+      name: "Legacy",
+      targetingCriteria: {
+        excludedTargetingFacets: { seniorities: ["urn:li:seniority:1"] },
+        includedTargetingFacets: {
+          industries: [],
+          locations: ["urn:li:geo:103644278"],
+        },
+      },
+    });
+    const body = JSON.parse(String(fetchMock.mock.calls[0]?.[1]?.body)) as {
+      targetingCriteria: unknown;
+    };
+    expect(body.targetingCriteria).toStrictEqual({
+      exclude: {
+        or: { "urn:li:adTargetingFacet:seniorities": ["urn:li:seniority:1"] },
+      },
+      include: {
+        and: [
+          {
+            or: {
+              "urn:li:adTargetingFacet:locations": ["urn:li:geo:103644278"],
+            },
+          },
+        ],
+      },
+    });
+  });
+
+  it("names the next posts page from paging.links even when a page is short", async () => {
+    const fetchMock = vi.fn<typeof fetch>().mockResolvedValue(
+      Response.json({
+        elements: [{ id: "urn:li:share:1" }],
+        paging: {
+          count: 100,
+          links: [
+            {
+              href: "/rest/posts?author=urn%3Ali%3Aorganization%3A1&q=author&count=100&start=100",
+              rel: "next",
+            },
+          ],
+          start: 0,
+        },
+      })
+    );
+    const client = createLinkedInAdsClient({
+      accessToken: "token",
+      adAccountId: "12345",
+      fetch: fetchMock,
+    });
+    await expect(
+      client.listOrganizationPosts({
+        count: 100,
+        organizationUrn: "urn:li:organization:1",
+      })
+    ).resolves.toMatchObject({
+      nextStart: 100,
+      posts: [{ id: "urn:li:share:1" }],
+    });
+  });
+});
+
+describe("LinkedIn campaign search cursor", () => {
+  it("sends pageToken and returns metadata.nextPageToken", async () => {
+    const fetchMock = vi.fn<typeof fetch>().mockResolvedValue(
+      Response.json({
+        elements: [],
+        metadata: { nextPageToken: "cursor-2" },
+      })
+    );
+    const client = createLinkedInAdsClient({
+      accessToken: "token",
+      adAccountId: "12345",
+      fetch: fetchMock,
+    });
+    await expect(
+      client.listCampaigns({ count: 100, pageToken: "cursor-1" })
+    ).resolves.toMatchObject({ nextPageToken: "cursor-2" });
+    expect(
+      new URL(String(fetchMock.mock.calls[0]?.[0])).searchParams.get(
+        "pageToken"
+      )
+    ).toBe("cursor-1");
+  });
+});
+
+describe("LinkedIn adAnalytics without implicit pagination", () => {
+  it("sends no count or start unless the caller asks", async () => {
+    const fetchMock = vi
+      .fn<typeof fetch>()
+      .mockImplementation(async () => Response.json({ elements: [] }));
+    const client = createLinkedInAdsClient({
+      accessToken: "token",
+      adAccountId: "12345",
+      fetch: fetchMock,
+    });
+    await client.getAnalytics(analyticsInput());
+    await client.getAnalyticsStatistics({
+      ...analyticsInput(),
+      pivots: ["CAMPAIGN"],
+    });
+    for (const [request] of fetchMock.mock.calls) {
+      const url = new URL(String(request));
+      expect(url.searchParams.has("count")).toBeFalsy();
+      expect(url.searchParams.has("start")).toBeFalsy();
+    }
   });
 });

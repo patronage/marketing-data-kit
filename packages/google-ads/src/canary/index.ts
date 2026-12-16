@@ -1,14 +1,15 @@
-import type { GoogleAdsClient } from "../rest/index.js";
+import { getKeywordForecastMetrics } from "../research/index.js";
+import type { GoogleAdsClient, GoogleAdsServiceClient } from "../rest/index.js";
 
 export interface GoogleAdsReadCanaryResult {
-  operation: "campaigns" | "keywords" | "search-terms";
+  operation: "campaigns" | "keyword-forecast" | "keywords" | "search-terms";
   rowCount?: number;
   status: "failed" | "passed";
   error?: { message: string; name: string };
 }
 
 const READ_QUERIES: readonly [
-  GoogleAdsReadCanaryResult["operation"],
+  Exclude<GoogleAdsReadCanaryResult["operation"], "keyword-forecast">,
   string,
 ][] = [
   [
@@ -50,7 +51,45 @@ export async function runGoogleAdsReadCanary(
       });
     }
   }
+  if (hasServiceRequest(client)) {
+    results.push(await runForecastCanary(client, input.customerId));
+  }
   return results;
+}
+
+/**
+ * One planless keyword forecast (#3163): the mocked tests never see Google's
+ * own answer to the request shape, so the live smoke sends one. The location
+ * is a geo target constant id, so no lookup runs first. A forecast creates
+ * nothing and spends nothing.
+ */
+async function runForecastCanary(
+  client: GoogleAdsServiceClient,
+  customerId: string
+): Promise<GoogleAdsReadCanaryResult> {
+  try {
+    await getKeywordForecastMetrics(client, {
+      adGroups: [{ keywords: [{ matchType: "PHRASE", text: "volunteer" }] }],
+      customerId,
+      language: "en",
+      location: "2840",
+    });
+    return { operation: "keyword-forecast", status: "passed" };
+  } catch (error) {
+    return {
+      error: safeError(error),
+      operation: "keyword-forecast",
+      status: "failed",
+    };
+  }
+}
+
+function hasServiceRequest(
+  client: GoogleAdsClient
+): client is GoogleAdsServiceClient {
+  return (
+    typeof (client as Partial<GoogleAdsServiceClient>).request === "function"
+  );
 }
 
 function safeError(error: unknown): { message: string; name: string } {

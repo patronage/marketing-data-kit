@@ -37,7 +37,7 @@ describe(createLinkedInConversionsClient, () => {
     );
     expect(requestUrl).not.toContain("urn%253A");
     expect(fetchMock.mock.calls[0]?.[1]?.headers).toMatchObject({
-      "LinkedIn-Version": "202606",
+      "LinkedIn-Version": "202608",
       "X-Restli-Protocol-Version": "2.0.0",
     });
   });

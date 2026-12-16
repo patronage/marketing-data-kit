@@ -71,6 +71,7 @@ describe("recommendations workflow", () => {
           impressions: 1500,
         },
         resourceName: "customers/1234567890/recommendations/abc",
+        typeSpecificPayload: null,
         type: "CAMPAIGN_BUDGET",
       },
     ]);
@@ -86,6 +87,30 @@ describe("recommendations workflow", () => {
     expect(client.search).not.toHaveBeenCalledWith({
       customerId: "1234567890",
       query: expect.stringContaining("recommendation.impact.base_metrics"),
+    });
+    expect(client.search).toHaveBeenCalledWith({
+      customerId: "1234567890",
+      query: expect.stringContaining(
+        "recommendation.responsive_search_ad_improve_ad_strength_recommendation"
+      ),
+    });
+    expect(client.search).toHaveBeenCalledWith({
+      customerId: "1234567890",
+      query: expect.stringContaining(
+        "recommendation.marginal_roi_campaign_budget_recommendation"
+      ),
+    });
+    expect(client.search).toHaveBeenCalledWith({
+      customerId: "1234567890",
+      query: expect.stringContaining(
+        "recommendation.move_unused_budget_recommendation"
+      ),
+    });
+    expect(client.search).not.toHaveBeenCalledWith({
+      customerId: "1234567890",
+      query: expect.stringContaining(
+        "recommendation.responsive_search_ad_improve_ad_strength_recommendation.current_ad"
+      ),
     });
     expect(client.search).toHaveBeenCalledWith({
       customerId: "1234567890",
@@ -447,7 +472,88 @@ describe("recommendations workflow", () => {
         impressions: 0,
       },
       resourceName: "customers/1234567890/recommendations/abc",
+      typeSpecificPayload: null,
       type: "KEYWORD",
+    });
+  });
+
+  it("preserves whole Search and RSA recommendation messages", () => {
+    const improveAdStrengthMessage = {
+      currentAd: {
+        id: "3333333333",
+        responsiveSearchAd: {
+          headlines: [{ text: "Current synthetic headline" }],
+        },
+      },
+      recommendedAd: {
+        id: "3333333333",
+        responsiveSearchAd: {
+          headlines: [
+            { text: "Current synthetic headline" },
+            { pinnedField: "HEADLINE_2", text: "Suggested synthetic headline" },
+          ],
+        },
+      },
+    };
+
+    expect(
+      normalizeRecommendationRow({
+        recommendation: {
+          responsiveSearchAdImproveAdStrengthRecommendation:
+            improveAdStrengthMessage,
+          type: "RESPONSIVE_SEARCH_AD_IMPROVE_AD_STRENGTH",
+        },
+      }).typeSpecificPayload
+    ).toStrictEqual({
+      field: "responsiveSearchAdImproveAdStrengthRecommendation",
+      message: improveAdStrengthMessage,
+    });
+
+    const assetMessage = {
+      ad: { id: "4444444444" },
+      recommendedAssets: [{ text: "Suggested synthetic description" }],
+    };
+    expect(
+      normalizeRecommendationRow({
+        recommendation: {
+          responsive_search_ad_asset_recommendation: assetMessage,
+          type: "RESPONSIVE_SEARCH_AD_ASSET",
+        },
+      }).typeSpecificPayload
+    ).toStrictEqual({
+      field: "responsiveSearchAdAssetRecommendation",
+      message: assetMessage,
+    });
+
+    const marginalRoiBudgetMessage = {
+      budgetOptions: [{ amountMicros: "1000000" }],
+    };
+    expect(
+      normalizeRecommendationRow({
+        recommendation: {
+          marginalRoiCampaignBudgetRecommendation: marginalRoiBudgetMessage,
+          type: "MARGINAL_ROI_CAMPAIGN_BUDGET",
+        },
+      }).typeSpecificPayload
+    ).toStrictEqual({
+      field: "marginalRoiCampaignBudgetRecommendation",
+      message: marginalRoiBudgetMessage,
+    });
+
+    const moveUnusedBudgetMessage = {
+      excessCampaignBudget: "customers/1234567890/campaignBudgets/5555555555",
+      recommendationContexts: [],
+    };
+    expect(
+      normalizeRecommendationRow({
+        recommendation: {
+          move_unused_budget_recommendation: moveUnusedBudgetMessage,
+          type: "MOVE_UNUSED_BUDGET",
+        },
+      }).typeSpecificPayload
+    ).toStrictEqual({
+      field: "moveUnusedBudgetRecommendation",
+      message: moveUnusedBudgetMessage,
     });
   });
 });

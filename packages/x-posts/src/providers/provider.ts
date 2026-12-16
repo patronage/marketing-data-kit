@@ -1,5 +1,17 @@
-import type { ListRecentPostsResult } from "../types.js";
+import type {
+  ListRecentPostsResult,
+  LookupUserResult,
+  XProviderCapabilities,
+} from "../types.js";
 
-export interface XPostsProvider {
+interface XPostsProvider {
+  readonly capabilities: XProviderCapabilities;
+}
+
+export interface XRecentPostsProvider extends XPostsProvider {
   listRecentPosts: () => Promise<ListRecentPostsResult>;
+}
+
+export interface XUserLookupProvider extends XPostsProvider {
+  lookupUser: () => Promise<LookupUserResult>;
 }

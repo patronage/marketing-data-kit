@@ -1,4 +1,5 @@
 import {
+  appendQueryString,
   assertMutationReceiptConformance,
   assertResumePlanFingerprint,
   createPlannedMutationReceipt,
@@ -7,6 +8,8 @@ import {
   recordMutationExecutionOutcome,
   recordProviderValidation,
   recordProviderValidationOutcome,
+  resolveUtmParameters,
+  utmQueryString,
 } from "@patronage/connector-lifecycle";
 import type {
   ConnectorMutationReceipt,
@@ -29,6 +32,7 @@ const OPERATION_LABEL_TEMP_ID = "-3";
 const AD_GROUP_TEMP_ID_START = -10;
 const ASSET_TEMP_ID_START = -100;
 const MAX_RECEIPT_FAILURE_DETAIL_LENGTH = 500;
+const DEFAULT_MANUAL_CPC_BID_MICROS = 1_500_000;
 
 const LANGUAGE_MAP: Record<string, number> = {
   de: 1001,
@@ -50,6 +54,13 @@ const LANGUAGE_MAP: Record<string, number> = {
   chinese: 1017,
 };
 
+/** An ad's final URL and the link a person lands on once Google appends the suffix. */
+export interface DeployCampaignTrackedLink {
+  adGroup: string;
+  finalUrl: string;
+  trackedUrl: string;
+}
+
 export interface DeployCampaignPlan {
   operations: unknown[];
   summary: {
@@ -63,6 +74,8 @@ export interface DeployCampaignPlan {
     sitelinks: number;
     structuredSnippets: number;
   };
+  /** Each distinct ad final URL per ad group, as tagged. */
+  trackedLinks: DeployCampaignTrackedLink[];
 }
 
 export interface DeployCampaignLifecycleResult {
@@ -108,13 +121,15 @@ export function planDeployCampaign(
     (_, index) =>
       `customers/${customerId}/adGroups/${AD_GROUP_TEMP_ID_START - index}`
   );
+  const tracking = campaignTracking(input.brief);
   const operations: unknown[] = [
     buildBudgetOperation(input.brief, budgetResourceName),
     buildCampaignOperation(
       input.brief,
       campaignResourceName,
       budgetResourceName,
-      input.status
+      input.status,
+      tracking.campaignSuffix
     ),
     ...buildCampaignNegativeKeywordOperations(
       input.brief,
@@ -125,18 +140,75 @@ export function planDeployCampaign(
     ...buildAdGroupOperations(
       input.brief,
       campaignResourceName,
-      adGroupResourceNames
+      adGroupResourceNames,
+      tracking.adGroupSuffixes,
+      input.adGroupStatus ?? "ENABLED"
     ),
     ...buildKeywordOperations(input.brief, adGroupResourceNames),
     ...buildNegativeKeywordOperations(input.brief, adGroupResourceNames),
-    ...buildAdOperations(input.brief, adGroupResourceNames),
+    ...buildAdOperations(
+      input.brief,
+      adGroupResourceNames,
+      input.adGroupStatus ?? "ENABLED"
+    ),
     ...buildExtensionOperations(input.brief, customerId, campaignResourceName),
   ];
 
   return {
     operations,
     summary: summarizeBrief(input.brief),
+    trackedLinks: trackedLinks(input.brief, tracking.adGroupSuffixes),
   };
+}
+
+interface CampaignTracking {
+  /** One per ad group, in brief order; empty when tracking is off. */
+  adGroupSuffixes: string[];
+  campaignSuffix: string;
+}
+
+/**
+ * Google appends a final URL suffix to the landing page at click time, and
+ * the most specific level wins: an ad group's suffix replaces its campaign's.
+ * So the campaign carries source, medium and campaign for anything served
+ * without an ad group suffix, such as sitelinks, and each ad group carries
+ * all of them plus its name as content. A key any final URL in the campaign
+ * already sets is left out of both, so it is never duplicated.
+ * https://support.google.com/google-ads/answer/9054021
+ */
+function campaignTracking(brief: CampaignBrief): CampaignTracking {
+  const { campaign_name: campaign, tracking } = brief.frontmatter;
+  const baseUrl = extractBaseUrl(brief);
+  const destinationUrls = [
+    ...brief.ad_groups.flatMap((adGroup) =>
+      adGroup.ads.map((ad) => ad.final_url)
+    ),
+    ...brief.extensions.sitelinks.map((sitelink) =>
+      resolveSitelinkFinalUrl(sitelink, baseUrl)
+    ),
+  ];
+  const suffix = (content?: string) =>
+    utmQueryString(
+      resolveUtmParameters({ campaign, content, platform: "google", tracking }),
+      destinationUrls
+    );
+  return {
+    adGroupSuffixes: brief.ad_groups.map((adGroup) => suffix(adGroup.name)),
+    campaignSuffix: suffix(),
+  };
+}
+
+function trackedLinks(
+  brief: CampaignBrief,
+  adGroupSuffixes: string[]
+): DeployCampaignTrackedLink[] {
+  return brief.ad_groups.flatMap((adGroup, index) =>
+    [...new Set(adGroup.ads.map((ad) => ad.final_url))].map((finalUrl) => ({
+      adGroup: adGroup.name,
+      finalUrl,
+      trackedUrl: appendQueryString(finalUrl, adGroupSuffixes[index] ?? ""),
+    }))
+  );
 }
 
 export async function deployCampaign(
@@ -791,7 +863,8 @@ function buildCampaignOperation(
   brief: CampaignBrief,
   resourceName: string,
   budgetResourceName: string,
-  status: "ENABLED" | "PAUSED"
+  status: "ENABLED" | "PAUSED",
+  finalUrlSuffix: string
 ): unknown {
   return {
     campaignOperation: {
@@ -802,6 +875,7 @@ function buildCampaignOperation(
           "DOES_NOT_CONTAIN_EU_POLITICAL_ADVERTISING",
         // v24 replaced campaign start/end dates with datetimes; the end must be end-of-day.
         endDateTime: `${brief.frontmatter.end_date} 23:59:59`,
+        ...(finalUrlSuffix ? { finalUrlSuffix } : {}),
         geoTargetTypeSetting: {
           negativeGeoTargetType: "PRESENCE",
           positiveGeoTargetType: "PRESENCE",
@@ -912,22 +986,38 @@ function buildLanguageTargetOperation(
 function buildAdGroupOperations(
   brief: CampaignBrief,
   campaignResourceName: string,
-  adGroupResourceNames: string[]
+  adGroupResourceNames: string[],
+  finalUrlSuffixes: string[],
+  status: "ENABLED" | "PAUSED"
 ): unknown[] {
   return brief.ad_groups.map((adGroup, index) => ({
     adGroupOperation: {
       create: {
         campaign: campaignResourceName,
         ...(brief.frontmatter.bidding === "manual-cpc"
-          ? { cpcBidMicros: 1_500_000 }
+          ? { cpcBidMicros: manualCpcAdGroupBidMicros(brief.frontmatter) }
+          : {}),
+        ...(finalUrlSuffixes[index]
+          ? { finalUrlSuffix: finalUrlSuffixes[index] }
           : {}),
         name: adGroup.name,
         resourceName: adGroupResourceNames[index],
-        status: "ENABLED",
+        status,
         type: "SEARCH_STANDARD",
       },
     },
   }));
+}
+
+// Under manual CPC the ad group default bid is the maximum CPC for every
+// keyword in the group (keywords carry no bid of their own here). A brief
+// without max_cpc keeps the historical 1.50 default.
+function manualCpcAdGroupBidMicros(
+  frontmatter: CampaignBrief["frontmatter"]
+): number {
+  return frontmatter.max_cpc === undefined
+    ? DEFAULT_MANUAL_CPC_BID_MICROS
+    : Math.round(frontmatter.max_cpc * 100) * 10_000;
 }
 
 function buildKeywordOperations(
@@ -972,13 +1062,17 @@ function buildNegativeKeywordOperations(
 
 function buildAdOperations(
   brief: CampaignBrief,
-  adGroupResourceNames: string[]
+  adGroupResourceNames: string[],
+  status: "ENABLED" | "PAUSED"
 ): unknown[] {
   return brief.ad_groups.flatMap((adGroup, index) =>
     adGroup.ads.map((ad) => ({
       adGroupAdOperation: {
         create: {
           ad: {
+            ...(ad.final_url_suffix
+              ? { finalUrlSuffix: ad.final_url_suffix }
+              : {}),
             finalUrls: [ad.final_url],
             responsiveSearchAd: {
               descriptions: ad.descriptions.map((text) => ({ text })),
@@ -988,7 +1082,7 @@ function buildAdOperations(
             },
           },
           adGroup: adGroupResourceNames[index],
-          status: "ENABLED",
+          status,
         },
       },
     }))

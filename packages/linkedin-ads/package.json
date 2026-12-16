@@ -1,12 +1,15 @@
 {
   "dependencies": {
-    "@patronage/connector-lifecycle": "workspace:*"
+    "@patronage/ad-connector-contract": "workspace:*",
+    "@patronage/connector-lifecycle": "workspace:*",
+    "zod": "4.6.7"
   },
   "description": "Worker-safe LinkedIn Ads reporting and guarded mutation primitives for Patronage Core",
   "devDependencies": {
-    "tsdown": "0.22.4",
-    "typescript": "7.0.2",
-    "vitest": "4.1.10"
+    "tsdown": "0.23.2",
+    "tsrs": "0.20.0-ts7.1.0-beta",
+    "typescript": "7.1.0-beta",
+    "vitest": "4.1.11"
   },
   "engines": {
     "node": ">=24.0.0 <25.0.0"
@@ -27,6 +30,16 @@
       "development": "./src/campaigns.ts",
       "default": "./dist/campaigns.js"
     },
+    "./code-mode": {
+      "types": "./src/code-mode.ts",
+      "development": "./src/code-mode.ts",
+      "default": "./dist/code-mode.js"
+    },
+    "./conversion-events": {
+      "types": "./src/conversion-events.ts",
+      "development": "./src/conversion-events.ts",
+      "default": "./dist/conversion-events.js"
+    },
     "./conversions": {
       "types": "./src/conversions.ts",
       "development": "./src/conversions.ts",
@@ -41,6 +54,36 @@
       "types": "./src/deployment.ts",
       "development": "./src/deployment.ts",
       "default": "./dist/deployment.js"
+    },
+    "./guarded-lifecycle": {
+      "types": "./src/guarded-lifecycle.ts",
+      "development": "./src/guarded-lifecycle.ts",
+      "default": "./dist/guarded-lifecycle.js"
+    },
+    "./lead-backfill": {
+      "types": "./src/lead-backfill.ts",
+      "development": "./src/lead-backfill.ts",
+      "default": "./dist/lead-backfill.js"
+    },
+    "./lead-sync": {
+      "types": "./src/lead-sync.ts",
+      "development": "./src/lead-sync.ts",
+      "default": "./dist/lead-sync.js"
+    },
+    "./lifecycle": {
+      "types": "./src/lifecycle.ts",
+      "development": "./src/lifecycle.ts",
+      "default": "./dist/lifecycle.js"
+    },
+    "./manifest": {
+      "types": "./src/manifest.ts",
+      "development": "./src/manifest.ts",
+      "default": "./dist/manifest.js"
+    },
+    "./normalized-reporting": {
+      "types": "./src/normalized-reporting.ts",
+      "development": "./src/normalized-reporting.ts",
+      "default": "./dist/normalized-reporting.js"
     },
     "./product": {
       "default": "./product.json"
@@ -81,6 +124,14 @@
         "types": "./dist/campaigns.d.ts",
         "default": "./dist/campaigns.js"
       },
+      "./code-mode": {
+        "types": "./dist/code-mode.d.ts",
+        "default": "./dist/code-mode.js"
+      },
+      "./conversion-events": {
+        "types": "./dist/conversion-events.d.ts",
+        "default": "./dist/conversion-events.js"
+      },
       "./conversions": {
         "types": "./dist/conversions.d.ts",
         "default": "./dist/conversions.js"
@@ -92,6 +143,30 @@
       "./deployment": {
         "types": "./dist/deployment.d.ts",
         "default": "./dist/deployment.js"
+      },
+      "./guarded-lifecycle": {
+        "types": "./dist/guarded-lifecycle.d.ts",
+        "default": "./dist/guarded-lifecycle.js"
+      },
+      "./lead-backfill": {
+        "types": "./dist/lead-backfill.d.ts",
+        "default": "./dist/lead-backfill.js"
+      },
+      "./lead-sync": {
+        "types": "./dist/lead-sync.d.ts",
+        "default": "./dist/lead-sync.js"
+      },
+      "./lifecycle": {
+        "types": "./dist/lifecycle.d.ts",
+        "default": "./dist/lifecycle.js"
+      },
+      "./manifest": {
+        "types": "./dist/manifest.d.ts",
+        "default": "./dist/manifest.js"
+      },
+      "./normalized-reporting": {
+        "types": "./dist/normalized-reporting.d.ts",
+        "default": "./dist/normalized-reporting.js"
       },
       "./product": {
         "default": "./product.json"
@@ -116,7 +191,7 @@
     "prepack": "pnpm build",
     "smoke:live": "pnpm build && node scripts/live-smoke.mjs",
     "test": "vitest run",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsrs --noEmit"
   },
   "sideEffects": false,
   "type": "module",

@@ -1,7 +1,10 @@
+import { getProviderCapabilities } from "../provider-capabilities.js";
 import type { ListRecentPostsInput, ListRecentPostsResult } from "../types.js";
-import type { XPostsProvider } from "./provider.js";
+import type { XRecentPostsProvider } from "./provider.js";
 
-export class XApiTimelineProvider implements XPostsProvider {
+export class XApiTimelineProvider implements XRecentPostsProvider {
+  readonly capabilities: XRecentPostsProvider["capabilities"] =
+    getProviderCapabilities("x-api");
   private readonly fetchImpl: typeof fetch;
   private readonly input: ListRecentPostsInput;
 

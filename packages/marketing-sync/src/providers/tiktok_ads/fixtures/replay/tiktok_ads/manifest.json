@@ -1,0 +1,19 @@
+{
+  "capturedAt": "2026-12-01",
+  "provider": "tiktok_ads",
+  "streams": [
+    {
+      "records": 1,
+      "stream": "advertisers"
+    },
+    {
+      "records": 2,
+      "stream": "campaigns"
+    },
+    {
+      "records": 14,
+      "stream": "campaigns_reports_daily"
+    }
+  ],
+  "synthetic": true
+}

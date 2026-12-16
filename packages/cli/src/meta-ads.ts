@@ -2,33 +2,42 @@ import { createHash, randomUUID } from "node:crypto";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import nodePath from "node:path";
 
-import { buildBoostPostPlan, createMetaAdsClient } from "@patronage/meta-ads";
+import {
+  assertLookalikeTakesNoLocation,
+  buildMetaPostCampaignPlan,
+  checkMetaWriteReadiness,
+  createMetaAdsClient,
+} from "@patronage/meta-ads";
 import type {
-  BoostPostInput,
   CreateCustomAudienceInput,
   CreateLookalikeAudienceInput,
   MetaAdsClient,
   MetaAdsInsight,
   MetaAdsInsightLevel,
   MetaCampaignStatus,
+  MetaPostCampaignInput,
   ReachEstimateInput,
   SendConversionEventsInput,
   SyncAudienceUsersInput,
 } from "@patronage/meta-ads";
 import {
-  deployMetaBoostPlan,
   deployMetaCampaignPlan,
+  deployMetaPostCampaignPlan,
+  previewMetaCampaignPlan,
+  removeMetaCampaignDeployment,
 } from "@patronage/meta-ads/deployment";
 import type {
-  MetaBoostDeploymentReceipt,
   MetaCampaignDeploymentReceipt,
   MetaCampaignDeploymentPlan,
+  MetaCampaignRemovalMode,
+  MetaPostCampaignDeploymentReceipt,
 } from "@patronage/meta-ads/deployment";
 import { Command } from "commander";
 
 import { loadLocalDotenv } from "./local-env.js";
 import { toSecretSafeManagedPage } from "./managed-page-output.js";
 import { runCliMutationHarness } from "./mutation-harness.js";
+import { writeWriteReadiness } from "./write-readiness-output.js";
 
 const cliSourceDirectory = import.meta.dirname;
 const defaultRunLogDir = "run-logs/meta-ads";
@@ -55,7 +64,15 @@ interface PerformanceOptions extends MetaAdsCommandOptions {
 }
 
 interface DeployOptions extends MutationOptions {
+  allowActive?: boolean;
   input: string;
+  providerValidate?: boolean;
+  validate?: boolean;
+}
+
+interface RemoveOptions extends MutationOptions {
+  mode: string;
+  receipt: string;
 }
 
 interface BoostOptions extends MutationOptions {
@@ -65,7 +82,6 @@ interface BoostOptions extends MutationOptions {
   instagramUserId?: string;
   name?: string;
   pageId: string;
-  platform?: "all" | "auto" | "facebook" | "instagram";
   postId?: string;
   specialAdCategories?: string;
   status?: MetaCampaignStatus;
@@ -99,22 +115,54 @@ export function createMetaAdsCommand(): Command {
     .option("--access-token <token>", "Meta access token")
     .option("--app-secret-proof <proof>", "Meta appsecret_proof")
     .option("--execute", "Apply changes live", false)
+    .option(
+      "--provider-validate",
+      "Without --execute, ask Meta to validate the campaign create (validate_only)",
+      false
+    )
+    .option(
+      "--allow-active",
+      "Let the plan create its campaign, ad sets, or ads ACTIVE (spend starts once Meta approves them)",
+      false
+    )
+    .option(
+      "--no-validate",
+      "With --execute, skip the validate_only check before each create"
+    )
     .option("--format <format>", "json or table", "table")
     .option("--run-log-dir <path>", "Directory for mutation run logs")
     .action((options: DeployOptions) => runDeploy(options));
+  campaigns
+    .command("remove")
+    .description(
+      "Archive or delete what a campaign deployment receipt created, children first"
+    )
+    .requiredOption(
+      "--receipt <path>",
+      "Run log or receipt JSON from campaigns deploy"
+    )
+    .option("--mode <mode>", "archive or delete", "archive")
+    .option("--ad-account-id <id>", "Meta ad account ID, e.g. act_123")
+    .option("--access-token <token>", "Meta access token")
+    .option("--app-secret-proof <proof>", "Meta appsecret_proof")
+    .option("--execute", "Apply changes live", false)
+    .option("--format <format>", "json or table", "table")
+    .option("--run-log-dir <path>", "Directory for mutation run logs")
+    .action((options: RemoveOptions) => runRemove(options));
   ads.addCommand(campaigns);
 
   const boosts = new Command("boosts").description("Meta boost commands");
   boosts
     .command("create")
-    .description("Create a paid boost for an existing Page or Instagram post")
+    .description(
+      "Create a post-based campaign (a boost) for an existing Page or Instagram post"
+    )
     .requiredOption("--page-id <id>", "Meta Page ID")
     .option("--post-id <id>", "Facebook Page post ID")
     .option("--instagram-media-id <id>", "Instagram media ID")
     .option("--instagram-user-id <id>", "Instagram Business user ID")
     .option("--budget <amount>", "Total budget in USD", "50")
     .option("--days <number>", "Number of days to run", "1")
-    .option("--platform <choice>", "auto, facebook, instagram, or all", "auto")
     .option("--status <status>", "PAUSED or ACTIVE", "PAUSED")
     .option("--special-ad-categories <csv>", "Comma-separated categories")
     .option("--name <name>", "Custom campaign name")
@@ -131,6 +179,7 @@ export function createMetaAdsCommand(): Command {
   ads.addCommand(createConversionsCommand());
   ads.addCommand(createLeadsCommand());
   ads.addCommand(createTokenCommand());
+  ads.addCommand(createMetaWriteCheckCommand());
   ads.addCommand(createOptimizationCommand());
 
   return ads;
@@ -313,6 +362,33 @@ function createLeadsCommand(): Command {
   return leads;
 }
 
+function createMetaWriteCheckCommand(): Command {
+  return new Command("write-check")
+    .description(
+      "Prove the token may create ads in this ad account as this Page (validate-only; creates nothing)"
+    )
+    .requiredOption("--page-id <id>", "Facebook Page the ads run as")
+    .requiredOption(
+      "--link-url <url>",
+      "Landing page the probe creative links to"
+    )
+    .option("--ad-account-id <id>", "Meta ad account ID, e.g. act_123")
+    .option("--access-token <token>", "Meta access token")
+    .option("--format <format>", "json or table", "table")
+    .action(
+      async (
+        options: MetaAdsCommandOptions & { linkUrl: string; pageId: string }
+      ) => {
+        const report = await checkMetaWriteReadiness({
+          client: createLocalMetaAdsClient(options),
+          linkUrl: options.linkUrl,
+          pageId: options.pageId,
+        });
+        writeWriteReadiness("Meta Ads", report, options.format);
+      }
+    );
+}
+
 function createTokenCommand(): Command {
   const token = new Command("token").description(
     "Meta token and account utilities"
@@ -471,6 +547,7 @@ async function runPerformance(options: PerformanceOptions): Promise<void> {
 
 async function runDeploy(options: DeployOptions): Promise<void> {
   const input = readJson<MetaCampaignDeploymentPlan>(options.input);
+  const plan = resolvePlanImageFiles(input, options.input);
   const operations = [
     { createCampaign: input.campaign },
     ...(input.adSets ?? []).map((adSet) => ({ createAdSet: adSet })),
@@ -506,30 +583,204 @@ async function runDeploy(options: DeployOptions): Promise<void> {
     output: writeOutput,
     presentation: metaHarnessPresentation,
     provider: "meta-ads",
-    run: (client) =>
-      deployMetaCampaignPlan(client, input, {
-        operationId,
-        ...(resumeReceipt ? { resumeReceipt } : {}),
-      }),
+    run: async (client, mode) => {
+      if (mode !== "execute") {
+        const account = await client.getAdAccount();
+        return validateCampaignCreate(
+          createLocalMetaAdsClient(options, {
+            accountCurrency: account.currency,
+          }),
+          plan,
+          { allowActive: options.allowActive === true, operationId }
+        );
+      }
+      // Money goes out in the account currency's minor units.
+      const account = await client.getAdAccount();
+      return deployMetaCampaignPlan(
+        createLocalMetaAdsClient(options, {
+          accountCurrency: account.currency,
+        }),
+        plan,
+        {
+          allowActive: options.allowActive === true,
+          fetchImage: fetchPlanImage,
+          operationId,
+          ...(resumeReceipt ? { resumeReceipt } : {}),
+          validateBeforeCreate: options.validate !== false,
+        }
+      );
+    },
+    runLogDir: options.runLogDir ?? defaultRunLogDir,
+    validation: options.providerValidate ? "provider" : "local",
+  });
+}
+
+/**
+ * Meta validates a create only against parents that exist, so before
+ * anything is written only the campaign can be checked with validate_only;
+ * `--execute` validates every later create just before it.
+ */
+async function validateCampaignCreate(
+  client: MetaAdsClient,
+  plan: MetaCampaignDeploymentPlan,
+  options: { allowActive: boolean; operationId: string }
+): Promise<unknown> {
+  const preview = await previewMetaCampaignPlan(plan, options);
+  const campaign = await client.validateCreate({
+    input: preview.plan.campaign,
+    kind: "campaign",
+  });
+  return { ...preview, validation: { campaign } };
+}
+
+const MAX_PLAN_IMAGE_BYTES = 30 * 1024 * 1024;
+const IMAGE_CONTENT_TYPE = /^image\/(?:gif|jpeg|png)\b/u;
+
+/**
+ * Fetches a plan image given by https URL for upload: https on the final
+ * URL, an image content type, and at most 30 MB (Meta's image limit).
+ */
+export async function fetchPlanImage(url: string): Promise<ArrayBuffer> {
+  if (new URL(url).protocol !== "https:") {
+    throw new Error(`Plan image ${url} must be an https URL.`);
+  }
+  const response = await fetch(url, { redirect: "follow" });
+  if (response.url && new URL(response.url).protocol !== "https:") {
+    throw new Error(`Plan image ${url} redirected away from https.`);
+  }
+  if (!response.ok) {
+    throw new Error(`Plan image ${url} answered HTTP ${response.status}.`);
+  }
+  if (!IMAGE_CONTENT_TYPE.test(response.headers.get("content-type") ?? "")) {
+    throw new Error(`Plan image ${url} is not a PNG, JPEG, or GIF.`);
+  }
+  const bytes = await response.arrayBuffer();
+  if (bytes.byteLength > MAX_PLAN_IMAGE_BYTES) {
+    throw new Error(`Plan image ${url} is larger than 30 MB.`);
+  }
+  return bytes;
+}
+
+interface PlanImageFile {
+  bytes?: unknown;
+  path?: string;
+  sourceUrl?: string;
+}
+
+/**
+ * Reads each creative image given as `path` (relative to the plan file) into
+ * `bytes`, so a plan JSON can name local renders.
+ */
+export function resolvePlanImageFiles(
+  plan: MetaCampaignDeploymentPlan,
+  planPath: string
+): MetaCampaignDeploymentPlan {
+  const baseDirectory = nodePath.dirname(nodePath.resolve(planPath));
+  return {
+    ...plan,
+    ads: plan.ads?.map((ad) =>
+      "creative" in ad
+        ? {
+            ...ad,
+            creative: {
+              ...ad.creative,
+              images: ad.creative.images.map((image) => {
+                const { path, ...rest } = image as typeof image & PlanImageFile;
+                if (!path) {
+                  return image;
+                }
+                const file = readFileSync(
+                  nodePath.resolve(baseDirectory, path)
+                );
+                // The file's hash pins it, so the plan fingerprint and the
+                // upload both name exactly these bytes.
+                return {
+                  ...rest,
+                  bytes: file.buffer.slice(
+                    file.byteOffset,
+                    file.byteOffset + file.byteLength
+                  ),
+                  sha256: createHash("sha256").update(file).digest("hex"),
+                };
+              }),
+            },
+          }
+        : ad
+    ),
+  };
+}
+
+async function runRemove(options: RemoveOptions): Promise<void> {
+  const mode = parseRemovalMode(options.mode);
+  const receipt = readDeploymentReceipt(options.receipt);
+  const operations = receipt.steps
+    .filter((step) => step.providerResourceId)
+    .toReversed()
+    .map((step) => ({ [mode]: step.key, id: step.providerResourceId }));
+  await runCliMutationHarness({
+    command: "meta ads campaigns remove",
+    createClient: () => createLocalMetaAdsClient(options),
+    execute: options.execute,
+    format: options.format,
+    input: { mode, receipt },
+    inputFile: options.receipt,
+    operations,
+    output: writeOutput,
+    provider: "meta-ads",
+    run: async (client) => ({
+      removed: await removeMetaCampaignDeployment(client, receipt, { mode }),
+    }),
     runLogDir: options.runLogDir ?? defaultRunLogDir,
     validation: "local",
   });
 }
 
+function parseRemovalMode(value: string): MetaCampaignRemovalMode {
+  if (value === "archive" || value === "delete") {
+    return value;
+  }
+  throw new Error("--mode must be archive or delete.");
+}
+
+function readDeploymentReceipt(path: string): MetaCampaignDeploymentReceipt {
+  const document = asRecord(readJson<unknown>(path));
+  const candidates = [
+    document,
+    asRecord(document.receipt),
+    asRecord(asRecord(document.result).receipt),
+  ];
+  const receipt = candidates.find(
+    (candidate) => candidate.operationKind === "campaign.deploy"
+  );
+  if (!receipt) {
+    throw new Error(
+      `${path} holds no Meta campaign deployment receipt (operationKind campaign.deploy).`
+    );
+  }
+  return receipt as unknown as MetaCampaignDeploymentReceipt;
+}
+
 async function runBoost(options: BoostOptions): Promise<void> {
-  const input: BoostPostInput = {
-    budget: parsePositiveNumber(options.budget, "--budget"),
-    days: parsePositiveInteger(options.days, "--days"),
-    instagramMediaId: options.instagramMediaId,
+  const days = parsePositiveInteger(options.days, "--days");
+  const source = options.instagramMediaId ?? options.postId ?? "post";
+  const input: MetaPostCampaignInput = {
+    endTime: new Date(Date.now() + days * 24 * 60 * 60 * 1000).toISOString(),
     instagramUserId: options.instagramUserId,
-    name: options.name,
+    lifetimeBudget: parsePositiveNumber(options.budget, "--budget"),
+    name:
+      options.name ??
+      `Boost: ${options.instagramMediaId ? "IG" : "FB"} Post ${source.split("_").pop()}`,
     pageId: options.pageId,
-    platform: options.platform,
-    postId: options.postId,
+    posts: [
+      {
+        instagramMediaId: options.instagramMediaId,
+        postId: options.postId,
+      },
+    ],
     specialAdCategories: parseCsv(options.specialAdCategories),
     status: options.status ?? "PAUSED",
   };
-  const plan = buildBoostPostPlan(input);
+  const plan = buildMetaPostCampaignPlan(input);
   const command = "meta ads boosts create";
   const resumeKey = metaMutationResumeKey(command, {
     adAccountId: metaResumeAccount(options),
@@ -539,7 +790,7 @@ async function runBoost(options: BoostOptions): Promise<void> {
     options.runLogDir ?? defaultRunLogDir,
     command,
     resumeKey
-  ) as MetaBoostDeploymentReceipt | undefined;
+  ) as MetaPostCampaignDeploymentReceipt | undefined;
   const operationId = resumeReceipt?.operationId ?? `cli-${randomUUID()}`;
   await runCliMutationHarness({
     command,
@@ -558,7 +809,7 @@ async function runBoost(options: BoostOptions): Promise<void> {
     presentation: metaHarnessPresentation,
     provider: "meta-ads",
     run: (client) =>
-      deployMetaBoostPlan(client, plan, {
+      deployMetaPostCampaignPlan(client, plan, {
         operationId,
         ...(resumeReceipt ? { resumeReceipt } : {}),
       }),
@@ -584,6 +835,9 @@ async function runAudienceCreateLookalike(
   options: MutationOptions & { input: string }
 ): Promise<void> {
   const input = readJson<CreateLookalikeAudienceInput>(options.input);
+  // Refused before the local plan as well as in the client, so a validate
+  // run does not plan an audience Graph API v27.0 would reject.
+  assertLookalikeTakesNoLocation(input);
   await runSimpleMutation(options, {
     command: "meta ads audiences create-lookalike",
     input,
@@ -696,6 +950,7 @@ async function runSimpleMutation<Input>(
 function createLocalMetaAdsClient(
   options: MetaAdsCommandOptions,
   config: {
+    accountCurrency?: string;
     fallbackAccessToken?: string;
     requireAdAccount?: boolean;
   } = {}
@@ -718,6 +973,9 @@ function createLocalMetaAdsClient(
       );
   return createMetaAdsClient({
     accessToken: resolveRequiredEnv(accessToken, "META_ACCESS_TOKEN"),
+    ...(config.accountCurrency
+      ? { accountCurrency: config.accountCurrency }
+      : {}),
     adAccountId,
     appSecretProof:
       options.appSecretProof ??
@@ -739,8 +997,24 @@ function campaignOperations(plan: MetaCampaignDeploymentPlan): unknown[] {
   return [
     { createCampaign: plan.campaign },
     ...(plan.adSets ?? []).map((adSet) => ({ createAdSet: adSet })),
-    ...(plan.ads ?? []).map((ad) => ({ createAd: ad })),
+    ...(plan.ads ?? []).map((ad) => ({ createAd: withoutImageBytes(ad) })),
   ];
+}
+
+/** Keeps image bytes out of run logs; the plan fingerprint covers them. */
+function withoutImageBytes(
+  ad: NonNullable<MetaCampaignDeploymentPlan["ads"]>[number]
+): unknown {
+  if (!("creative" in ad)) {
+    return ad;
+  }
+  return {
+    ...ad,
+    creative: {
+      ...ad.creative,
+      images: ad.creative.images.map(({ bytes: _bytes, ...image }) => image),
+    },
+  };
 }
 
 function isMetaCampaignPlan(
@@ -750,8 +1024,8 @@ function isMetaCampaignPlan(
 }
 
 type MetaDeploymentReceipt =
-  | MetaBoostDeploymentReceipt
-  | MetaCampaignDeploymentReceipt;
+  | MetaCampaignDeploymentReceipt
+  | MetaPostCampaignDeploymentReceipt;
 
 function readLatestMetaReceipt(
   runLogDir: string,

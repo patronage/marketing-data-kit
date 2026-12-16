@@ -1,0 +1,52 @@
+{
+  "campaignGroups": {
+    "urn:li:sponsoredCampaignGroup:600000001": {
+      "id": "urn:li:sponsoredCampaignGroup:600000001",
+      "name": "Live group",
+      "status": "ACTIVE"
+    },
+    "urn:li:sponsoredCampaignGroup:600000002": {
+      "id": "urn:li:sponsoredCampaignGroup:600000002",
+      "name": "Draft group",
+      "status": "DRAFT"
+    }
+  },
+  "campaigns": {
+    "700000001": {
+      "campaignGroup": "urn:li:sponsoredCampaignGroup:600000001",
+      "costType": "CPC",
+      "dailyBudget": { "amount": "20.00", "currencyCode": "USD" },
+      "id": "700000001",
+      "name": "Live campaign",
+      "optimizationTargetType": "NONE",
+      "status": "ACTIVE",
+      "unitCost": { "amount": "4.00", "currencyCode": "USD" }
+    },
+    "700000002": {
+      "campaignGroup": "urn:li:sponsoredCampaignGroup:600000002",
+      "costType": "CPC",
+      "dailyBudget": { "amount": "30.00", "currencyCode": "USD" },
+      "id": "700000002",
+      "name": "Draft campaign",
+      "optimizationTargetType": "NONE",
+      "status": "DRAFT",
+      "unitCost": { "amount": "5.00", "currencyCode": "USD" }
+    }
+  },
+  "creatives": {
+    "700000001": [
+      {
+        "campaign": "urn:li:sponsoredCampaign:700000001",
+        "id": "urn:li:sponsoredCreative:800000001",
+        "intendedStatus": "ACTIVE"
+      }
+    ],
+    "700000002": [
+      {
+        "campaign": "urn:li:sponsoredCampaign:700000002",
+        "id": "urn:li:sponsoredCreative:800000002",
+        "intendedStatus": "DRAFT"
+      }
+    ]
+  }
+}

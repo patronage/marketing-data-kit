@@ -4,7 +4,7 @@ import {
   assertConversionEventsInput,
   buildAudienceSharingBody,
   buildAudienceUnsharingBody,
-  buildBoostPostPlan,
+  buildMetaPostCampaignPlan,
 } from "./meta-ads-client.js";
 
 export type MetaAdsMutationSmokeOperation =
@@ -35,15 +35,15 @@ export function runMetaAdsMutationCanary(): Promise<
       return result.receipt.steps.length;
     }),
     preview("boost-create", () => {
-      const plan = buildBoostPostPlan({
-        budget: 1,
-        days: 1,
+      const plan = buildMetaPostCampaignPlan({
+        endTime: "2026-01-02T00:00:00Z",
+        lifetimeBudget: 1,
         name: "Paitronage Smoke Test - local preview",
         pageId: "smoke-page",
-        postId: "smoke-page_smoke-post",
+        posts: [{ postId: "smoke-page_smoke-post" }],
         status: "PAUSED",
       });
-      return [plan.campaign, plan.adSet, plan.adCreative, plan.ad].length;
+      return 1 + plan.posts.length * 3;
     }),
     preview("conversion-send", () => {
       const input = {

@@ -1,3 +1,4 @@
+import { parseLinkTracking } from "@patronage/connector-lifecycle";
 import { parse as parseYaml } from "yaml";
 
 import type {
@@ -81,11 +82,24 @@ function parseMarkdownBriefContent(
 
   return {
     ad_groups: parseAdGroups(body),
-    campaign_negative_keywords: [],
+    campaign_negative_keywords: parseCampaignNegativeKeywords(body),
     extensions: parseExtensions(body),
     frontmatter,
     objective: parseObjective(body),
   };
+}
+
+function parseCampaignNegativeKeywords(body: string): BriefNegativeKeyword[] {
+  const section = body.match(
+    /(?:^|\n)## Campaign Negative Keywords[\t ]*\n(?<capture1>[\s\S]*?)(?=\n## |\n### |$)/u
+  );
+  if (!section) {
+    return [];
+  }
+
+  return normalizeListLines(capture(section, 1))
+    .map((line) => parseNegativeKeywordLine(line))
+    .filter((keyword): keyword is BriefNegativeKeyword => keyword !== null);
 }
 
 function parseJsonBriefContent(
@@ -159,7 +173,15 @@ function parseFrontmatter(
     // rejects objects carrying explicit undefined values.
     ...optionalMaxCpcEntry(raw.max_cpc),
     start_date: requireString(raw.start_date, "frontmatter.start_date"),
+    ...optionalTrackingEntry(raw.tracking),
   };
+}
+
+function optionalTrackingEntry(
+  value: unknown
+): Pick<BriefFrontmatter, "tracking"> {
+  const tracking = parseLinkTracking(value, "frontmatter.tracking");
+  return tracking === undefined ? {} : { tracking };
 }
 
 function optionalMaxCpcEntry(value: unknown): { max_cpc?: number } {
@@ -389,7 +411,7 @@ function extractNegativeKeywords(section: string): BriefNegativeKeyword[] {
 
 function extractListBlock(section: string, label: string): string[] {
   const regex = new RegExp(
-    `\\*\\*${label}:\\*\\*\\s*\\n([\\s\\S]*?)(?=\\n\\*\\*|\\n###|$)`,
+    `\\*\\*${label}:\\*\\*[\\t ]*\\n([\\s\\S]*?)(?=\\n\\*\\*|\\n###|$)`,
     "u"
   );
   const match = section.match(regex);
@@ -533,6 +555,7 @@ function normalizeFrontmatter(
     language: requireString(frontmatter.language, "frontmatter.language"),
     ...optionalMaxCpcEntry(frontmatter.max_cpc),
     start_date: requireString(frontmatter.start_date, "frontmatter.start_date"),
+    ...optionalTrackingEntry(frontmatter.tracking),
   };
 }
 

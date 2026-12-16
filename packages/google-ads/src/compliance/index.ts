@@ -1,5 +1,6 @@
 import { microsToCurrency } from "../core/index.js";
 import type { GoogleAdsClient } from "../rest/index.js";
+import { getConversionActions } from "../workflows/conversion-goals.js";
 
 export const GRANT_LIMITS = {
   maxCpc: 2,
@@ -113,29 +114,62 @@ async function checkCtr(
   );
 }
 
+/**
+ * Ad Grants accounts need valid conversion tracking and at least one
+ * conversion a month (https://support.google.com/grants/answer/117827). An
+ * enabled action alone is not enough: it must be primary, count in the
+ * conversions metric, and the account must have converted in the last 30 days.
+ */
 async function checkConversions(
   client: GoogleAdsClient,
   customerId: string
 ): Promise<ComplianceResult> {
-  const response = await client.search({
-    customerId,
-    query:
-      "SELECT conversion_action.name, conversion_action.type, conversion_action.status FROM conversion_action WHERE conversion_action.status = 'ENABLED'",
-  });
-  const { rows } = response;
-  const details = rows.map((row) => {
-    const action = record(row.conversionAction ?? row.conversion_action);
-    return `${action.name ?? "Unnamed"} (${action.type ?? "unknown"})`;
-  });
+  const [enabledActions, conversionsResponse] = await Promise.all([
+    getConversionActions(client, { customerId, status: "ENABLED" }),
+    client.search({
+      customerId,
+      query:
+        "SELECT customer.id, metrics.conversions FROM customer WHERE segments.date DURING LAST_30_DAYS",
+    }),
+  ]);
+  const conversions = conversionsResponse.rows.reduce(
+    (sum, row) => sum + number(record(row.metrics).conversions),
+    0
+  );
+  const countedPrimary = enabledActions.filter(
+    (action) =>
+      action.primaryForGoal === true && action.includeInConversionsMetric
+  );
+  const details = [
+    `${enabledActions.length} enabled conversion action(s)`,
+    ...enabledActions.map(
+      (action) =>
+        `${action.name} (${action.type}; ${action.category}; primary: ${action.primaryForGoal === true ? "yes" : "no"}; counts in conversions: ${action.includeInConversionsMetric ? "yes" : "no"})`
+    ),
+    `Conversions in the last 30 days: ${formatConversions(conversions)}`,
+  ];
+
+  let message = `${countedPrimary.length} enabled primary conversion action(s) and ${formatConversions(conversions)} conversion(s) in the last 30 days`;
+  if (enabledActions.length === 0) {
+    message = "No enabled conversion tracking detected";
+  } else if (countedPrimary.length === 0) {
+    message =
+      "No enabled primary conversion action counts in the conversions metric";
+  } else if (conversions < 1) {
+    message = "Fewer than 1 conversion in the last 30 days — grant at risk";
+  }
+
   return result(
     "conversion",
-    rows.length > 0,
-    rows.length
-      ? `${rows.length} enabled conversion action(s)`
-      : "No enabled conversion tracking detected",
+    countedPrimary.length > 0 && conversions >= 1,
+    message,
     "error",
     details
   );
+}
+
+function formatConversions(value: number): string {
+  return Number.isInteger(value) ? String(value) : value.toFixed(2);
 }
 
 async function checkCpc(

@@ -53,7 +53,9 @@ describe("worker-safe public boundary", () => {
     const root = await import("./index.js");
 
     expect(Object.keys(root).toSorted()).toStrictEqual([
+      "XApiError",
       "compareProviders",
+      "getProviderCapabilities",
       "listRecentPosts",
     ]);
   });

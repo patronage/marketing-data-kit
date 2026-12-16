@@ -1,0 +1,158 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`marketing-sync report campaigns > prints a stable JSON shape with --json 1`] = `
+"{
+  "from": "2026-11-20",
+  "to": "2026-11-26",
+  "platforms": [
+    {
+      "campaigns": [
+        {
+          "accountId": "1000000001",
+          "accountName": "Example account",
+          "campaignId": "2002",
+          "campaignName": "Awareness",
+          "clicks": 0,
+          "conversions": null,
+          "currency": "USD",
+          "impressions": 1000,
+          "spend": 0.1
+        },
+        {
+          "accountId": "1000000001",
+          "accountName": "Example account",
+          "campaignId": "2001",
+          "campaignName": "Brand search",
+          "clicks": 15,
+          "conversions": 1.75,
+          "currency": "USD",
+          "impressions": 400,
+          "spend": 12.3
+        }
+      ],
+      "committedThrough": "2026-11-26",
+      "platform": "synthetic_alpha",
+      "total": {
+        "campaigns": 2,
+        "clicks": 15,
+        "conversions": 1.75,
+        "impressions": 1400,
+        "spend": [
+          {
+            "amount": 12.4,
+            "currency": "USD"
+          }
+        ]
+      }
+    },
+    {
+      "campaigns": [
+        {
+          "accountId": "act_3000",
+          "accountName": "Example EU account",
+          "campaignId": "3001",
+          "campaignName": "Retargeting",
+          "clicks": 7,
+          "conversions": 2,
+          "currency": "EUR",
+          "impressions": 300,
+          "spend": 9.5
+        },
+        {
+          "accountId": "act_4000",
+          "accountName": null,
+          "campaignId": null,
+          "campaignName": null,
+          "clicks": null,
+          "conversions": null,
+          "currency": "USD",
+          "impressions": null,
+          "spend": 4
+        }
+      ],
+      "committedThrough": "2026-11-25",
+      "platform": "synthetic_beta",
+      "total": {
+        "campaigns": 2,
+        "clicks": 7,
+        "conversions": 2,
+        "impressions": 300,
+        "spend": [
+          {
+            "amount": 9.5,
+            "currency": "EUR"
+          },
+          {
+            "amount": 4,
+            "currency": "USD"
+          }
+        ]
+      }
+    }
+  ]
+}"
+`;
+
+exports[`marketing-sync report campaigns > prints campaign rows, a total per platform, and each platform's committed-through day 1`] = `
+"Campaigns from 2026-11-20 to 2026-11-26
+
+PLATFORM         ACCOUNT             CAMPAIGN      IMPRESSIONS  CLICKS                SPEND  CONVERSIONS
+synthetic_alpha  Example account     Awareness            1000       0             0.10 USD            -
+synthetic_alpha  Example account     Brand search          400      15            12.30 USD         1.75
+synthetic_alpha  Total               2 campaigns          1400      15            12.40 USD         1.75
+synthetic_beta   Example EU account  Retargeting           300       7             9.50 EUR            2
+synthetic_beta   act_4000            -                       -       -             4.00 USD            -
+synthetic_beta   Total               2 campaigns           300       7  9.50 EUR + 4.00 USD            2
+
+PLATFORM         COMMITTED THROUGH
+synthetic_alpha  2026-11-26
+synthetic_beta   2026-11-25"
+`;
+
+exports[`marketing-sync status > prints a stable JSON shape with --json 1`] = `
+"{
+  "asOf": "2026-11-27",
+  "connections": [
+    {
+      "committedThrough": "2026-11-26",
+      "connectionId": "synthetic_alpha_default",
+      "coveredFrom": "2026-10-01",
+      "displayName": "Synthetic Alpha",
+      "lastCommittedRunAt": "2026-11-27T03:00:00.000Z",
+      "provider": "synthetic_alpha",
+      "state": "enabled",
+      "daysBehind": 0
+    },
+    {
+      "committedThrough": "2026-11-25",
+      "connectionId": "synthetic_beta_default",
+      "coveredFrom": "2026-10-01",
+      "displayName": "Synthetic Beta",
+      "lastCommittedRunAt": "2026-11-26T03:00:00.000Z",
+      "provider": "synthetic_beta",
+      "state": "enabled",
+      "daysBehind": 1
+    },
+    {
+      "committedThrough": null,
+      "connectionId": "synthetic_delta_default",
+      "coveredFrom": null,
+      "displayName": "Synthetic Delta",
+      "lastCommittedRunAt": null,
+      "provider": "synthetic_delta",
+      "state": "disabled",
+      "daysBehind": null
+    },
+    {
+      "committedThrough": "2026-11-20",
+      "connectionId": "synthetic_gamma_default",
+      "coveredFrom": "2026-10-01",
+      "displayName": "Synthetic Gamma",
+      "lastCommittedRunAt": null,
+      "provider": "synthetic_gamma",
+      "state": "paused",
+      "daysBehind": 6
+    }
+  ]
+}"
+`;

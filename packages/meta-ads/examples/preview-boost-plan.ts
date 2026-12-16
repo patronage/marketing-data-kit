@@ -1,11 +1,12 @@
-import { buildBoostPostPlan } from "../src/index.js";
+import { buildMetaPostCampaignPlan } from "../src/index.js";
 
-/** Builds a paused local plan. It sends no provider request. */
+/** Builds a paused local post-based campaign plan. It sends no provider request. */
 export function runMetaBoostPlanTutorial() {
-  return buildBoostPostPlan({
-    budget: 50,
-    days: 2,
+  return buildMetaPostCampaignPlan({
+    endTime: "2026-12-02T23:59:00-08:00",
+    lifetimeBudget: 50,
+    name: "Tutorial boost",
     pageId: "123",
-    postId: "123_456",
+    posts: [{ postId: "123_456" }],
   });
 }

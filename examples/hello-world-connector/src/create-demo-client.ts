@@ -53,7 +53,6 @@ export function createDemoClient() {
     auth: {
       getAccessToken: async () => "example-access-token",
     },
-    developerToken: "example-developer-token",
     fetch: fakeFetch,
   });
 }

@@ -31,7 +31,6 @@ const mutationFixtures = args.allowMutations
 const secrets = {
   GOOGLE_ADS_CLIENT_ID: requiredEnv("GOOGLE_ADS_CLIENT_ID"),
   GOOGLE_ADS_CLIENT_SECRET: requiredEnv("GOOGLE_ADS_CLIENT_SECRET"),
-  GOOGLE_ADS_DEVELOPER_TOKEN: requiredEnv("GOOGLE_ADS_DEVELOPER_TOKEN"),
   GOOGLE_ADS_LOGIN_CUSTOMER_ID: process.env.GOOGLE_ADS_LOGIN_CUSTOMER_ID ?? "",
   GOOGLE_ADS_REFRESH_TOKEN: requiredEnv("GOOGLE_ADS_REFRESH_TOKEN"),
 };
@@ -46,7 +45,6 @@ const auth = createGoogleOAuthRefreshAdapter({
 
 const client = createGoogleAdsClient({
   auth,
-  developerToken: secrets.GOOGLE_ADS_DEVELOPER_TOKEN,
   loginCustomerId: optionalValue(secrets.GOOGLE_ADS_LOGIN_CUSTOMER_ID),
 });
 

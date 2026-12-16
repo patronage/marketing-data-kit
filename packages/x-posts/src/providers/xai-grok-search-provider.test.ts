@@ -60,6 +60,7 @@ describe(XaiGrokSearchProvider, () => {
     const result = await provider.listRecentPosts();
 
     expect(fetchMock).toHaveBeenCalledOnce();
+    expect(fetchMock.mock.calls[0]?.[0]).toBe("https://api.x.ai/v1/responses");
     const [, request] = fetchMock.mock.calls[0] ?? [];
     const body = JSON.parse(String(request?.body));
     expect(body.model).toBe("grok-4-1-fast-reasoning");

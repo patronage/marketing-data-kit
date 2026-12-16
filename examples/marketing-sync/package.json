@@ -1,0 +1,25 @@
+{
+  "name": "@patronage/example-marketing-sync",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Replays one synthetic week of paid and organic data with the marketing-sync CLI and checks every row",
+  "type": "module",
+  "scripts": {
+    "demo:down": "marketing-sync demo down",
+    "start": "tsx src/index.ts",
+    "typecheck": "tsrs --noEmit"
+  },
+  "dependencies": {
+    "@patronage/marketing-sync": "workspace:*",
+    "postgres": "3.4.9"
+  },
+  "devDependencies": {
+    "@types/node": "24.13.3",
+    "tsrs": "0.20.0-ts7.1.0-beta",
+    "tsx": "4.23.13",
+    "typescript": "7.1.0-beta"
+  },
+  "engines": {
+    "node": ">=24.0.0 <25.0.0"
+  }
+}

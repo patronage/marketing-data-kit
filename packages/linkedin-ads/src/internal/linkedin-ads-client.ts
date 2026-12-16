@@ -1,5 +1,11 @@
+import type {
+  LinkedInConversionEvent,
+  LinkedInConversionRuleInput,
+} from "../conversion-events.js";
+import type { LinkedInLeadSyncSubscription } from "../lead-sync.js";
 /* oxlint-disable no-use-before-define, require-await -- The fetch adapter preserves the public promise-based client interface; several methods return an existing request promise directly, and the factory intentionally precedes its private implementation. */
 import { LinkedInAdsApiError } from "./linkedin-ads-api-error.js";
+import { LinkedInAnalyticsFieldError } from "./linkedin-analytics-field-error.js";
 import {
   LINKEDIN_AD_ACCOUNT_ROLES,
   LINKEDIN_AD_ACCOUNT_SERVING_STATUSES,
@@ -21,6 +27,7 @@ import {
 } from "./types.js";
 import type {
   LinkedInAdAccountUser,
+  LinkedInOrganizationRole,
   LinkedInAdAccount,
   LinkedInAnalyticsElement,
   LinkedInAnalyticsPivot,
@@ -30,6 +37,7 @@ import type {
   LinkedInCampaign,
   LinkedInCampaignConversionAssociation,
   LinkedInCampaignGroup,
+  LinkedInCampaignGroupBudgetOptimization,
   LinkedInCreative,
   LinkedInConversion,
   LinkedInDate,
@@ -37,8 +45,12 @@ import type {
   LinkedInLeadForm,
   LinkedInLeadFormResponse,
   LinkedInImageUploadInput,
+  LinkedInImageUploadReceipt,
   LinkedInMoney,
+  LinkedInCampaignTargetingCriteria,
   LinkedInOrganizationPost,
+  LinkedInPaging,
+  LinkedInTargetingCriteria,
   LinkedInTimeGranularity,
   LinkedInTargetingEntity,
   LinkedInTargetingFacet,
@@ -47,6 +59,7 @@ import type {
   CreateLinkedInCampaignInput,
   CreateLinkedInCampaignGroupInput,
   CreateLinkedInCreativeInput,
+  CreateLinkedInInlineImageCreativeInput,
   CreateLinkedInLeadFormInput,
   GetLinkedInAudienceCountsInput,
   GetLinkedInCampaignConversionInput,
@@ -56,11 +69,16 @@ import type {
   SearchLinkedInTargetingEntitiesInput,
   SearchLinkedInAdAccountsInput,
   UpdateLinkedInCampaignInput,
+  UpdateLinkedInCampaignGroupInput,
+  UpdateLinkedInCreativeInput,
 } from "./types.js";
 
 const DEFAULT_API_BASE_URL = "https://api.linkedin.com";
-export const DEFAULT_LINKEDIN_MARKETING_API_VERSION = "202606";
-const DEFAULT_ANALYTICS_FIELDS = [
+// LinkedIn's August 2026 release is the current supported version as of the
+// connector's 2026-08 release. Callers may pin an older supported version for
+// a controlled migration; unsupported values are deliberately sent through.
+export const DEFAULT_LINKEDIN_MARKETING_API_VERSION = "202608";
+export const DEFAULT_ANALYTICS_FIELDS: readonly string[] = [
   "pivotValues",
   "dateRange",
   "impressions",
@@ -122,26 +140,39 @@ export interface CreateLinkedInAdsClientOptions {
   apiBaseUrl?: string;
   apiVersion?: string;
   fetch?: typeof fetch;
+  now?: () => number;
 }
 
+type OnRequestId = (id: string) => void;
+
 interface LinkedInRequestOptions {
+  onRequestId?: OnRequestId;
   body?: unknown;
   headers?: Record<string, string>;
-  method?: "DELETE" | "GET" | "PATCH" | "POST";
+  method?: "DELETE" | "GET" | "PATCH" | "POST" | "PUT";
   params?: Record<string, boolean | number | string | undefined>;
+  /** Receives the successful response's `x-restli-id` header, when sent. */
+  onRestliId?: (id: string) => void;
 }
 
 export interface GetAnalyticsInput {
   campaignGroups?: string[];
   campaigns?: string[];
   companies?: string[];
+  count?: number;
   creatives?: string[];
   fields?: string[];
   pivot: LinkedInAnalyticsPivot;
   shares?: string[];
   since: LinkedInDate;
+  start?: number;
   timeGranularity?: LinkedInTimeGranularity;
   until: LinkedInDate;
+}
+
+export interface LinkedInAnalyticsPage {
+  paging: LinkedInPaging & { nextStart?: number };
+  rows: LinkedInAnalyticsElement[];
 }
 
 export interface GetAnalyticsStatisticsInput extends Omit<
@@ -152,13 +183,19 @@ export interface GetAnalyticsStatisticsInput extends Omit<
 }
 
 export interface ListCampaignsInput {
+  /** Only campaigns in these campaign groups. */
+  campaignGroups?: string[];
   count?: number;
+  /** The cursor a previous page returned as `nextPageToken`. */
+  pageToken?: string;
   start?: number;
   statuses?: string[];
 }
 
 export interface ListCampaignGroupsInput {
   count?: number;
+  /** The cursor a previous page returned as `nextPageToken`. */
+  pageToken?: string;
   start?: number;
   statuses?: string[];
 }
@@ -178,24 +215,45 @@ export interface LinkedInAdsClient {
   createCreative: (
     input: CreateLinkedInCreativeInput
   ) => Promise<LinkedInCreative>;
+  /**
+   * Creates a single-image Sponsored Content creative and its dark post in
+   * one `createInline` request.
+   */
+  createInlineImageCreative: (
+    input: CreateLinkedInInlineImageCreativeInput
+  ) => Promise<LinkedInCreative>;
   createLeadForm: (
     input: CreateLinkedInLeadFormInput
   ) => Promise<LinkedInLeadForm>;
+  /** One campaign, group or creative in the account, unparsed. */
+  getAccountObjectRecord: (
+    kind: "adCampaignGroups" | "adCampaigns" | "creatives",
+    objectId: string
+  ) => Promise<Record<string, unknown>>;
   getAdAccount: () => Promise<Record<string, unknown>>;
   getAdAccountUser: (userUrn: string) => Promise<LinkedInAdAccountUser>;
   getImage: (imageUrn: string) => Promise<Record<string, unknown>>;
-  getAnalytics: (
-    input: GetAnalyticsInput
-  ) => Promise<LinkedInAnalyticsElement[]>;
+  /** Reads one post, such as the dark post an inline creative created. */
+  getPost: (postUrn: string) => Promise<Record<string, unknown>>;
+  getAnalytics: (input: GetAnalyticsInput) => Promise<LinkedInAnalyticsPage>;
   getAnalyticsStatistics: (
     input: GetAnalyticsStatisticsInput
-  ) => Promise<LinkedInAnalyticsElement[]>;
+  ) => Promise<LinkedInAnalyticsPage>;
   getAudienceCounts: (
     input: GetLinkedInAudienceCountsInput
   ) => Promise<LinkedInAudienceCount[]>;
-  getCampaign: (campaignId: string) => Promise<LinkedInCampaign>;
-  getCampaignGroup: (campaignGroupId: string) => Promise<LinkedInCampaignGroup>;
-  getCreative: (creativeUrn: string) => Promise<LinkedInCreative>;
+  getCampaign: (
+    campaignId: string,
+    onRequestId?: OnRequestId
+  ) => Promise<LinkedInCampaign>;
+  getCampaignGroup: (
+    campaignGroupId: string,
+    onRequestId?: OnRequestId
+  ) => Promise<LinkedInCampaignGroup>;
+  getCreative: (
+    creativeUrn: string,
+    onRequestId?: OnRequestId
+  ) => Promise<LinkedInCreative>;
   getConversion: (conversionId: string) => Promise<LinkedInConversion>;
   getCampaignConversion: (
     input: GetLinkedInCampaignConversionInput
@@ -205,6 +263,8 @@ export interface LinkedInAdsClient {
   ) => Promise<{ leads: LinkedInLeadFormResponse[]; total: number }>;
   listCampaigns: (input?: ListCampaignsInput) => Promise<{
     campaigns: LinkedInCampaign[];
+    /** The cursor for the next page; absent on the last page. */
+    nextPageToken?: string;
     total: number;
   }>;
   listAdAccountUsers: () => Promise<
@@ -219,12 +279,24 @@ export interface LinkedInAdsClient {
       users: LinkedInAdAccountUser[];
     } & LinkedInCollectionRejections
   >;
+  /**
+   * The authenticated member's approved roles on LinkedIn Pages
+   * (organizations), such as ADMINISTRATOR or DIRECT_SPONSORED_CONTENT_POSTER.
+   * Needs `rw_organization_admin` or `r_organization_admin`.
+   */
+  listAuthenticatedUserOrganizationRoles: () => Promise<
+    LinkedInOrganizationRole[]
+  >;
   listCampaignGroups: (input?: ListCampaignGroupsInput) => Promise<{
     campaignGroups: LinkedInCampaignGroup[];
+    /** The cursor for the next page; absent on the last page. */
+    nextPageToken?: string;
     total: number;
   }>;
   listCreatives: (input: ListLinkedInCreativesInput) => Promise<{
     creatives: LinkedInCreative[];
+    /** The cursor for the next page; absent on the last page. */
+    nextPageToken?: string;
     total: number;
   }>;
   listLeadForms: (input?: {
@@ -239,8 +311,16 @@ export interface LinkedInAdsClient {
     count?: number;
     organizationUrn: string;
     start?: number;
-  }) => Promise<{ posts: LinkedInOrganizationPost[]; total: number }>;
+  }) => Promise<{
+    /** The next page's start, when LinkedIn links one. */
+    nextStart?: number;
+    posts: LinkedInOrganizationPost[];
+    total: number;
+  }>;
   pauseCampaign: (campaignId: string) => Promise<void>;
+  prepareImageUpload: (
+    input: LinkedInImageUploadInput
+  ) => Promise<LinkedInImageUploadReceipt>;
   setCreativeStatus: (
     creativeId: string,
     status: "ACTIVE" | "PAUSED"
@@ -255,10 +335,40 @@ export interface LinkedInAdsClient {
     } & LinkedInCollectionRejections
   >;
   uploadImage: (input: LinkedInImageUploadInput) => Promise<string>;
+  uploadPreparedImage: (
+    receipt: LinkedInImageUploadReceipt,
+    input: LinkedInImageUploadInput
+  ) => Promise<string>;
   updateCampaign: (
     campaignId: string,
     input: UpdateLinkedInCampaignInput
   ) => Promise<void>;
+  updateCampaignGroup: (
+    campaignGroupId: string,
+    input: UpdateLinkedInCampaignGroupInput
+  ) => Promise<void>;
+  deleteCampaignGroup: (campaignGroupId: string) => Promise<void>;
+  deleteCampaign: (campaignId: string) => Promise<void>;
+  updateCreative: (
+    creativeId: string,
+    input: UpdateLinkedInCreativeInput
+  ) => Promise<void>;
+  deleteCreative: (creativeId: string) => Promise<void>;
+  createLeadSyncSubscription: (
+    input: LinkedInLeadSyncSubscription
+  ) => Promise<LinkedInLeadSyncSubscription>;
+  getLeadSyncSubscription: (
+    id: string
+  ) => Promise<LinkedInLeadSyncSubscription>;
+  deleteLeadSyncSubscription: (id: string) => Promise<void>;
+  createConversionRule: (
+    input: LinkedInConversionRuleInput
+  ) => Promise<LinkedInConversion>;
+  associateCampaignConversion: (input: {
+    campaign: string;
+    conversion: string;
+  }) => Promise<void>;
+  sendConversionEvents: (events: LinkedInConversionEvent[]) => Promise<void>;
 }
 
 export function createLinkedInAdsClient(
@@ -297,14 +407,31 @@ export function buildBoostPostPlan(
     objectiveType: input.objectiveType ?? "ENGAGEMENT",
     offsiteDeliveryEnabled: false,
     optimizationTargetType: "MAX_CLICK",
+    ...(input.pacingStrategy === undefined
+      ? {}
+      : { pacingStrategy: input.pacingStrategy }),
     runSchedule,
     status,
-    targetingCriteria: input.targetingCriteria ?? {
-      includedTargetingFacets: {
-        interfaceLocales: ["urn:li:locale:en_US"],
-        locations: ["urn:li:geo:103644278"],
-      },
-    },
+    targetingCriteria: input.targetingCriteria
+      ? toCampaignTargetingCriteria(input.targetingCriteria)
+      : {
+          include: {
+            and: [
+              {
+                or: {
+                  "urn:li:adTargetingFacet:locations": ["urn:li:geo:103644278"],
+                },
+              },
+              {
+                or: {
+                  "urn:li:adTargetingFacet:interfaceLocales": [
+                    "urn:li:locale:en_US",
+                  ],
+                },
+              },
+            ],
+          },
+        },
     type: "SPONSORED_UPDATES",
     unitCost: {
       amount: "10",
@@ -322,10 +449,10 @@ export function buildBoostPostPlan(
   return {
     campaign,
     creative: {
-      account: normalizeSponsoredAccount(adAccountId),
       campaign: "$campaignId",
       content: { reference: input.postUrn },
       intendedStatus: "ACTIVE",
+      reference: input.postUrn,
     },
   };
 }
@@ -336,6 +463,7 @@ class FetchLinkedInAdsClient implements LinkedInAdsClient {
   private readonly apiBaseUrl: string;
   private readonly apiVersion: string;
   private readonly fetchImpl: typeof fetch;
+  private readonly now: () => number;
 
   constructor(options: CreateLinkedInAdsClientOptions) {
     if (!options.accessToken.trim()) {
@@ -355,7 +483,10 @@ class FetchLinkedInAdsClient implements LinkedInAdsClient {
     this.apiBaseUrl = options.apiBaseUrl ?? DEFAULT_API_BASE_URL;
     this.apiVersion =
       options.apiVersion ?? DEFAULT_LINKEDIN_MARKETING_API_VERSION;
-    this.fetchImpl = fetchImpl;
+    // Workers' fetch throws "Illegal invocation" when called as a method of
+    // another object, so the client calls it only as a plain function.
+    this.fetchImpl = (input, init) => fetchImpl(input, init);
+    this.now = options.now ?? Date.now;
   }
 
   private async request<T>(
@@ -381,7 +512,22 @@ class FetchLinkedInAdsClient implements LinkedInAdsClient {
       } catch {
         body = undefined;
       }
-      throw new LinkedInAdsApiError(response.status, body);
+      // Parallel filter lookups can finish out of order. Keep the ID of the
+      // response that failed, even if another request finished more recently.
+      throw new LinkedInAdsApiError(
+        response.status,
+        body,
+        response.headers.get("x-li-uuid") ?? undefined
+      );
+    }
+
+    const requestId = response.headers.get("x-li-uuid");
+    if (requestId) {
+      options.onRequestId?.(requestId);
+    }
+    const restliId = response.headers.get("x-restli-id");
+    if (restliId) {
+      options.onRestliId?.(restliId);
     }
 
     if (response.status === 204) {
@@ -390,7 +536,6 @@ class FetchLinkedInAdsClient implements LinkedInAdsClient {
 
     const text = await response.text();
     if (!text) {
-      const restliId = response.headers.get("x-restli-id");
       return (restliId ? { id: restliId } : undefined) as T;
     }
 
@@ -451,30 +596,62 @@ class FetchLinkedInAdsClient implements LinkedInAdsClient {
   }
 
   // API: https://learn.microsoft.com/en-us/linkedin/marketing/integrations/ads/account-structure/create-and-manage-campaigns?view=li-lms-2026-06
-  async getCampaign(campaignId: string): Promise<LinkedInCampaign> {
+  async getCampaign(
+    campaignId: string,
+    onRequestId?: OnRequestId
+  ): Promise<LinkedInCampaign> {
     const id = requireNumericResourceId(campaignId, "campaignId");
     const response = await this.request<unknown>(
-      `/rest/adAccounts/${this.adAccountNumericId}/adCampaigns/${id}`
+      `/rest/adAccounts/${this.adAccountNumericId}/adCampaigns/${id}`,
+      { onRequestId }
     );
     return parseCampaignResponse(response);
   }
 
+  /**
+   * One campaign, campaign group or creative in the account, as LinkedIn
+   * returned it. A detail read projects each field on its own, so one odd
+   * optional field never discards the rest; every write verification reads
+   * through the strict getters instead.
+   */
+  async getAccountObjectRecord(
+    kind: "adCampaignGroups" | "adCampaigns" | "creatives",
+    objectId: string
+  ): Promise<Record<string, unknown>> {
+    const segment =
+      kind === "creatives"
+        ? encodeRfc3986(requireCreativeUrn(objectId))
+        : requireNumericResourceId(objectId, `${kind} id`);
+    return requireRecord(
+      await this.request<unknown>(
+        `/rest/adAccounts/${this.adAccountNumericId}/${kind}/${segment}`
+      ),
+      `${kind} read`
+    );
+  }
+
   // API: https://learn.microsoft.com/en-us/linkedin/marketing/integrations/ads/account-structure/create-and-manage-campaign-groups?view=li-lms-2026-06
   async getCampaignGroup(
-    campaignGroupId: string
+    campaignGroupId: string,
+    onRequestId?: OnRequestId
   ): Promise<LinkedInCampaignGroup> {
     const id = requireNumericResourceId(campaignGroupId, "campaignGroupId");
     const response = await this.request<unknown>(
-      `/rest/adAccounts/${this.adAccountNumericId}/adCampaignGroups/${id}`
+      `/rest/adAccounts/${this.adAccountNumericId}/adCampaignGroups/${id}`,
+      { onRequestId }
     );
     return parseCampaignGroupResponse(response);
   }
 
   // API: https://learn.microsoft.com/en-us/linkedin/marketing/integrations/ads/account-structure/create-and-manage-creatives?view=li-lms-2026-06
-  async getCreative(creativeUrn: string): Promise<LinkedInCreative> {
+  async getCreative(
+    creativeUrn: string,
+    onRequestId?: OnRequestId
+  ): Promise<LinkedInCreative> {
     const creative = requireCreativeUrn(creativeUrn);
     const response = await this.request<unknown>(
-      `/rest/adAccounts/${this.adAccountNumericId}/creatives/${encodeRfc3986(creative)}`
+      `/rest/adAccounts/${this.adAccountNumericId}/creatives/${encodeRfc3986(creative)}`,
+      { onRequestId }
     );
     return parseCreativeResponse(response, creative);
   }
@@ -537,6 +714,16 @@ class FetchLinkedInAdsClient implements LinkedInAdsClient {
     return parseAdAccountUsersResponse(response);
   }
 
+  // API: https://learn.microsoft.com/en-us/linkedin/marketing/community-management/organizations/organization-access-control-by-role?view=li-lms-2026-06
+  async listAuthenticatedUserOrganizationRoles(): Promise<
+    LinkedInOrganizationRole[]
+  > {
+    const response = await this.request<unknown>("/rest/organizationAcls", {
+      params: { count: 100, q: "roleAssignee", state: "APPROVED" },
+    });
+    return parseOrganizationRolesResponse(response);
+  }
+
   // API: https://learn.microsoft.com/en-us/linkedin/marketing/integrations/ads/account-structure/create-and-manage-accounts?view=li-lms-2026-06
   async searchAdAccounts(input: SearchLinkedInAdAccountsInput = {}): Promise<
     {
@@ -553,6 +740,14 @@ class FetchLinkedInAdsClient implements LinkedInAdsClient {
   async getImage(imageUrn: string): Promise<Record<string, unknown>> {
     return this.request<Record<string, unknown>>(
       `/rest/images/${encodeURIComponent(imageUrn)}`
+    );
+  }
+
+  // API: https://learn.microsoft.com/en-us/linkedin/marketing/community-management/shares/posts-api?view=li-lms-2026-06
+  async getPost(postUrn: string): Promise<Record<string, unknown>> {
+    return requireRecord(
+      await this.request<unknown>(`/rest/posts/${encodeRfc3986(postUrn)}`),
+      "post read"
     );
   }
 
@@ -574,11 +769,17 @@ class FetchLinkedInAdsClient implements LinkedInAdsClient {
           objectiveType: input.objectiveType ?? "LEAD_GENERATION",
           offsiteDeliveryEnabled: input.offsiteDeliveryEnabled ?? false,
           optimizationTargetType: input.optimizationTargetType ?? "MAX_CLICK",
+          ...(input.pacingStrategy === undefined
+            ? {}
+            : { pacingStrategy: input.pacingStrategy }),
+          ...(input.politicalIntent === undefined
+            ? {}
+            : { politicalIntent: input.politicalIntent }),
           runSchedule: input.runSchedule ?? { start: Date.now() },
           status: input.status ?? "DRAFT",
-          targetingCriteria: input.targetingCriteria ?? {
-            includedTargetingFacets: {},
-          },
+          targetingCriteria: toCampaignTargetingCriteria(
+            input.targetingCriteria ?? { include: { and: [] } }
+          ),
           totalBudget: input.totalBudget,
           type: input.type ?? "SPONSORED_UPDATES",
           unitCost: input.unitCost,
@@ -632,10 +833,66 @@ class FetchLinkedInAdsClient implements LinkedInAdsClient {
     );
   }
 
+  async updateCampaignGroup(
+    campaignGroupId: string,
+    input: UpdateLinkedInCampaignGroupInput
+  ): Promise<void> {
+    await this.request(
+      `/rest/adAccounts/${this.adAccountNumericId}/adCampaignGroups/${numericId(campaignGroupId)}`,
+      {
+        body: { patch: { $set: input } },
+        headers: { "X-RestLi-Method": "PARTIAL_UPDATE" },
+        method: "POST",
+      }
+    );
+  }
+
+  async deleteCampaignGroup(campaignGroupId: string): Promise<void> {
+    await this.request(
+      `/rest/adAccounts/${this.adAccountNumericId}/adCampaignGroups/${numericId(campaignGroupId)}`,
+      { method: "DELETE" }
+    );
+  }
+
+  // API: https://learn.microsoft.com/en-us/linkedin/marketing/integrations/ads/account-structure/create-and-manage-campaigns?view=li-lms-2026-08#delete-a-campaign
+  // DELETE removes only a DRAFT campaign; any other needs PENDING_DELETION.
+  async deleteCampaign(campaignId: string): Promise<void> {
+    await this.request(
+      `/rest/adAccounts/${this.adAccountNumericId}/adCampaigns/${numericId(campaignId)}`,
+      { method: "DELETE" }
+    );
+  }
+
+  async updateCreative(
+    creativeId: string,
+    input: UpdateLinkedInCreativeInput
+  ): Promise<void> {
+    const creativeUrn = requireCreativeUrn(creativeId);
+    await this.request(
+      `/rest/adAccounts/${this.adAccountNumericId}/creatives/${encodeRfc3986(creativeUrn)}`,
+      {
+        body: { patch: { $set: input } },
+        headers: { "X-RestLi-Method": "PARTIAL_UPDATE" },
+        method: "POST",
+      }
+    );
+  }
+
+  async deleteCreative(creativeId: string): Promise<void> {
+    const creativeUrn = requireCreativeUrn(creativeId);
+    await this.request(
+      `/rest/adAccounts/${this.adAccountNumericId}/creatives/${encodeRfc3986(creativeUrn)}`,
+      { headers: { "X-RestLi-Method": "DELETE" }, method: "DELETE" }
+    );
+  }
+
   async pauseCampaign(campaignId: string): Promise<void> {
     await this.updateCampaign(campaignId, { status: "PAUSED" });
   }
 
+  // API: https://learn.microsoft.com/en-us/linkedin/marketing/integrations/ads/account-structure/create-and-manage-creatives?view=li-lms-2026-08
+  // `account` is read-only on a creative: LinkedIn sets it from the URL and
+  // refuses a create that sends it (422 "ReadOnly field present").
   async createCreative(
     input: CreateLinkedInCreativeInput
   ): Promise<LinkedInCreative> {
@@ -643,7 +900,6 @@ class FetchLinkedInAdsClient implements LinkedInAdsClient {
       `/rest/adAccounts/${this.adAccountNumericId}/creatives`,
       {
         body: {
-          account: input.account ?? this.adAccountId,
           campaign: normalizeCampaign(input.campaign),
           content: input.content ?? { reference: input.reference },
           intendedStatus: input.intendedStatus ?? input.status ?? "ACTIVE",
@@ -653,14 +909,59 @@ class FetchLinkedInAdsClient implements LinkedInAdsClient {
     );
   }
 
-  async listCampaignGroups(
-    input: ListCampaignGroupsInput = {}
-  ): Promise<{ campaignGroups: LinkedInCampaignGroup[]; total: number }> {
+  async createInlineImageCreative(
+    input: CreateLinkedInInlineImageCreativeInput
+  ): Promise<LinkedInCreative> {
+    let restliId: string | undefined;
+    const response = await this.request<{
+      creative?: { id?: unknown };
+      id?: unknown;
+      value?: { creative?: unknown };
+    }>(`/rest/adAccounts/${this.adAccountNumericId}/creatives`, {
+      body: {
+        creative: {
+          campaign: normalizeCampaign(input.campaign),
+          inlineContent: {
+            post: linkedInInlineImagePost(input, this.adAccountId),
+          },
+          intendedStatus: input.intendedStatus,
+          name: input.name,
+        },
+      },
+      method: "POST",
+      onRestliId: (id) => {
+        restliId = id;
+      },
+      params: { action: "createInline" },
+    });
+    const id =
+      restliId ??
+      [response?.value?.creative, response?.creative?.id, response?.id].find(
+        (candidate): candidate is string =>
+          typeof candidate === "string" && candidate.length > 0
+      );
+    if (!id) {
+      throw new Error("LinkedIn inline creative creation returned no ID.");
+    }
+    return {
+      campaign: normalizeCampaign(input.campaign),
+      id: normalizeCreative(id),
+      intendedStatus: input.intendedStatus,
+      name: input.name,
+    };
+  }
+
+  async listCampaignGroups(input: ListCampaignGroupsInput = {}): Promise<{
+    campaignGroups: LinkedInCampaignGroup[];
+    nextPageToken?: string;
+    total: number;
+  }> {
     const response = await this.request<
       LinkedInElementsResponse<LinkedInCampaignGroup>
     >(`/rest/adAccounts/${this.adAccountNumericId}/adCampaignGroups`, {
       params: {
         pageSize: Math.min(input.count ?? 50, 100),
+        pageToken: input.pageToken,
         q: "search",
         search: `(status:(values:List(${(input.statuses?.length ? input.statuses : ["ACTIVE", "PAUSED", "DRAFT"]).join(",")})))`,
       },
@@ -669,30 +970,43 @@ class FetchLinkedInAdsClient implements LinkedInAdsClient {
       response,
       "campaign group listing"
     );
+    const { metadata } = response as { metadata?: { nextPageToken?: unknown } };
+    const nextPageToken = metadata?.nextPageToken;
     return {
       campaignGroups: (response.elements ?? []).map((group) => ({
         ...group,
         id: normalizeCampaignGroup(group.id),
       })),
+      ...(typeof nextPageToken === "string" && nextPageToken
+        ? { nextPageToken }
+        : {}),
       total: response.paging?.total ?? response.elements?.length ?? 0,
     };
   }
 
-  async listCreatives(
-    input: ListLinkedInCreativesInput
-  ): Promise<{ creatives: LinkedInCreative[]; total: number }> {
+  async listCreatives(input: ListLinkedInCreativesInput): Promise<{
+    creatives: LinkedInCreative[];
+    nextPageToken?: string;
+    total: number;
+  }> {
     const response = await this.request<
       LinkedInElementsResponse<LinkedInCreative>
     >(`/rest/adAccounts/${this.adAccountNumericId}/creatives`, {
       params: {
         campaigns: `List(${normalizeCampaign(input.campaignId)})`,
         pageSize: Math.min(input.count ?? 100, 100),
+        pageToken: input.pageToken,
         q: "criteria",
       },
     });
     assertElementsResponse<LinkedInCreative>(response, "creative listing");
+    const { metadata } = response as { metadata?: { nextPageToken?: unknown } };
+    const nextPageToken = metadata?.nextPageToken;
     return {
       creatives: response.elements ?? [],
+      ...(typeof nextPageToken === "string" && nextPageToken
+        ? { nextPageToken }
+        : {}),
       total: response.paging?.total ?? response.elements?.length ?? 0,
     };
   }
@@ -701,8 +1015,9 @@ class FetchLinkedInAdsClient implements LinkedInAdsClient {
     creativeId: string,
     status: "ACTIVE" | "PAUSED"
   ): Promise<void> {
+    const creativeUrn = requireCreativeUrn(creativeId);
     await this.request(
-      `/rest/adAccounts/${this.adAccountNumericId}/creatives/${numericId(creativeId)}`,
+      `/rest/adAccounts/${this.adAccountNumericId}/creatives/${encodeRfc3986(creativeUrn)}`,
       {
         body: { patch: { $set: { intendedStatus: status } } },
         headers: { "X-RestLi-Method": "PARTIAL_UPDATE" },
@@ -712,6 +1027,13 @@ class FetchLinkedInAdsClient implements LinkedInAdsClient {
   }
 
   async uploadImage(input: LinkedInImageUploadInput): Promise<string> {
+    const receipt = await this.prepareImageUpload(input);
+    return this.uploadPreparedImage(receipt, input);
+  }
+
+  async prepareImageUpload(
+    input: LinkedInImageUploadInput
+  ): Promise<LinkedInImageUploadReceipt> {
     const initialized = await this.request<{
       value?: {
         image?: string;
@@ -719,7 +1041,7 @@ class FetchLinkedInAdsClient implements LinkedInAdsClient {
         uploadUrl?: string;
       };
     }>("/rest/images?action=initializeUpload", {
-      body: { initializeUploadRequest: { owner: this.adAccountId } },
+      body: { initializeUploadRequest: { owner: this.imageOwner(input) } },
       method: "POST",
     });
     const instructions =
@@ -729,8 +1051,34 @@ class FetchLinkedInAdsClient implements LinkedInAdsClient {
         "LinkedIn image upload initialization returned no upload URL or image URN."
       );
     }
-    const response = await this.fetchImpl(instructions.uploadUrl, {
-      body: input.bytes as BodyInit,
+    const bytes = toUploadBytes(input.bytes);
+    return {
+      contentLength: bytes.byteLength,
+      contentSha256: await sha256Hex(bytes),
+      contentType: input.contentType,
+      imageUrn: instructions.image,
+      owner: this.imageOwner(input),
+      uploadUrl: instructions.uploadUrl,
+    };
+  }
+
+  async uploadPreparedImage(
+    receipt: LinkedInImageUploadReceipt,
+    input: LinkedInImageUploadInput
+  ): Promise<string> {
+    const bytes = toUploadBytes(input.bytes);
+    if (
+      receipt.owner !== this.imageOwner(input) ||
+      receipt.contentType !== input.contentType ||
+      receipt.contentLength !== bytes.byteLength ||
+      receipt.contentSha256 !== (await sha256Hex(bytes))
+    ) {
+      throw new Error(
+        "LinkedIn prepared image upload receipt does not match the upload input."
+      );
+    }
+    const response = await this.fetchImpl(receipt.uploadUrl, {
+      body: bytes,
       headers: { "Content-Type": input.contentType },
       method: "PUT",
     });
@@ -739,7 +1087,13 @@ class FetchLinkedInAdsClient implements LinkedInAdsClient {
         message: `LinkedIn image upload failed with status ${response.status}.`,
       });
     }
-    return instructions.image;
+    return receipt.imageUrn;
+  }
+
+  private imageOwner(input: LinkedInImageUploadInput): string {
+    return input.owner === undefined
+      ? this.adAccountId
+      : requireOrganizationEntityUrn(input.owner);
   }
 
   async createLeadForm(
@@ -750,6 +1104,110 @@ class FetchLinkedInAdsClient implements LinkedInAdsClient {
         ...input,
         owner: input.owner ?? this.adAccountId,
       },
+      method: "POST",
+    });
+  }
+
+  async createLeadSyncSubscription(
+    input: LinkedInLeadSyncSubscription
+  ): Promise<LinkedInLeadSyncSubscription> {
+    const webhook = new URL(input.webhook);
+    if (webhook.protocol !== "https:") {
+      throw new Error("LinkedIn Lead Sync webhooks must use HTTPS.");
+    }
+    return this.request<LinkedInLeadSyncSubscription>(
+      "/rest/leadNotifications",
+      {
+        body: {
+          leadType: input.leadType,
+          owner: input.owner,
+          ...(input.versionedFormUrn
+            ? { versionedForm: input.versionedFormUrn }
+            : {}),
+          webhook: input.webhook,
+        },
+        method: "POST",
+      }
+    );
+  }
+
+  async getLeadSyncSubscription(
+    id: string
+  ): Promise<LinkedInLeadSyncSubscription> {
+    const subscriptionId = requirePositiveNumericResourceId(
+      id,
+      "lead notification subscription id"
+    );
+    return this.request<LinkedInLeadSyncSubscription>(
+      `/rest/leadNotifications/${subscriptionId}`
+    );
+  }
+
+  async deleteLeadSyncSubscription(id: string): Promise<void> {
+    const subscriptionId = requirePositiveNumericResourceId(
+      id,
+      "lead notification subscription id"
+    );
+    await this.request(`/rest/leadNotifications/${subscriptionId}`, {
+      method: "DELETE",
+    });
+  }
+
+  async createConversionRule(
+    input: LinkedInConversionRuleInput
+  ): Promise<LinkedInConversion> {
+    const { validateLinkedInConversionRule } =
+      await import("../conversion-events.js");
+    validateLinkedInConversionRule(input);
+    return this.request<LinkedInConversion>("/rest/conversions", {
+      body: Object.fromEntries(
+        Object.entries({
+          ...input,
+          conversionMethod: "CONVERSIONS_API",
+        }).filter(([key]) => key !== "autoAssociationType")
+      ),
+      method: "POST",
+      params: { autoAssociationType: input.autoAssociationType },
+    });
+  }
+
+  async associateCampaignConversion(input: {
+    campaign: string;
+    conversion: string;
+  }): Promise<void> {
+    if (
+      !/^urn:li:sponsoredCampaign:\d+$/u.test(input.campaign) ||
+      !/^urn:lla:llaPartnerConversion:\d+$/u.test(input.conversion)
+    ) {
+      throw new Error(
+        "LinkedIn campaign conversion association requires campaign and conversion URNs."
+      );
+    }
+    await this.request(
+      `/rest/campaignConversions/(campaign:${encodeRfc3986(input.campaign)},conversion:${encodeRfc3986(input.conversion)})`,
+      { body: input, method: "PUT" }
+    );
+  }
+
+  async sendConversionEvents(events: LinkedInConversionEvent[]): Promise<void> {
+    if (!events.length || events.length > 5000) {
+      throw new Error(
+        "LinkedIn conversion event batches must contain 1 to 5,000 events."
+      );
+    }
+    const { dedupeLinkedInConversionEvents, validateLinkedInConversionEvent } =
+      await import("../conversion-events.js");
+    const uniqueEvents = dedupeLinkedInConversionEvents(events);
+    for (const event of uniqueEvents) {
+      validateLinkedInConversionEvent(event, { now: this.now() });
+    }
+    await this.request("/rest/conversionEvents", {
+      body:
+        uniqueEvents.length === 1
+          ? uniqueEvents[0]
+          : { elements: uniqueEvents },
+      headers:
+        uniqueEvents.length === 1 ? {} : { "X-RestLi-Method": "BATCH_CREATE" },
       method: "POST",
     });
   }
@@ -779,7 +1237,11 @@ class FetchLinkedInAdsClient implements LinkedInAdsClient {
     count?: number;
     organizationUrn: string;
     start?: number;
-  }): Promise<{ posts: LinkedInOrganizationPost[]; total: number }> {
+  }): Promise<{
+    nextStart?: number;
+    posts: LinkedInOrganizationPost[];
+    total: number;
+  }> {
     const response = await this.request<
       LinkedInElementsResponse<LinkedInOrganizationPost>
     >("/rest/posts", {
@@ -794,7 +1256,9 @@ class FetchLinkedInAdsClient implements LinkedInAdsClient {
       response,
       "organization post listing"
     );
+    const nextStart = nextPageStart(response.paging);
     return {
+      ...(nextStart === undefined ? {} : { nextStart }),
       posts: response.elements ?? [],
       total: response.paging?.total ?? response.elements?.length ?? 0,
     };
@@ -808,12 +1272,23 @@ class FetchLinkedInAdsClient implements LinkedInAdsClient {
       LinkedInElementsResponse<LinkedInLeadFormResponse>
     >("/rest/leadFormResponses", {
       params: {
+        q: "owner",
+        owner: formatLeadFormResponseOwner(
+          input.owner ?? { sponsoredAccount: this.adAccountId }
+        ),
+        leadType: `(leadType:${input.leadType ?? "SPONSORED"})`,
+        limitedToTestLeads: input.limitedToTestLeads ?? false,
+        versionedLeadGenFormUrn:
+          input.versionedLeadGenFormUrn === undefined
+            ? undefined
+            : encodeRfc3986(
+                requireVersionedLeadGenFormUrn(input.versionedLeadGenFormUrn)
+              ),
+        submittedAtTimeRange: formatSubmittedAtTimeRange(
+          input.submittedAtTimeRange
+        ),
         count: Math.min(input.count ?? 100, 100),
-        form: normalizeLeadGenForm(input.formId),
-        q: "form",
         start: input.start ?? 0,
-        submittedAfter: input.submittedAfter,
-        submittedBefore: input.submittedBefore,
       },
     });
     assertElementsResponse<LinkedInLeadFormResponse>(
@@ -868,9 +1343,7 @@ class FetchLinkedInAdsClient implements LinkedInAdsClient {
     return parseAudienceCountsResponse(response);
   }
 
-  async getAnalytics(
-    input: GetAnalyticsInput
-  ): Promise<LinkedInAnalyticsElement[]> {
+  async getAnalytics(input: GetAnalyticsInput): Promise<LinkedInAnalyticsPage> {
     // API: https://learn.microsoft.com/en-us/linkedin/marketing/integrations/ads-reporting/ads-reporting?view=li-lms-2026-06
     const response = await this.request<unknown>("/rest/adAnalytics", {
       params: buildAnalyticsParams(this.adAccountId, input, "analytics"),
@@ -880,7 +1353,7 @@ class FetchLinkedInAdsClient implements LinkedInAdsClient {
 
   async getAnalyticsStatistics(
     input: GetAnalyticsStatisticsInput
-  ): Promise<LinkedInAnalyticsElement[]> {
+  ): Promise<LinkedInAnalyticsPage> {
     if (input.pivots.length < 1 || input.pivots.length > 3) {
       throw new Error(
         "LinkedIn analytics statistics requires between one and three pivots."
@@ -894,16 +1367,33 @@ class FetchLinkedInAdsClient implements LinkedInAdsClient {
     return parseAnalyticsResponse(response);
   }
 
+  // API: campaign search is cursor-paginated: pageSize and pageToken in, the
+  // next cursor in metadata.nextPageToken.
+  // https://learn.microsoft.com/en-us/linkedin/marketing/integrations/ads/account-structure/create-and-manage-campaigns?view=li-lms-2026-06
   async listCampaigns(input: ListCampaignsInput = {}): Promise<{
     campaigns: LinkedInCampaign[];
+    nextPageToken?: string;
     total: number;
   }> {
     const params: Record<string, number | string> = {
       pageSize: Math.min(input.count ?? 25, 100),
       q: "search",
     };
-    if (input.statuses?.length) {
-      params.search = `(status:(values:List(${input.statuses.join(",")})))`;
+    if (input.pageToken) {
+      params.pageToken = input.pageToken;
+    }
+    const criteria = [
+      ...(input.campaignGroups?.length
+        ? [
+            `campaignGroup:(values:List(${input.campaignGroups.map(normalizeCampaignGroup).join(",")}))`,
+          ]
+        : []),
+      ...(input.statuses?.length
+        ? [`status:(values:List(${input.statuses.join(",")}))`]
+        : []),
+    ];
+    if (criteria.length > 0) {
+      params.search = `(${criteria.join(",")})`;
     }
 
     const response = await this.request<unknown>(
@@ -912,10 +1402,16 @@ class FetchLinkedInAdsClient implements LinkedInAdsClient {
     );
 
     assertElementsResponse<unknown>(response, "campaign listing");
+    const { metadata } = response as { metadata?: { nextPageToken?: unknown } };
+    const nextPageToken =
+      typeof metadata?.nextPageToken === "string" && metadata.nextPageToken
+        ? metadata.nextPageToken
+        : undefined;
     return {
       campaigns: response.elements.map((campaign) =>
         parseCampaignResponse(campaign)
       ),
+      ...(nextPageToken === undefined ? {} : { nextPageToken }),
       total: response.paging?.total ?? response.elements.length,
     };
   }
@@ -1021,12 +1517,26 @@ function buildAnalyticsParams(
       `Unsupported LinkedIn analytics time granularity: ${input.timeGranularity}`
     );
   }
+  // LinkedIn documents that adAnalytics does not paginate, so count and start
+  // are sent only when a caller asks for them.
+  const { count, start } = input;
+  if (
+    count !== undefined &&
+    (!Number.isInteger(count) || count < 1 || count > 1000)
+  ) {
+    throw new Error("LinkedIn ad analytics count must be from 1 to 1000.");
+  }
+  if (start !== undefined && (!Number.isInteger(start) || start < 0)) {
+    throw new Error("LinkedIn ad analytics start must be non-negative.");
+  }
 
   const params: Record<string, string> = {
     accounts: `List(${account})`,
+    ...(count === undefined ? {} : { count: String(count) }),
     dateRange: formatDateRange(input.since, input.until),
     fields: fields.join(","),
     q: finder,
+    ...(start === undefined ? {} : { start: String(start) }),
     timeGranularity: input.timeGranularity ?? "ALL",
   };
 
@@ -1059,6 +1569,24 @@ function buildAnalyticsParams(
   setListParam(params, "creatives", input.creatives, normalizeCreative);
   setListParam(params, "shares", input.shares, normalizeShare);
   return params;
+}
+
+function parseOrganizationRolesResponse(
+  value: unknown
+): LinkedInOrganizationRole[] {
+  assertElementsResponse<unknown>(value, "organization role listing");
+  return value.elements.map((element, index) => {
+    const label = `organization role at index ${index}`;
+    const record = requireRecord(element, label);
+    // Versioned APIs name the Page `organization`; v2 named it
+    // `organizationalTarget`.
+    const organization = record.organization ?? record.organizationalTarget;
+    return {
+      organization: requireString(organization, `${label}.organization`),
+      role: requireString(record.role, `${label}.role`),
+      state: requireString(record.state, `${label}.state`),
+    };
+  });
 }
 
 function parseAdAccountUsersResponse(
@@ -1174,9 +1702,9 @@ function setListParam(
   }
 }
 
-function parseAnalyticsResponse(value: unknown): LinkedInAnalyticsElement[] {
+function parseAnalyticsResponse(value: unknown): LinkedInAnalyticsPage {
   assertElementsResponse<unknown>(value, "analytics read");
-  return value.elements.map((element, index) => {
+  const rows = value.elements.map((element, index) => {
     const record = requireRecord(
       element,
       `analytics element at index ${index}`
@@ -1186,20 +1714,41 @@ function parseAnalyticsResponse(value: unknown): LinkedInAnalyticsElement[] {
       (!Array.isArray(record.pivotValues) ||
         !record.pivotValues.every((item) => typeof item === "string"))
     ) {
-      throw new Error(
-        `LinkedIn returned an invalid success response: analytics element at index ${index}.pivotValues must be a string array.`
-      );
+      throw new LinkedInAnalyticsFieldError("pivotValues", index);
     }
     if (
       record.costInLocalCurrency !== undefined &&
       typeof record.costInLocalCurrency !== "string"
     ) {
-      throw new Error(
-        `LinkedIn returned an invalid success response: analytics element at index ${index}.costInLocalCurrency must be a string.`
-      );
+      throw new LinkedInAnalyticsFieldError("costInLocalCurrency", index);
     }
-    return record as LinkedInAnalyticsElement;
+    return record;
   });
+  const paging = value.paging ?? {};
+  const start =
+    paging.start === undefined
+      ? 0
+      : requireNonNegativeInteger(paging.start, "analytics paging.start");
+  const count =
+    paging.count === undefined
+      ? rows.length
+      : requireNonNegativeInteger(paging.count, "analytics paging.count");
+  const total =
+    paging.total === undefined
+      ? rows.length
+      : requireNonNegativeInteger(paging.total, "analytics paging.total");
+  return {
+    paging: {
+      ...paging,
+      count,
+      start,
+      total,
+      ...(start + rows.length < total
+        ? { nextStart: start + rows.length }
+        : {}),
+    },
+    rows,
+  };
 }
 
 function parseTargetingFacetsResponse(
@@ -1321,6 +1870,7 @@ function parseCampaignResponse(value: unknown): LinkedInCampaign {
     ...(record.account === undefined
       ? {}
       : { account: requireString(record.account, "campaign read.account") }),
+    ...parseCampaignWriteSettings(record),
     ...(record.campaignGroup === undefined
       ? {}
       : {
@@ -1340,6 +1890,9 @@ function parseCampaignResponse(value: unknown): LinkedInCampaign {
             "campaign read.creativeSelection"
           ),
         }),
+    ...(record.format === undefined
+      ? {}
+      : { format: requireString(record.format, "campaign read.format") }),
     id: parseCampaignId(record.id),
     ...(locale === undefined ? {} : { locale }),
     name: requireString(record.name, "campaign read.name"),
@@ -1349,6 +1902,14 @@ function parseCampaignResponse(value: unknown): LinkedInCampaign {
           objectiveType: requireString(
             record.objectiveType,
             "campaign read.objectiveType"
+          ),
+        }),
+    ...(record.optimizationTargetType === undefined
+      ? {}
+      : {
+          optimizationTargetType: requireString(
+            record.optimizationTargetType,
+            "campaign read.optimizationTargetType"
           ),
         }),
     ...(status === undefined
@@ -1363,6 +1924,82 @@ function parseCampaignResponse(value: unknown): LinkedInCampaign {
       ? {}
       : { type: requireString(record.type, "campaign read.type") }),
     ...(unitCost === undefined ? {} : { unitCost }),
+  };
+}
+
+/**
+ * The dark post an inline image creative sends, built once so a caller can
+ * compare its readback with exactly what went out.
+ */
+export function linkedInInlineImagePost(
+  input: CreateLinkedInInlineImageCreativeInput,
+  adAccountUrn: string
+): Record<string, unknown> {
+  return {
+    adContext: { dscAdAccount: adAccountUrn, dscStatus: "ACTIVE" },
+    author: requireOrganizationEntityUrn(input.organizationUrn),
+    commentary: escapeLinkedInLittleText(input.commentary),
+    content: { media: { id: input.imageUrn, title: input.headline } },
+    contentCallToActionLabel: input.callToAction,
+    contentLandingPage: input.landingPageUrl,
+    isReshareDisabledByAuthor: false,
+    lifecycleState: "PUBLISHED",
+    visibility: "PUBLIC",
+  };
+}
+
+/** The campaign settings a write sends that LinkedIn reads back as-is. */
+function parseCampaignWriteSettings(
+  record: Record<string, unknown>
+): Pick<
+  LinkedInCampaign,
+  | "associatedEntity"
+  | "audienceExpansionEnabled"
+  | "offsiteDeliveryEnabled"
+  | "politicalIntent"
+  | "targetingCriteria"
+> {
+  return {
+    ...(record.associatedEntity === undefined
+      ? {}
+      : {
+          associatedEntity: requireString(
+            record.associatedEntity,
+            "campaign read.associatedEntity"
+          ),
+        }),
+    ...(record.audienceExpansionEnabled === undefined
+      ? {}
+      : {
+          audienceExpansionEnabled: requireBoolean(
+            record.audienceExpansionEnabled,
+            "campaign read.audienceExpansionEnabled"
+          ),
+        }),
+    ...(record.offsiteDeliveryEnabled === undefined
+      ? {}
+      : {
+          offsiteDeliveryEnabled: requireBoolean(
+            record.offsiteDeliveryEnabled,
+            "campaign read.offsiteDeliveryEnabled"
+          ),
+        }),
+    ...(record.politicalIntent === undefined
+      ? {}
+      : {
+          politicalIntent: requireString(
+            record.politicalIntent,
+            "campaign read.politicalIntent"
+          ),
+        }),
+    ...(record.targetingCriteria === undefined
+      ? {}
+      : {
+          targetingCriteria: requireRecord(
+            record.targetingCriteria,
+            "campaign read.targetingCriteria"
+          ),
+        }),
   };
 }
 
@@ -1533,6 +2170,10 @@ function parseCampaignGroupResponse(value: unknown): LinkedInCampaignGroup {
     "campaign group read.totalBudget",
     true
   );
+  const dailyBudget = parseCampaignGroupDailyBudget(record.dailyBudget);
+  const budgetOptimization = parseCampaignGroupBudgetOptimization(
+    record.budgetOptimization
+  );
   return {
     account: requireString(record.account, "campaign group read.account"),
     id: parseCampaignGroupId(record.id),
@@ -1546,12 +2187,71 @@ function parseCampaignGroupResponse(value: unknown): LinkedInCampaignGroup {
             "campaign group read.backfilled"
           ),
         }),
+    ...(budgetOptimization === undefined ? {} : { budgetOptimization }),
+    ...(dailyBudget === undefined ? {} : { dailyBudget }),
     ...(runSchedule === undefined ? {} : { runSchedule }),
     ...(servingStatuses === undefined ? {} : { servingStatuses }),
     ...(record.test === undefined
       ? {}
       : { test: requireBoolean(record.test, "campaign group read.test") }),
     ...(totalBudget === undefined ? {} : { totalBudget }),
+  };
+}
+
+const DECIMAL_AMOUNT_PATTERN = /^\d+(?:\.\d+)?$/u;
+
+/**
+ * The campaign group's shared daily budget. The pinned Campaign Group schema
+ * types `dailyBudget` itself as BigDecimal, unlike the campaign's
+ * `dailyBudget.amount` and `dailyBudget.currencyCode`, so a scalar decimal
+ * (string or number) decodes to `{ amount }`. The money-object form is still
+ * accepted because no live sample rules it out.
+ * A currency is kept only when LinkedIn sends one. Code Mode reads validate
+ * the decoded amount and currency again before echoing them.
+ * API: https://learn.microsoft.com/en-us/linkedin/marketing/integrations/ads/account-structure/create-and-manage-campaign-groups?view=li-lms-2026-08#schema
+ */
+export function parseCampaignGroupDailyBudget(
+  value: unknown
+): LinkedInCampaignGroup["dailyBudget"] {
+  if (value === undefined || value === null) {
+    return undefined;
+  }
+  const field = "campaign group read.dailyBudget";
+  if (typeof value === "object") {
+    return parseCampaignMoney(value, field, false);
+  }
+  const amount =
+    typeof value === "number" && Number.isFinite(value) && value >= 0
+      ? String(value)
+      : value;
+  if (typeof amount !== "string" || !DECIMAL_AMOUNT_PATTERN.test(amount)) {
+    throw new Error(
+      `LinkedIn returned an invalid success response: ${field} must be a decimal amount or a money object.`
+    );
+  }
+  return { amount };
+}
+
+// API: https://learn.microsoft.com/en-us/linkedin/marketing/integrations/ads/account-structure/create-and-manage-campaign-groups?view=li-lms-2026-08#schema
+function parseCampaignGroupBudgetOptimization(
+  value: unknown
+): LinkedInCampaignGroupBudgetOptimization | undefined {
+  if (value === undefined || value === null) {
+    return undefined;
+  }
+  const record = requireRecord(value, "campaign group read.budgetOptimization");
+  const optional = (key: "bidStrategy" | "budgetOptimizationStrategy") =>
+    record[key] === undefined || record[key] === null
+      ? {}
+      : {
+          [key]: requireString(
+            record[key],
+            `campaign group read.budgetOptimization.${key}`
+          ),
+        };
+  return {
+    ...optional("bidStrategy"),
+    ...optional("budgetOptimizationStrategy"),
   };
 }
 
@@ -2009,6 +2709,18 @@ function requireOrganizationUrn(value: string | undefined): string {
   return value.trim();
 }
 
+const ORGANIZATION_URN_PATTERN = /^urn:li:organization:\d+$/u;
+
+function requireOrganizationEntityUrn(value: string): string {
+  const urn = value.trim();
+  if (!ORGANIZATION_URN_PATTERN.test(urn)) {
+    throw new Error(
+      "LinkedIn organization URN must look like urn:li:organization:<id>."
+    );
+  }
+  return urn;
+}
+
 function requireNumericResourceId(value: string, field: string): string {
   const id = numericId(value.trim());
   if (!/^\d+$/u.test(id)) {
@@ -2099,14 +2811,68 @@ function normalizeCampaignGroup(campaignGroup: string): string {
     : `urn:li:sponsoredCampaignGroup:${value}`;
 }
 
-function normalizeLeadGenForm(form: string): string {
-  return form.startsWith("urn:li:") ? form : `urn:li:leadGenForm:${form}`;
-}
-
 function normalizeOrganization(organization: string): string {
   return organization.startsWith("urn:li:")
     ? organization
     : `urn:li:organization:${organization}`;
+}
+
+function formatLeadFormResponseOwner(
+  owner: NonNullable<ListLeadFormResponsesInput["owner"]>
+): string {
+  if (owner.sponsoredAccount !== undefined) {
+    return `(sponsoredAccount:${normalizeSponsoredAccount(owner.sponsoredAccount)})`;
+  }
+  if (owner.organization !== undefined) {
+    return `(organization:${normalizeOrganization(owner.organization)})`;
+  }
+  throw new Error(
+    "LinkedIn lead response owner requires a sponsored account or organization."
+  );
+}
+
+function formatSubmittedAtTimeRange(
+  range: ListLeadFormResponsesInput["submittedAtTimeRange"]
+): string | undefined {
+  if (range === undefined) {
+    return undefined;
+  }
+  const entries = [
+    range.start === undefined ? undefined : `start:${range.start}`,
+    range.end === undefined ? undefined : `end:${range.end}`,
+  ].filter((entry): entry is string => entry !== undefined);
+  if (entries.length === 0) {
+    throw new Error(
+      "LinkedIn lead response submittedAtTimeRange requires start or end."
+    );
+  }
+  for (const value of [range.start, range.end]) {
+    if (value !== undefined && (!Number.isSafeInteger(value) || value < 0)) {
+      throw new Error(
+        "LinkedIn lead response submittedAtTimeRange values must be non-negative epoch milliseconds."
+      );
+    }
+  }
+  if (
+    range.start !== undefined &&
+    range.end !== undefined &&
+    range.start > range.end
+  ) {
+    throw new Error(
+      "LinkedIn lead response submittedAtTimeRange start must not exceed end."
+    );
+  }
+  return `(${entries.join(",")})`;
+}
+
+function requireVersionedLeadGenFormUrn(value: string): string {
+  const urn = value.trim();
+  if (!/^urn:li:versionedLeadGenForm:\(.+\)$/u.test(urn) || /\s/u.test(urn)) {
+    throw new Error(
+      "LinkedIn versionedLeadGenFormUrn must be a versioned Lead Gen Form URN."
+    );
+  }
+  return urn;
 }
 
 function normalizeShare(share: string): string {
@@ -2248,6 +3014,106 @@ function normalizeSponsoredAccount(account: string): string {
     : `urn:li:sponsoredAccount:${account}`;
 }
 
+function toUploadBytes(
+  value: ArrayBuffer | ArrayBufferView
+): Uint8Array<ArrayBuffer> {
+  if (ArrayBuffer.isView(value)) {
+    const bytes = new Uint8Array(value.byteLength);
+    bytes.set(new Uint8Array(value.buffer, value.byteOffset, value.byteLength));
+    return bytes;
+  }
+  return new Uint8Array(value);
+}
+
+async function sha256Hex(value: Uint8Array<ArrayBuffer>): Promise<string> {
+  const digest = await crypto.subtle.digest("SHA-256", value);
+  return [...new Uint8Array(digest)]
+    .map((byte) => byte.toString(16).padStart(2, "0"))
+    .join("");
+}
+
+const TARGETING_FACET_PREFIX = "urn:li:adTargetingFacet:";
+
+function facetUrn(facet: string): string {
+  return facet.startsWith(TARGETING_FACET_PREFIX)
+    ? facet
+    : `${TARGETING_FACET_PREFIX}${facet}`;
+}
+
+/**
+ * Converts the legacy facet map to the versioned `targetingCriteria` shape
+ * LinkedIn's campaign API takes; a versioned value passes through. Each legacy
+ * facet becomes one `include.and` clause, and excluded facets merge into one
+ * `exclude.or`.
+ */
+export function toCampaignTargetingCriteria(
+  criteria: LinkedInCampaignTargetingCriteria | LinkedInTargetingCriteria
+): LinkedInCampaignTargetingCriteria {
+  if ("include" in criteria) {
+    return criteria;
+  }
+  const clauses: { or: Record<string, string[]> }[] = [];
+  for (const [facet, values] of Object.entries(
+    criteria.includedTargetingFacets ?? {}
+  )) {
+    if (values.length > 0) {
+      clauses.push({ or: { [facetUrn(facet)]: [...values] } });
+    }
+  }
+  const excluded: [string, string[]][] = [];
+  for (const [facet, values] of Object.entries(
+    criteria.excludedTargetingFacets ?? {}
+  )) {
+    if (values.length > 0) {
+      excluded.push([facetUrn(facet), [...values]]);
+    }
+  }
+  return {
+    ...(excluded.length > 0
+      ? { exclude: { or: Object.fromEntries(excluded) } }
+      : {}),
+    include: { and: clauses },
+  };
+}
+
+/**
+ * The `start` of the next page a Rest.li collection names in `paging.links`.
+ * LinkedIn may return fewer elements than `count` while more remain, so the
+ * link, not the page length, says whether another page exists.
+ */
+function nextPageStart(paging: LinkedInPaging | undefined): number | undefined {
+  for (const link of paging?.links ?? []) {
+    if (!link || typeof link !== "object") {
+      continue;
+    }
+    const { href, rel } = link as { href?: unknown; rel?: unknown };
+    if (rel !== "next" || typeof href !== "string") {
+      continue;
+    }
+    const start = Number(
+      new URL(href, "https://api.linkedin.com").searchParams.get("start")
+    );
+    if (Number.isSafeInteger(start) && start >= 0) {
+      return start;
+    }
+  }
+  return undefined;
+}
+
 function numericId(urnOrId: string): string {
   return urnOrId.split(":").pop() ?? urnOrId;
+}
+
+/** Characters LinkedIn's "little text" format reserves in post commentary. */
+const LITTLE_TEXT_RESERVED = /[\\|{}@[\]()<>#*_~]/gu;
+
+/**
+ * Escapes plain text for a post's `commentary`, which LinkedIn reads as
+ * "little text": an unescaped reserved character can drop the text after it.
+ */
+export function escapeLinkedInLittleText(value: string): string {
+  return value.replaceAll(
+    LITTLE_TEXT_RESERVED,
+    (character) => `\\${character}`
+  );
 }

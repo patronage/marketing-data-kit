@@ -5,8 +5,10 @@ import path from "node:path";
 import {
   applyLinkedInOptimizationActions,
   buildBoostPostPlan,
+  checkLinkedInWriteReadiness,
   buildLinkedInBriefDeploymentPlan,
   buildLinkedInOptimizationActions,
+  buildLinkedInWebsiteVisitPlan,
   createLinkedInAdsClient,
   detectLinkedInCreativeFatigue,
   recommendLinkedInCreativeAllocation,
@@ -19,20 +21,29 @@ import type {
   LinkedInCampaignStatus,
   LinkedInLeadForm,
   LinkedInLeadFormResponse,
+  LinkedInWebsiteVisitCampaignSpec,
   UpdateLinkedInCampaignInput,
 } from "@patronage/linkedin-ads";
 import {
   deployLinkedInBoostResumable,
   deployLinkedInBriefResumable,
+  addLinkedInWebsiteVisitAdsResumable,
+  buildLinkedInWebsiteVisitAddAdsPlan,
+  deployLinkedInWebsiteVisitResumable,
 } from "@patronage/linkedin-ads/deployment";
-import type { LinkedInDeploymentReceipt } from "@patronage/linkedin-ads/deployment";
+import type {
+  LinkedInDeploymentReceipt,
+  LinkedInWebsiteVisitAddAdsSpec,
+} from "@patronage/linkedin-ads/deployment";
 import { Command } from "commander";
 import { z } from "zod";
 
 import { mintLinkedInAccessToken } from "./linkedin-oauth.js";
+import type { LinkedInOAuthCapability } from "./linkedin-oauth.js";
 import { loadLocalDotenv } from "./local-env.js";
 import { runCliMutationHarness } from "./mutation-harness.js";
 import { renderSpreadsheetCsv } from "./spreadsheet-csv.js";
+import { writeWriteReadiness } from "./write-readiness-output.js";
 
 const cliSourceDirectory = import.meta.dirname;
 const defaultRunLogDir = "run-logs/linkedin-ads";
@@ -41,6 +52,35 @@ const linkedInCampaignInputSchema = z
   .object({
     campaignGroup: z.string().trim().min(1),
     name: z.string().trim().min(1),
+  })
+  .loose();
+
+// The package validates every field when it builds the plan; this checks only
+// that the file has the spec's shape.
+const linkedInWebsiteVisitSpecSchema = z
+  .object({
+    ads: z.array(z.object({ id: z.string(), image: z.string() }).loose()),
+    campaignGroupName: z.string(),
+    campaignName: z.string(),
+    currencyCode: z.string().optional(),
+    dailyBudget: z.number(),
+    maxCpc: z.number().optional(),
+    maxCpm: z.number().optional(),
+    objectiveType: z.string().optional(),
+    organizationUrn: z.string(),
+    politicalIntent: z.string(),
+    targetingCriteria: z
+      .object({ include: z.object({ and: z.array(z.unknown()) }) })
+      .loose(),
+  })
+  .loose();
+
+// The package validates every field when it builds the plan.
+const linkedInWebsiteVisitAddAdsSpecSchema = z
+  .object({
+    ads: z.array(z.object({ id: z.string(), image: z.string() }).loose()),
+    campaignId: z.string(),
+    organizationUrn: z.string(),
   })
   .loose();
 
@@ -122,11 +162,26 @@ export function createLinkedInCommand(): Command {
     .command("deploy")
     .description("Create a campaign from JSON or deploy a campaign brief")
     .option("--input <path>", "Path to campaign JSON")
+    .option(
+      "--website-visit <path>",
+      "Path to a single-image campaign spec JSON (objectiveType, currencyCode, locale, and a maxCpc or maxCpm bid)"
+    )
+    .option(
+      "--website-visit-ads <path>",
+      "Path to a spec of ads to add, as DRAFT creatives, to any DRAFT or PAUSED single-image campaign in the ad account"
+    )
+    .option(
+      "--max-daily-budget <amount>",
+      "Refuse a website-visit plan whose daily budget is above this, in the spec's currency"
+    )
     .option("--brief <path>", "Path to campaign-intel HTML brief")
     .option("--campaign-group <urn>", "Campaign group for brief deployment")
     .option("--privacy-policy-url <url>", "Lead form privacy policy URL")
     .option("--max-creatives <number>", "Maximum brief creatives", "10")
-    .option("--status <status>", "DRAFT, PAUSED, or ACTIVE", "PAUSED")
+    .option(
+      "--status <status>",
+      "DRAFT or PAUSED for --website-visit (default DRAFT); DRAFT, PAUSED, or ACTIVE for --brief (default PAUSED)"
+    )
     .option("--ad-account-id <id>", "LinkedIn ad account ID")
     .option("--access-token <token>", "LinkedIn access token")
     .option("--execute", "Apply changes live", false)
@@ -174,6 +229,7 @@ export function createLinkedInCommand(): Command {
   ads.addCommand(createLeadsCommand());
   ads.addCommand(createOptimizationCommand());
   ads.addCommand(createTokenCommand());
+  ads.addCommand(createLinkedInWriteCheckCommand());
 
   linkedin.addCommand(ads);
   return linkedin;
@@ -209,9 +265,11 @@ function createLeadsCommand(): Command {
   leads.addCommand(forms);
   leads
     .command("download")
-    .description("Download Lead Gen form responses")
-    .option("--form-id <id>", "Lead Gen form URN/ID")
-    .option("--form <name>", "Lead Gen form name")
+    .description("Download Lead Sync responses for the ad account")
+    .option(
+      "--versioned-form-urn <urn>",
+      "Optional versioned Lead Gen form URN filter"
+    )
     .option("--since <date>", "Only leads submitted after YYYY-MM-DD")
     .option("--until <date>", "Only leads submitted before YYYY-MM-DD")
     .option("--ad-account-id <id>", "LinkedIn ad account ID")
@@ -223,33 +281,29 @@ function createLeadsCommand(): Command {
     .action(
       async (
         options: LinkedInOptions & {
-          form?: string;
-          formId?: string;
           limit?: string;
           output?: string;
           since?: string;
           stdout?: boolean;
           until?: string;
+          versionedFormUrn?: string;
         }
       ) => {
         const client = createLocalLinkedInAdsClient(options);
-        const formId =
-          options.formId ??
-          (options.form
-            ? await findLeadFormId(client, options.form)
-            : undefined);
-        if (!formId) {
-          throw new Error("Pass --form-id <id> or --form <name>.");
-        }
         const result = await downloadAllLeadFormResponses(client, {
-          formId,
           limit: parseOptionalPositiveInteger(options.limit, "--limit"),
-          submittedAfter: options.since
-            ? parseCalendarDate(options.since).getTime()
-            : undefined,
-          submittedBefore: options.until
-            ? parseCalendarDate(options.until).getTime()
-            : undefined,
+          submittedAtTimeRange:
+            options.since || options.until
+              ? {
+                  ...(options.since
+                    ? { start: parseCalendarDate(options.since).getTime() }
+                    : {}),
+                  ...(options.until
+                    ? { end: parseCalendarDate(options.until).getTime() }
+                    : {}),
+                }
+              : undefined,
+          versionedLeadGenFormUrn: options.versionedFormUrn,
         });
         const content =
           options.format === "json"
@@ -354,7 +408,7 @@ function createOptimizationCommand(): Command {
                 "Pass --campaign-id <id> or --campaign-name <name>."
               );
             }
-            const [metrics, creativePage] = await Promise.all([
+            const [analyticsPage, creativePage] = await Promise.all([
               client.getAnalytics({
                 creatives: undefined,
                 campaigns: [campaignId],
@@ -376,7 +430,7 @@ function createOptimizationCommand(): Command {
                   "--min-allocation"
                 ),
               },
-              metrics,
+              metrics: analyticsPage.rows,
             });
             const actions = buildLinkedInOptimizationActions(recommendation);
             return {
@@ -420,7 +474,7 @@ function createOptimizationCommand(): Command {
       if (!campaignId) {
         throw new Error("Pass --campaign-id <id> or --campaign-name <name>.");
       }
-      const metrics = await client.getAnalytics({
+      const analyticsPage = await client.getAnalytics({
         campaigns: [campaignId],
         pivot: "CAMPAIGN",
         since,
@@ -428,7 +482,10 @@ function createOptimizationCommand(): Command {
         timeGranularity: "DAILY",
       });
       writeOutput(
-        renderOutput(detectLinkedInCreativeFatigue(metrics), options.format)
+        renderOutput(
+          detectLinkedInCreativeFatigue(analyticsPage.rows),
+          options.format
+        )
       );
     });
   optimization
@@ -444,6 +501,29 @@ function createOptimizationCommand(): Command {
       runCampaignPause(options)
     );
   return optimization;
+}
+
+function createLinkedInWriteCheckCommand(): Command {
+  return new Command("write-check")
+    .description(
+      "Prove the member, the developer app, and the Page may write to this ad account (one no-op campaign group rename; creates nothing)"
+    )
+    .option("--ad-account-id <id>", "LinkedIn ad account ID")
+    .option("--access-token <token>", "LinkedIn access token")
+    .option(
+      "--organization-urn <urn>",
+      "LinkedIn Page the ads run as; defaults to the ad account's own"
+    )
+    .option("--format <format>", "json or table", "table")
+    .action(async (options: LinkedInOptions & { organizationUrn?: string }) => {
+      const report = await checkLinkedInWriteReadiness({
+        client: createLocalLinkedInAdsClient(options),
+        ...(options.organizationUrn
+          ? { organizationUrn: options.organizationUrn }
+          : {}),
+      });
+      writeWriteReadiness("LinkedIn Ads", report, options.format);
+    });
 }
 
 function createTokenCommand(): Command {
@@ -471,13 +551,18 @@ function createTokenCommand(): Command {
     .option("--no-open-browser", "Print authorization URL without opening it")
     .option(
       "--scope <scopes>",
-      "Comma-separated OAuth scopes; defaults to the full set, which requires the Advertising and Community Management products"
+      "Exact comma-separated OAuth scopes; defaults to Advertising only"
+    )
+    .option(
+      "--capability <capabilities>",
+      "Comma-separated OAuth presets: advertising, lead-sync, conversions"
     )
     .option("--format <format>", "json or table", "table")
     .action(
       async (options: {
         clientId?: string;
         clientSecret?: string;
+        capability?: string;
         format?: string;
         openBrowser?: boolean;
         scope?: string;
@@ -485,6 +570,13 @@ function createTokenCommand(): Command {
       }) => {
         loadLocalDotenv([process.cwd(), cliSourceDirectory]);
         const tokens = await mintLinkedInAccessToken({
+          ...(options.capability === undefined
+            ? {}
+            : {
+                capabilities: parseLinkedInOAuthCapabilities(
+                  options.capability
+                ),
+              }),
           clientId: resolveRequiredEnv(options.clientId, "LINKEDIN_CLIENT_ID"),
           clientSecret: resolveRequiredEnv(
             options.clientSecret,
@@ -560,22 +652,23 @@ async function runPerformance(options: PerformanceOptions): Promise<void> {
     ? await client.listCampaigns({ statuses: ["ACTIVE", "PAUSED"] })
     : undefined;
   const campaignIds = campaignPage?.campaigns.map((campaign) => campaign.id);
-  const rows = await client.getAnalytics({
+  const analyticsPage = await client.getAnalytics({
     campaigns: campaignIds ?? (campaignId ? [campaignId] : undefined),
     creatives: options.creativeId ? [options.creativeId] : undefined,
     pivot: parsePivot(options.pivot),
     since,
     until,
   });
-  const metrics = summarizeLinkedInAnalytics(rows);
+  const metrics = summarizeLinkedInAnalytics(analyticsPage.rows);
   const result = {
     campaigns: campaignPage?.campaigns,
     comparison: options.vsTargets ? compareLinkedInTargets(metrics) : undefined,
     fatigue: options.checkFatigue
-      ? detectLinkedInCreativeFatigue(rows)
+      ? detectLinkedInCreativeFatigue(analyticsPage.rows)
       : undefined,
     metrics,
-    rows,
+    pagination: analyticsPage.paging,
+    rows: analyticsPage.rows,
   };
   writeOutput(renderOutput(result, options.format));
 }
@@ -601,7 +694,7 @@ async function findCampaignId(
 }
 
 function summarizeLinkedInAnalytics(
-  rows: Awaited<ReturnType<LinkedInAdsClient["getAnalytics"]>>
+  rows: Awaited<ReturnType<LinkedInAdsClient["getAnalytics"]>>["rows"]
 ) {
   const metrics = {
     clicks: 0,
@@ -668,14 +761,44 @@ async function runCampaignDeploy(
     maxCreatives?: string;
     privacyPolicyUrl?: string;
     status?: string;
+    maxDailyBudget?: string;
+    websiteVisit?: string;
+    websiteVisitAds?: string;
   }
 ): Promise<void> {
+  if (options.websiteVisitAds) {
+    const conflicting = [
+      options.websiteVisit === undefined ? [] : ["--website-visit"],
+      options.brief === undefined ? [] : ["--brief"],
+      options.input === undefined ? [] : ["--input"],
+      options.maxDailyBudget === undefined ? [] : ["--max-daily-budget"],
+    ].flat();
+    if (conflicting.length > 0) {
+      throw new Error(
+        `--website-visit-ads cannot be combined with ${conflicting.join(", ")}: it adds ads to an existing campaign and sets no budget.`
+      );
+    }
+    await runWebsiteVisitAddAds({
+      ...options,
+      websiteVisitAds: options.websiteVisitAds,
+    });
+    return;
+  }
+  if (options.websiteVisit) {
+    await runWebsiteVisitDeploy({
+      ...options,
+      websiteVisit: options.websiteVisit,
+    });
+    return;
+  }
   if (options.brief) {
     await runBriefDeploy({ ...options, brief: options.brief });
     return;
   }
   if (!options.input) {
-    throw new Error("Pass --input <json> or --brief <html>.");
+    throw new Error(
+      "Pass --input <json>, --website-visit <json>, or --brief <html>."
+    );
   }
   const input = readInputFile(options.input, linkedInCampaignInputSchema);
   await runSimpleMutation(options, {
@@ -685,6 +808,219 @@ async function runCampaignDeploy(
     operation: { createCampaign: input },
     run: (client) => client.createCampaign(input),
   });
+}
+
+async function runWebsiteVisitDeploy(
+  options: MutationOptions & {
+    maxDailyBudget?: string;
+    status?: string;
+    websiteVisit: string;
+  }
+): Promise<void> {
+  loadLocalDotenv([process.cwd(), cliSourceDirectory]);
+  const spec = readInputFile(
+    options.websiteVisit,
+    linkedInWebsiteVisitSpecSchema
+  ) as unknown as LinkedInWebsiteVisitCampaignSpec;
+  const specDirectory = path.dirname(options.websiteVisit);
+  const status = options.status ?? spec.status ?? "DRAFT";
+  if (status !== "DRAFT" && status !== "PAUSED") {
+    throw new Error(
+      "--status must be DRAFT or PAUSED with --website-visit; activation is a separate step."
+    );
+  }
+  const maxDailyBudget =
+    options.maxDailyBudget === undefined
+      ? undefined
+      : Number(options.maxDailyBudget);
+  if (maxDailyBudget !== undefined && !(maxDailyBudget > 0)) {
+    throw new Error("--max-daily-budget must be a positive number.");
+  }
+  const plan = buildLinkedInWebsiteVisitPlan(
+    {
+      ...spec,
+      ads: spec.ads.map((ad) => ({
+        ...ad,
+        image: path.resolve(specDirectory, ad.image),
+      })),
+      status,
+    },
+    maxDailyBudget === undefined ? {} : { maxDailyBudget }
+  );
+  const validatedAssets = options.execute
+    ? preflightImages(plan.ads)
+    : undefined;
+  const command = "linkedin ads campaigns deploy --website-visit";
+  const resumeKey = linkedInResumeKey(command, {
+    account: linkedInResumeAccount(options),
+    assets: plan.ads.map(({ image }) => ({
+      image,
+      sha256: validatedAssets?.get(image)?.sha256 ?? fileHash(image),
+    })),
+    plan,
+  });
+  const resumeReceipt = readLatestLinkedInReceipt(
+    options.runLogDir ?? defaultRunLogDir,
+    command,
+    resumeKey
+  );
+  const operationId = resumeReceipt?.operationId ?? `cli-${randomUUID()}`;
+  await runCliMutationHarness({
+    command,
+    createClient: () => createLocalLinkedInAdsClient(options),
+    execute: options.execute,
+    format: options.format,
+    input: spec,
+    inputFile: options.websiteVisit,
+    localPlan: plan,
+    logOperations: (result) => [asRecord(result).plan ?? plan],
+    logResult: (result) =>
+      flattenLinkedInLog(result, resumeKey, recordedAccount(options)),
+    operations: [plan],
+    output: writeOutput,
+    presentation: linkedInHarnessPresentation,
+    provider: "linkedin-ads",
+    run: (client) =>
+      deployLinkedInWebsiteVisitResumable({
+        client,
+        options: {
+          operationId,
+          ...(resumeReceipt ? { resumeReceipt } : {}),
+        },
+        plan,
+        resolveImage: (imagePath) =>
+          preflightedImage(validatedAssets, imagePath),
+      }),
+    runLogDir: options.runLogDir ?? defaultRunLogDir,
+    validation: "local",
+  });
+}
+
+/**
+ * Adds DRAFT creatives to any DRAFT or PAUSED single-image campaign in the ad
+ * account, whoever created it. The package reads the campaign live before
+ * any write and refuses one it cannot safely add to.
+ */
+async function runWebsiteVisitAddAds(
+  options: MutationOptions & {
+    status?: string;
+    websiteVisitAds: string;
+  }
+): Promise<void> {
+  loadLocalDotenv([process.cwd(), cliSourceDirectory]);
+  if (options.status !== undefined && options.status !== "DRAFT") {
+    throw new Error(
+      "--website-visit-ads adds DRAFT creatives only; activation is a separate step."
+    );
+  }
+  const spec = readInputFile(
+    options.websiteVisitAds,
+    linkedInWebsiteVisitAddAdsSpecSchema
+  ) as unknown as LinkedInWebsiteVisitAddAdsSpec;
+  const specDirectory = path.dirname(options.websiteVisitAds);
+  const runLogDir = options.runLogDir ?? defaultRunLogDir;
+  const adAccountId = linkedInResumeAccount(options);
+  if (adAccountId === "unspecified") {
+    throw new Error(
+      "--website-visit-ads needs the ad account: pass --ad-account-id or set LINKEDIN_AD_ACCOUNT_ID."
+    );
+  }
+  const plan = buildLinkedInWebsiteVisitAddAdsPlan(
+    {
+      ...spec,
+      ads: spec.ads.map((ad) => ({
+        ...ad,
+        image: path.resolve(specDirectory, ad.image),
+      })),
+    },
+    { adAccountId }
+  );
+  const validatedAssets = options.execute
+    ? preflightImages(plan.ads)
+    : undefined;
+  const command = "linkedin ads campaigns deploy --website-visit-ads";
+  const resumeKey = linkedInResumeKey(command, {
+    account: linkedInResumeAccount(options),
+    assets: plan.ads.map(({ image }) => ({
+      image,
+      sha256: validatedAssets?.get(image)?.sha256 ?? fileHash(image),
+    })),
+    plan,
+  });
+  const resumeReceipt = readLatestLinkedInReceipt(
+    runLogDir,
+    command,
+    resumeKey
+  );
+  const operationId = resumeReceipt?.operationId ?? `cli-${randomUUID()}`;
+  await runCliMutationHarness({
+    command,
+    createClient: () => createLocalLinkedInAdsClient(options),
+    execute: options.execute,
+    format: options.format,
+    input: spec,
+    inputFile: options.websiteVisitAds,
+    localPlan: plan,
+    logOperations: (result) => [asRecord(result).plan ?? plan],
+    logResult: (result) => flattenLinkedInLog(result, resumeKey, adAccountId),
+    operations: [plan],
+    output: writeOutput,
+    presentation: linkedInHarnessPresentation,
+    provider: "linkedin-ads",
+    run: (client) =>
+      addLinkedInWebsiteVisitAdsResumable({
+        client,
+        options: {
+          operationId,
+          ...(resumeReceipt ? { resumeReceipt } : {}),
+        },
+        plan,
+        resolveImage: (imagePath) =>
+          preflightedImage(validatedAssets, imagePath),
+      }),
+    runLogDir,
+    validation: "local",
+  });
+}
+
+/** Reads every image once, before any provider call, and hashes it. */
+function preflightImages(ads: { image: string }[]): Map<
+  string,
+  {
+    bytes: Buffer;
+    contentType: ReturnType<typeof imageContentType>;
+    sha256: string;
+  }
+> {
+  return new Map(
+    ads.map(({ image }) => {
+      const bytes = readFileSync(image);
+      return [
+        image,
+        {
+          bytes,
+          contentType: imageContentType(image),
+          sha256: createHash("sha256").update(bytes).digest("hex"),
+        },
+      ] as const;
+    })
+  );
+}
+
+function preflightedImage(
+  assets: ReturnType<typeof preflightImages> | undefined,
+  imagePath: string
+): Promise<{
+  bytes: Buffer;
+  contentType: ReturnType<typeof imageContentType>;
+}> {
+  const asset = assets?.get(imagePath);
+  if (!asset) {
+    throw new Error(
+      `LinkedIn website-visit image was not preflighted: ${imagePath}`
+    );
+  }
+  return Promise.resolve(asset);
 }
 
 async function runBriefDeploy(
@@ -966,6 +1302,12 @@ function linkedInResumeKey(command: string, input: unknown): string {
     .digest("hex");
 }
 
+/** The ad account a run used, when one was given, for its run log. */
+function recordedAccount(options: LinkedInOptions): string | undefined {
+  const account = linkedInResumeAccount(options);
+  return account === "unspecified" ? undefined : account;
+}
+
 function linkedInResumeAccount(options: LinkedInOptions): string {
   return (
     options.adAccountId?.trim() ||
@@ -1006,7 +1348,9 @@ function readLatestLinkedInReceipt(
         continue;
       }
       const result = asRecord(log.result);
-      if (result.resumeKey !== resumeKey) {
+      // A dry run logs the same key with no receipt; it must not hide the
+      // receipt of the execute it precedes.
+      if (result.resumeKey !== resumeKey || result.receipt === undefined) {
         continue;
       }
       const receipt = result.receipt as LinkedInDeploymentReceipt | undefined;
@@ -1029,9 +1373,16 @@ function flattenLinkedInLog(
     lifecycle: string;
     result: unknown;
   },
-  resumeKey: string
+  resumeKey: string,
+  /** The ad account the run wrote to, for a later step that must match it. */
+  adAccountId?: string
 ): unknown {
-  return { lifecycle: input.lifecycle, resumeKey, ...asRecord(input.result) };
+  return {
+    lifecycle: input.lifecycle,
+    resumeKey,
+    ...(adAccountId === undefined ? {} : { adAccountId }),
+    ...asRecord(input.result),
+  };
 }
 
 function flattenLinkedInSimpleLog(input: {
@@ -1119,10 +1470,9 @@ function parseCalendarDate(value: string): Date {
 async function downloadAllLeadFormResponses(
   client: LinkedInAdsClient,
   input: {
-    formId: string;
     limit?: number;
-    submittedAfter?: number;
-    submittedBefore?: number;
+    submittedAtTimeRange?: { end?: number; start?: number };
+    versionedLeadGenFormUrn?: string;
   }
 ) {
   const limit = input.limit ?? 1000;
@@ -1147,14 +1497,6 @@ async function downloadAllLeadFormResponses(
   } while (leads.length < total && leads.length < limit && start > 0);
 
   return { leads: leads.slice(0, limit), total };
-}
-
-async function findLeadFormId(
-  client: LinkedInAdsClient,
-  name: string
-): Promise<string | undefined> {
-  const { forms } = await listAllLeadForms(client);
-  return forms.find((form) => form.name === name)?.id;
 }
 
 function renderLeadsCsv(leads: LinkedInLeadFormResponse[]): string {
@@ -1228,6 +1570,31 @@ function parsePivot(value: string): LinkedInAnalyticsPivot {
     return value;
   }
   throw new Error("--pivot must be CAMPAIGN or CREATIVE.");
+}
+
+function parseLinkedInOAuthCapabilities(
+  value: string
+): LinkedInOAuthCapability[] {
+  const supported = new Set<LinkedInOAuthCapability>([
+    "advertising",
+    "lead-sync",
+    "conversions",
+  ]);
+  const capabilities = value
+    .split(",")
+    .map((capability) => capability.trim())
+    .filter((capability) => capability.length > 0);
+  if (
+    capabilities.length === 0 ||
+    capabilities.some(
+      (capability) => !supported.has(capability as LinkedInOAuthCapability)
+    )
+  ) {
+    throw new Error(
+      "--capability must contain advertising, lead-sync, or conversions."
+    );
+  }
+  return capabilities as LinkedInOAuthCapability[];
 }
 
 function readInputFile<Input>(

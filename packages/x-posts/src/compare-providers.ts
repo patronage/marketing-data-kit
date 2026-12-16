@@ -1,4 +1,5 @@
 import { listRecentPosts } from "./list-recent-posts.js";
+import { getProviderCapabilities } from "./provider-capabilities.js";
 import type {
   CompareProvidersInput,
   CompareProvidersResult,
@@ -40,6 +41,10 @@ export async function compareProviders(
   }
 
   return {
+    capabilities: {
+      "x-api": getProviderCapabilities("x-api"),
+      "xai-grok": getProviderCapabilities("xai-grok"),
+    },
     comparison: buildComparison(results),
     handle: input.handle,
     results,

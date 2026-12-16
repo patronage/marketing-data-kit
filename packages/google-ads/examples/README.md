@@ -25,4 +25,4 @@ Each of these cost a failed run; they are recorded so the next person skips them
 
 ## Read-only first
 
-`smoke:live` without `--allow-mutations` runs only the read canary (3 GAQL queries, `LIMIT 1` each). Run that first: it confirms OAuth refresh, developer token, and customer resolution cheaply, so an auth problem surfaces as a clear failure rather than a confusing canary result.
+`smoke:live` without `--allow-mutations` runs only the read canary (3 GAQL queries, `LIMIT 1` each). Run that first: it confirms OAuth refresh and customer resolution cheaply, so an auth problem surfaces as a clear failure rather than a confusing canary result.

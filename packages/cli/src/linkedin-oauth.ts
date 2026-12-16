@@ -1,16 +1,29 @@
 import { spawn } from "node:child_process";
 import { createServer } from "node:http";
 
-export const DEFAULT_LINKEDIN_SCOPES: readonly string[] = [
-  "r_ads",
-  "rw_ads",
-  "r_ads_reporting",
-  "r_lead_gen_forms",
-  "w_lead_gen_forms",
-  "r_organization_social",
-  "w_organization_social",
-  "rw_organization_admin",
-];
+const LINKEDIN_OAUTH_CAPABILITY_SCOPES = {
+  advertising: [
+    "r_ads",
+    "rw_ads",
+    "r_ads_reporting",
+    "r_organization_social",
+    "w_organization_social",
+    "rw_organization_admin",
+  ],
+  conversions: ["rw_conversions", "r_ads", "r_liteprofile"],
+  "lead-sync": [
+    "r_marketing_leadgen_automation",
+    "r_ads",
+    "r_events",
+    "r_liteprofile",
+    "r_organization_admin",
+  ],
+} as const;
+
+export type LinkedInOAuthCapability =
+  keyof typeof LINKEDIN_OAUTH_CAPABILITY_SCOPES;
+
+const DEFAULT_LINKEDIN_CAPABILITIES = ["advertising"] as const;
 
 export interface LinkedInOAuthTokens {
   access_token: string;
@@ -21,19 +34,39 @@ export interface LinkedInOAuthTokens {
 }
 
 export function buildLinkedInAuthorizationUrl(input: {
+  capabilities?: readonly LinkedInOAuthCapability[];
   clientId: string;
   redirectUri: string;
   scopes?: readonly string[];
   state: string;
 }): string {
+  if (input.scopes !== undefined && input.capabilities !== undefined) {
+    throw new Error(
+      "Pass LinkedIn OAuth scopes or capability presets, not both."
+    );
+  }
   const params = new URLSearchParams({
     client_id: input.clientId,
     redirect_uri: input.redirectUri,
     response_type: "code",
-    scope: (input.scopes ?? DEFAULT_LINKEDIN_SCOPES).join(" "),
+    scope: (
+      input.scopes ?? resolveLinkedInOAuthScopes(input.capabilities)
+    ).join(" "),
     state: input.state,
   });
   return `https://www.linkedin.com/oauth/v2/authorization?${params}`;
+}
+
+function resolveLinkedInOAuthScopes(
+  capabilities: readonly LinkedInOAuthCapability[] = DEFAULT_LINKEDIN_CAPABILITIES
+): string[] {
+  return [
+    ...new Set(
+      capabilities.flatMap(
+        (capability) => LINKEDIN_OAUTH_CAPABILITY_SCOPES[capability]
+      )
+    ),
+  ];
 }
 
 export async function exchangeLinkedInAuthorizationCode(input: {
@@ -70,6 +103,7 @@ export async function exchangeLinkedInAuthorizationCode(input: {
 }
 
 export async function mintLinkedInAccessToken(input: {
+  capabilities?: readonly LinkedInOAuthCapability[];
   clientId: string;
   clientSecret: string;
   openBrowser?: boolean;
@@ -81,6 +115,9 @@ export async function mintLinkedInAccessToken(input: {
   const redirectUri = `http://localhost:${port}/oauth/callback`;
   const state = crypto.randomUUID();
   const authorizationUrl = buildLinkedInAuthorizationUrl({
+    ...(input.capabilities === undefined
+      ? {}
+      : { capabilities: input.capabilities }),
     clientId: input.clientId,
     redirectUri,
     ...(input.scopes === undefined ? {} : { scopes: input.scopes }),

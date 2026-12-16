@@ -1,0 +1,6 @@
+{
+  "imagePin": "airbyte/source-google-search-console:2.1.9@sha256:3ee78d227a25ec01a31b9f131b1b8d80afd6e3aaf0c0c2f1b09c7973190465b3",
+  "effectiveApi": "Search Console API `webmasters/v3`, per the upstream stream documentation",
+  "deadline": "Google has not published a Search Console API `v3` sunset. Review with the image pin.",
+  "source": "https://github.com/airbytehq/airbyte/blob/master/docs/integrations/sources/google-search-console.md"
+}

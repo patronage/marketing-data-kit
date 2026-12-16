@@ -1,5 +1,6 @@
 import { readFileSync, writeFileSync } from "node:fs";
 
+import { checkGoogleAdsWriteReadiness } from "@patronage/google-ads";
 import { runComplianceChecks } from "@patronage/google-ads/compliance";
 import type { ComplianceCheckName } from "@patronage/google-ads/compliance";
 import { decodePartialFailureError } from "@patronage/google-ads/partial-failure";
@@ -30,6 +31,7 @@ import {
 } from "./google-client.js";
 import { mintGoogleRefreshToken } from "./google-oauth.js";
 import { runCliMutationHarness } from "./mutation-harness.js";
+import { writeWriteReadiness } from "./write-readiness-output.js";
 
 type CliOptions = Record<string, boolean | string | undefined>;
 
@@ -60,17 +62,20 @@ export interface AddAdGroupsCliInput {
     cpcBidMicros?: number;
     keywords: { matchType: "BROAD" | "EXACT" | "PHRASE"; text: string }[];
     name: string;
+    negativeKeywords?: { matchType: "EXACT" | "PHRASE"; text: string }[];
   }[];
   customerId: string;
   parentCampaignResourceName: string;
   status?: "ENABLED" | "PAUSED";
 }
 
-const addAdGroupsInputSchema: z.ZodType<AddAdGroupsCliInput> = z.object({
+// Strict at every level: a misspelled key, such as "negativeKeyword",
+// is an input error instead of being dropped silently.
+const addAdGroupsInputSchema: z.ZodType<AddAdGroupsCliInput> = z.strictObject({
   adGroups: z.array(
-    z.object({
+    z.strictObject({
       ads: z.array(
-        z.object({
+        z.strictObject({
           descriptions: z.array(z.string()),
           finalUrl: z.url(),
           headlines: z.array(z.string()),
@@ -80,40 +85,59 @@ const addAdGroupsInputSchema: z.ZodType<AddAdGroupsCliInput> = z.object({
       ),
       cpcBidMicros: z.number().int().positive().optional(),
       keywords: z.array(
-        z.object({
+        z.strictObject({
           matchType: z.enum(["BROAD", "EXACT", "PHRASE"]),
           text: z.string(),
         })
       ),
       name: z.string(),
+      negativeKeywords: z
+        .array(
+          z.strictObject({
+            matchType: z.enum(["EXACT", "PHRASE"]),
+            text: z.string(),
+          })
+        )
+        .optional(),
     })
   ),
   customerId: z.string(),
   parentCampaignResourceName: z.string(),
   status: z.enum(["ENABLED", "PAUSED"]).optional(),
 });
-const forecastKeywordSchema = z.object({
+// Google Ads API v24's forecast shape (#3163): no negatives, conversion
+// rate, or keyword and ad group bids. Unknown keys are refused, not dropped.
+const forecastKeywordSchema = z.strictObject({
   matchType: z.enum(["BROAD", "EXACT", "PHRASE"]).optional(),
-  maxCpcDollars: z.number().nonnegative().optional(),
   text: z.string().min(1),
 });
-const forecastInputSchema = z.object({
+const forecastInputSchema = z.strictObject({
   adGroups: z
-    .array(
-      z.object({
-        keywords: z.array(forecastKeywordSchema).min(1),
-        maxCpcDollars: z.number().nonnegative().optional(),
-        negativeKeywords: z.array(forecastKeywordSchema).optional(),
-      })
-    )
+    .array(z.strictObject({ keywords: z.array(forecastKeywordSchema).min(1) }))
     .min(1),
+  biddingStrategy: z
+    .discriminatedUnion("type", [
+      z.strictObject({
+        dailyBudgetDollars: z.number().positive().optional(),
+        maxCpcDollars: z.number().nonnegative(),
+        type: z.literal("MANUAL_CPC"),
+      }),
+      z.strictObject({
+        dailyTargetSpendDollars: z.number().positive(),
+        maxCpcCeilingDollars: z.number().nonnegative().optional(),
+        type: z.literal("MAXIMIZE_CLICKS"),
+      }),
+      z.strictObject({
+        dailyTargetSpendDollars: z.number().positive(),
+        type: z.literal("MAXIMIZE_CONVERSIONS"),
+      }),
+    ])
+    .optional(),
   campaignMaxCpcDollars: z.number().nonnegative().optional(),
-  conversionRate: z.number().min(0).max(1).optional(),
   currencyCode: z.string().optional(),
   endDate: z.string().optional(),
   language: z.string().optional(),
   location: z.string().optional(),
-  negativeKeywords: z.array(forecastKeywordSchema).optional(),
   startDate: z.string().optional(),
 });
 
@@ -255,6 +279,28 @@ export function addGoogleExtraCommands(google: Command): void {
       output(
         { requestId: result.requestId, row: result.rows[0] ?? null },
         options
+      );
+    });
+  google
+    .command("write-check")
+    .description(
+      "Prove the credentials may change this account before any work starts (validate-only; creates nothing)"
+    )
+    .requiredOption("--customer-id <id>", "Google Ads customer ID")
+    .option("--json", "JSON output", false)
+    .action(async (options) => {
+      const client = createLocalGoogleAdsClient();
+      const loginCustomerId =
+        process.env.GOOGLE_ADS_LOGIN_CUSTOMER_ID?.trim() || undefined;
+      const report = await checkGoogleAdsWriteReadiness({
+        client,
+        customerId: options.customerId,
+        ...(loginCustomerId ? { loginCustomerId } : {}),
+      });
+      writeWriteReadiness(
+        "Google Ads",
+        report,
+        options.json ? "json" : "table"
       );
     });
   google
@@ -482,7 +528,7 @@ export function buildUndoOperationsFromRunLog(prior: unknown): unknown[] {
   });
 }
 
-function dates(
+export function dates(
   options: CliOptions
 ): { days: number } | { since: string; until: string } {
   if (options.since || options.until) {
@@ -552,7 +598,7 @@ function fileLines(path?: string): string[] {
         })
     : [];
 }
-function output(value: unknown, options: CliOptions): void {
+export function output(value: unknown, options: CliOptions): void {
   const json = JSON.stringify(value, null, 2);
   const format = options.json ? "json" : (options.format ?? "table");
   let rendered = json;

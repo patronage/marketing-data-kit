@@ -939,7 +939,7 @@ describe("TikTok Ads client", () => {
     expect(init?.method).toBe("POST");
     expect(init?.body).toBeInstanceOf(FormData);
     if (!(init?.body instanceof FormData)) {
-      throw new Error(
+      throw new TypeError(
         "Expected custom audience upload to use multipart form data."
       );
     }

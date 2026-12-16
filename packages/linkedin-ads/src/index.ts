@@ -1,3 +1,8 @@
+export {
+  LinkedInActivationError,
+  type LinkedInActivationProviderError,
+  type LinkedInActivationStep,
+} from "./internal/linkedin-activation-error.js";
 export { LinkedInAdsApiError } from "./internal/linkedin-ads-api-error.js";
 export { LinkedInAllocationGuardrailError } from "./internal/linkedin-allocation-guardrail-error.js";
 export {
@@ -8,16 +13,47 @@ export {
   type LinkedInCampaignBrief,
 } from "./internal/brief-deployment.js";
 export {
+  activateLinkedInCampaign,
+  buildLinkedInWebsiteVisitPlan,
+  linkedInActivationSchedule,
+  linkedInGroupActivationRefusal,
+  listAllLinkedInCreatives,
+  LINKEDIN_MAX_CREATIVES_PER_CAMPAIGN,
+  LINKEDIN_MIN_DAILY_BUDGET_USD,
+  LINKEDIN_SINGLE_IMAGE_HEADLINE_MAX,
+  LINKEDIN_SINGLE_IMAGE_INTRO_TEXT_MAX,
+  type LinkedInActivationLimits,
+  type LinkedInActivationResult,
+  type LinkedInCampaignCurrency,
+  type LinkedInLinkAdObjective,
+  type LinkedInWebsiteVisitAd,
+  type LinkedInWebsiteVisitCampaignSpec,
+  type LinkedInWebsiteVisitPlan,
+  type LinkedInWebsiteVisitPlanAd,
+  type LinkedInWebsiteVisitPlanLimits,
+} from "./website-visit.js";
+export {
   buildBoostPostPlan,
   createLinkedInAdsClient,
+  escapeLinkedInLittleText,
   DEFAULT_LINKEDIN_MARKETING_API_VERSION,
   type CreateLinkedInAdsClientOptions,
   type GetAnalyticsInput,
   type GetAnalyticsStatisticsInput,
+  type LinkedInAnalyticsPage,
   type LinkedInAdsClient,
   type ListCampaignsInput,
   type ListCampaignGroupsInput,
 } from "./internal/linkedin-ads-client.js";
+export {
+  checkLinkedInWriteReadiness,
+  type CheckLinkedInWriteReadinessInput,
+  type LinkedInWriteReadiness,
+  type LinkedInWriteReadinessCheck,
+  type LinkedInWriteReadinessCheckName,
+  type LinkedInWriteReadinessClient,
+  type LinkedInWriteReadinessStatus,
+} from "./internal/write-readiness.js";
 export {
   LINKEDIN_ADS_READ_VERIFICATION_MATRIX,
   runLinkedInAdsReadCanary,
@@ -43,7 +79,10 @@ export type {
   CreateLinkedInCampaignInput,
   CreateLinkedInCampaignGroupInput,
   CreateLinkedInCreativeInput,
+  CreateLinkedInInlineImageCreativeInput,
   CreateLinkedInLeadFormInput,
+  LinkedInCallToActionLabel,
+  LinkedInPoliticalIntent,
   GetLinkedInAudienceCountsInput,
   GetLinkedInCampaignConversionInput,
   LinkedInCampaignStatus,
@@ -60,13 +99,17 @@ export type {
   LinkedInAudienceCountTargetingCriteria,
   LinkedInApiErrorBody,
   LinkedInCampaign,
+  LinkedInCampaignTargetingCriteria,
   LinkedInCampaignConversionAssociation,
   LinkedInCampaignGroupReadStatus,
+  LinkedInCampaignGroupCreateStatus,
   LinkedInCampaignGroupServingStatus,
+  LinkedInCampaignGroupUpdateStatus,
   LinkedInCampaignPacingStrategy,
   LinkedInCampaignReadStatus,
   LinkedInCampaignServingStatus,
   LinkedInCampaignGroup,
+  LinkedInCampaignGroupBudgetOptimization,
   LinkedInCreative,
   LinkedInCreativeIntendedStatus,
   LinkedInCreativeReviewStatus,
@@ -75,12 +118,16 @@ export type {
   LinkedInConversionAttributionType,
   LinkedInConversionType,
   LinkedInImageUploadInput,
+  LinkedInImageUploadReceipt,
   ListLinkedInCreativesInput,
   ListLinkedInTargetingEntitiesInput,
   LinkedInDate,
   LinkedInElementsResponse,
   LinkedInLeadForm,
   LinkedInLeadFormResponse,
+  LinkedInLeadFormResponseOwner,
+  LinkedInLeadType,
+  LinkedInOrganizationRole,
   LinkedInMoney,
   LinkedInOrganizationPost,
   LinkedInPaging,
@@ -93,4 +140,56 @@ export type {
   SearchLinkedInTargetingEntitiesInput,
   SearchLinkedInAdAccountsInput,
   UpdateLinkedInCampaignInput,
+  UpdateLinkedInCampaignGroupInput,
+  UpdateLinkedInCreativeInput,
 } from "./internal/types.js";
+export {
+  buildLinkedInLifecyclePlan,
+  executeLinkedInGuardedWrite,
+  isAmbiguousLinkedInWriteError,
+  isLinkedInLifecycleSnapshotMatching,
+  type LinkedInAmbiguousWrite,
+  type LinkedInAssetSnapshot,
+  type LinkedInLifecyclePlan,
+  type LinkedInLifecycleSnapshot,
+} from "./guarded-lifecycle.js";
+export {
+  backfillLinkedInLeads,
+  type LinkedInLeadBackfillOptions,
+  type LinkedInLeadBackfillResult,
+} from "./lead-backfill.js";
+export {
+  LinkedInTokenRefreshError,
+  refreshLinkedInToken,
+  type LinkedInRefreshContentType,
+  type LinkedInTokenLifecycleOptions,
+  type LinkedInTokenLifecycleResult,
+  type LinkedInTokenSet,
+} from "./lifecycle.js";
+export {
+  normalizeLinkedInReport,
+  type LinkedInNormalizedReport,
+  type LinkedInNormalizedReportRow,
+} from "./normalized-reporting.js";
+export {
+  boundLinkedInLeadBackfill,
+  buildLinkedInLeadChallengeResponse,
+  ingestLinkedInLeadNotification,
+  readLinkedInLeadChallenge,
+  validateLinkedInLeadWebhookUrl,
+  verifyLinkedInLeadSignature,
+  type LinkedInClientSecretResolver,
+  type LinkedInLeadIngestionResult,
+  type LinkedInLeadNotification,
+  type LinkedInLeadSyncStore,
+  type LinkedInLeadSyncSubscription,
+} from "./lead-sync.js";
+export {
+  dedupeLinkedInConversionEvents,
+  hashLinkedInConversionIdentifier,
+  validateLinkedInConversionEvent,
+  validateLinkedInConversionRule,
+  type LinkedInConversionEvent,
+  type LinkedInConversionOperations,
+  type LinkedInConversionRuleInput,
+} from "./conversion-events.js";

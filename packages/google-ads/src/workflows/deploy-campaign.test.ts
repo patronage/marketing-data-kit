@@ -142,6 +142,114 @@ describe("deploy campaign workflow", () => {
     ]);
   });
 
+  it("tags every link by default with campaign and ad group final URL suffixes", () => {
+    const plan = planDeployCampaign({
+      brief,
+      customerId: "1234567890",
+      status: "PAUSED",
+    });
+
+    expect(plan.operations[1]).toMatchObject({
+      campaignOperation: {
+        create: {
+          finalUrlSuffix:
+            "utm_source=google&utm_medium=cpc&utm_campaign=Search%20Housing",
+        },
+      },
+    });
+    expect(plan.operations[5]).toMatchObject({
+      adGroupOperation: {
+        create: {
+          finalUrlSuffix:
+            "utm_source=google&utm_medium=cpc&utm_campaign=Search%20Housing&utm_content=Housing",
+          name: "Housing",
+        },
+      },
+    });
+    // The ad's own final URL is unchanged: Google appends the suffix.
+    expect(plan.operations[8]).toMatchObject({
+      adGroupAdOperation: {
+        create: { ad: { finalUrls: ["https://example.com/issues/housing"] } },
+      },
+    });
+    expect(plan.trackedLinks).toStrictEqual([
+      {
+        adGroup: "Housing",
+        finalUrl: "https://example.com/issues/housing",
+        trackedUrl:
+          "https://example.com/issues/housing?utm_source=google&utm_medium=cpc&utm_campaign=Search%20Housing&utm_content=Housing",
+      },
+    ]);
+  });
+
+  it("keeps a final URL's own parameters and never sends a duplicate key", () => {
+    const [adGroup] = brief.ad_groups;
+    const ad = adGroup?.ads[0];
+    if (!(adGroup && ad)) {
+      throw new Error("fixture has an ad");
+    }
+    const plan = planDeployCampaign({
+      brief: {
+        ...brief,
+        ad_groups: [
+          {
+            ...adGroup,
+            ads: [
+              {
+                ...ad,
+                final_url:
+                  "https://example.com/move-off-wordpress?v=emdash&utm_source=partner",
+              },
+            ],
+          },
+        ],
+      },
+      customerId: "1234567890",
+      status: "PAUSED",
+    });
+
+    expect(plan.trackedLinks[0]?.trackedUrl).toBe(
+      "https://example.com/move-off-wordpress?v=emdash&utm_source=partner&utm_medium=cpc&utm_campaign=Search%20Housing&utm_content=Housing"
+    );
+    expect(plan.operations[1]).toMatchObject({
+      campaignOperation: {
+        create: {
+          finalUrlSuffix: "utm_medium=cpc&utm_campaign=Search%20Housing",
+        },
+      },
+    });
+  });
+
+  it("applies a brief's tracking override and sends no suffix when it opts out", () => {
+    const overridden = planDeployCampaign({
+      brief: {
+        ...brief,
+        frontmatter: {
+          ...brief.frontmatter,
+          tracking: { campaign: "housing-2026", medium: "paid_search" },
+        },
+      },
+      customerId: "1234567890",
+      status: "PAUSED",
+    });
+    expect(overridden.trackedLinks[0]?.trackedUrl).toBe(
+      "https://example.com/issues/housing?utm_source=google&utm_medium=paid_search&utm_campaign=housing-2026&utm_content=Housing"
+    );
+
+    const optedOut = planDeployCampaign({
+      brief: {
+        ...brief,
+        frontmatter: { ...brief.frontmatter, tracking: false },
+      },
+      customerId: "1234567890",
+      status: "PAUSED",
+    });
+    expect(JSON.stringify(optedOut.operations)).not.toContain("finalUrlSuffix");
+    expect(optedOut.trackedLinks[0]?.trackedUrl).toBe(
+      "https://example.com/issues/housing"
+    );
+  });
+
   it("maps brief dates onto the v24 campaign datetime fields", () => {
     const operations = buildDeployCampaignOperations({
       brief,
@@ -1191,8 +1299,43 @@ describe("deploy campaign workflow", () => {
     }).frontmatter;
     expect(withoutMaxCpc.max_cpc).toBeUndefined();
     // The key must be absent, not present-but-undefined: plan fingerprinting
-    // (flue experimental-google-ads-operator) rejects explicit undefined values.
+    // (flue google-ads-operator) rejects explicit undefined values.
     expect("max_cpc" in withoutMaxCpc).toBeFalsy();
+  });
+
+  it("parses an optional tracking frontmatter field from JSON and markdown", () => {
+    expect(
+      parseCampaignBrief(
+        JSON.stringify({
+          ...brief,
+          frontmatter: { ...brief.frontmatter, tracking: false },
+        }),
+        { format: "json" }
+      ).frontmatter.tracking
+    ).toBeFalsy();
+    expect(
+      parseCampaignBrief(
+        markdownBrief().replace(
+          "budget_daily: 50",
+          "budget_daily: 50\ntracking:\n  campaign: housing-2026"
+        ),
+        { format: "markdown" }
+      ).frontmatter.tracking
+    ).toStrictEqual({ campaign: "housing-2026" });
+    expect(
+      "tracking" in
+        parseCampaignBrief(JSON.stringify(brief), { format: "json" })
+          .frontmatter
+    ).toBeFalsy();
+    expect(() =>
+      parseCampaignBrief(
+        markdownBrief().replace(
+          "budget_daily: 50",
+          "budget_daily: 50\ntracking: true"
+        ),
+        { format: "markdown" }
+      )
+    ).toThrow("frontmatter.tracking must be false");
   });
 
   it("rejects a non-positive max_cpc", () => {
@@ -1288,8 +1431,10 @@ describe("deploy campaign workflow", () => {
     );
   });
 
-  it("flags max_cpc as a finding under any bidding strategy except maximize-clicks", () => {
-    const findingsFor = (bidding: "maximize-clicks" | "maximize-conversions") =>
+  it("flags max_cpc as a finding only under maximize-conversions", () => {
+    const findingsFor = (
+      bidding: "manual-cpc" | "maximize-clicks" | "maximize-conversions"
+    ) =>
       validateCampaignBrief({
         ...brief,
         frontmatter: { ...brief.frontmatter, bidding, max_cpc: 2 },
@@ -1297,12 +1442,85 @@ describe("deploy campaign workflow", () => {
 
     expect(findingsFor("maximize-conversions")).toContainEqual({
       message:
-        'max_cpc only applies under maximize-clicks bidding; with bidding "maximize-conversions" the ceiling would be silently ignored',
+        'max_cpc only applies under manual-cpc or maximize-clicks bidding; with bidding "maximize-conversions" the ceiling would be silently ignored',
       path: "frontmatter.max_cpc",
     });
-    expect(findingsFor("maximize-clicks")).not.toContainEqual(
-      expect.objectContaining({ path: "frontmatter.max_cpc" })
-    );
+    for (const bidding of ["maximize-clicks", "manual-cpc"] as const) {
+      expect(findingsFor(bidding)).not.toContainEqual(
+        expect.objectContaining({ path: "frontmatter.max_cpc" })
+      );
+    }
+  });
+
+  it("applies max_cpc as every ad group's default bid under manual-cpc", () => {
+    const operations = buildDeployCampaignOperations({
+      brief: {
+        ...brief,
+        frontmatter: {
+          ...brief.frontmatter,
+          bidding: "manual-cpc",
+          max_cpc: 4,
+        },
+      },
+      customerId: "1234567890",
+      status: "PAUSED",
+    }) as Record<string, { create?: Record<string, unknown> }>[];
+    const adGroupBids = operations
+      .flatMap((operation) =>
+        operation.adGroupOperation?.create
+          ? [operation.adGroupOperation.create]
+          : []
+      )
+      .map((adGroup) => adGroup.cpcBidMicros);
+    const campaign = operations.find((operation) => operation.campaignOperation)
+      ?.campaignOperation?.create;
+
+    expect(adGroupBids.length).toBeGreaterThan(0);
+    expect(new Set(adGroupBids)).toStrictEqual(new Set([4_000_000]));
+    expect(campaign?.manualCpc).toStrictEqual({ enhancedCpcEnabled: false });
+  });
+
+  it("rejects responsive search ads over the 15-headline, 4-description and 15-character path limits", () => {
+    const [adGroup] = brief.ad_groups;
+    const [ad] = adGroup?.ads ?? [];
+    if (!(adGroup && ad)) {
+      throw new Error("fixture needs an ad");
+    }
+    const findings = validateCampaignBrief({
+      ...brief,
+      ad_groups: [
+        {
+          ...adGroup,
+          ads: [
+            {
+              ...ad,
+              descriptions: Array.from(
+                { length: 5 },
+                (_, index) => `Description ${index}`
+              ),
+              headlines: Array.from(
+                { length: 16 },
+                (_, index) => `Headline ${index}`
+              ),
+              path_2: "a-path-that-is-too-long",
+            },
+          ],
+        },
+      ],
+    });
+
+    expect(findings).toContainEqual({
+      message: "Responsive search ads allow at most 15 headlines (found 16)",
+      path: "ad_groups[0].ads[0].headlines",
+    });
+    expect(findings).toContainEqual({
+      message: "Responsive search ads allow at most 4 descriptions (found 5)",
+      path: "ad_groups[0].ads[0].descriptions",
+    });
+    expect(findings).toContainEqual({
+      message: "Display path exceeds 15 characters (23)",
+      path: "ad_groups[0].ads[0].path_2",
+    });
   });
 
   it("uses the supplied default bidding unless frontmatter declares a strategy", () => {
@@ -1544,6 +1762,70 @@ describe("deploy campaign workflow", () => {
       name: "CampaignBriefParseError",
     });
     expect((captured as Error).cause).toBeInstanceOf(Error);
+  });
+
+  it("parses campaign-level negative keywords from Markdown", () => {
+    const parsed = parseCampaignBrief(
+      markdownBrief().replace(
+        "## Extensions",
+        '## Campaign Negative Keywords\n\n- "free google ads" [phrase]\n- jobs [exact]\n\n## Extensions'
+      ),
+      { format: "markdown" }
+    );
+
+    expect(parsed.campaign_negative_keywords).toStrictEqual([
+      { match_type: "PHRASE", text: "free google ads" },
+      { match_type: "EXACT", text: "jobs" },
+    ]);
+  });
+
+  it("keeps an empty campaign negative-keyword section empty", () => {
+    const parsed = parseCampaignBrief(
+      markdownBrief().replace(
+        "## Extensions",
+        "## Campaign Negative Keywords\n\n## Extensions"
+      ),
+      { format: "markdown" }
+    );
+
+    expect(parsed.campaign_negative_keywords).toStrictEqual([]);
+  });
+
+  it("does not hoist an H3 negative-keyword section to campaign level", () => {
+    const parsed = parseCampaignBrief(
+      markdownBrief().replace(
+        "## Extensions",
+        "### Campaign Negative Keywords\n\n- nested [phrase]\n\n## Extensions"
+      ),
+      { format: "markdown" }
+    );
+
+    expect(parsed.campaign_negative_keywords).toStrictEqual([]);
+  });
+
+  it("stops campaign negative keywords before a following ad group", () => {
+    const parsed = parseCampaignBrief(
+      markdownBrief().replace(
+        "### Ad Group: Housing",
+        '## Campaign Negative Keywords\n\n- "free google ads" [phrase]\n\n### Ad Group: Housing'
+      ),
+      { format: "markdown" }
+    );
+
+    expect(parsed.campaign_negative_keywords).toStrictEqual([
+      { match_type: "PHRASE", text: "free google ads" },
+    ]);
+    expect(parsed.ad_groups).toHaveLength(1);
+  });
+
+  it("does not consume ads as negatives when a Markdown negative list is empty", () => {
+    const parsed = parseCampaignBrief(
+      markdownBrief().replace("- jobs [exact]", ""),
+      { format: "markdown" }
+    );
+
+    expect(parsed.ad_groups[0]?.negative_keywords).toStrictEqual([]);
+    expect(parsed.ad_groups[0]?.ads).toHaveLength(1);
   });
 
   it("reports validation paths without an underlying parser cause", () => {

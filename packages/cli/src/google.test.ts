@@ -7,58 +7,101 @@ import { describe, expect, it, vi } from "vitest";
 
 import { parseAddAdGroupsInput } from "./google-extra.js";
 import {
+  briefOmitsBidding,
   createGoogleCommand,
   dateRangeFromOptions,
+  deployBiddingDefaultWarning,
   googleDeploymentResumeKey,
   readBriefFile,
   readCurrentStateDiff,
   toCsv,
 } from "./google.js";
 
+/** One minimal valid deploy brief on disk, with optional frontmatter overrides. */
+async function writeExampleBrief(
+  frontmatterOverrides: Record<string, unknown> = {}
+): Promise<string> {
+  const tempDir = await mkdtemp(path.join(os.tmpdir(), "google-cli-brief-"));
+  const briefPath = path.join(tempDir, "brief.json");
+  await writeFile(
+    briefPath,
+    JSON.stringify({
+      ad_groups: [
+        {
+          ads: [
+            {
+              descriptions: ["First description", "Second description"],
+              final_url: "https://example.com",
+              headlines: [
+                "First headline",
+                "Second headline",
+                "Third headline",
+              ],
+            },
+          ],
+          keywords: [{ match_type: "PHRASE", text: "example keyword" }],
+          name: "Example",
+          theme: "Example theme",
+        },
+      ],
+      campaign_negative_keywords: [],
+      extensions: {
+        callouts: [],
+        sitelinks: [],
+        structured_snippets: [],
+      },
+      frontmatter: {
+        budget_daily: 10,
+        campaign_name: "Example",
+        campaign_type: "SEARCH",
+        client: "example",
+        end_date: "2026-12-31",
+        geographic_targets: ["2840"],
+        language: "English",
+        start_date: "2026-08-07",
+        ...frontmatterOverrides,
+      },
+      objective: "Test the account-aware default.",
+    })
+  );
+  return briefPath;
+}
+
 describe("Google CLI option parsing", () => {
-  it("uses the injected account-aware bidding default for deploy briefs", async () => {
-    const tempDir = await mkdtemp(path.join(os.tmpdir(), "google-cli-brief-"));
-    const briefPath = path.join(tempDir, "brief.json");
-    await writeFile(
-      briefPath,
-      JSON.stringify({
-        ad_groups: [
-          {
-            ads: [
-              {
-                descriptions: ["First description", "Second description"],
-                final_url: "https://example.com",
-                headlines: [
-                  "First headline",
-                  "Second headline",
-                  "Third headline",
-                ],
-              },
-            ],
-            keywords: [{ match_type: "PHRASE", text: "example keyword" }],
-            name: "Example",
-            theme: "Example theme",
-          },
-        ],
-        campaign_negative_keywords: [],
-        extensions: {
-          callouts: [],
-          sitelinks: [],
-          structured_snippets: [],
-        },
-        frontmatter: {
-          budget_daily: 10,
-          campaign_name: "Example",
-          campaign_type: "SEARCH",
-          client: "example",
-          end_date: "2026-12-31",
-          geographic_targets: ["2840"],
-          language: "English",
-          start_date: "2026-08-07",
-        },
-        objective: "Test the account-aware default.",
-      })
+  it("offers enable, pause and remove for campaigns", () => {
+    const campaigns = createGoogleCommand().commands.find(
+      (command) => command.name() === "campaigns"
     );
+    const names = campaigns?.commands.map((command) => command.name());
+
+    expect(names).toStrictEqual(
+      expect.arrayContaining(["deploy", "enable", "pause", "remove"])
+    );
+    for (const name of ["enable", "pause", "remove"]) {
+      const command = campaigns?.commands.find((item) => item.name() === name);
+      expect(command?.getOptionValue("execute")).toBeFalsy();
+    }
+  });
+
+  it("defaults omitted brief bidding to explicit manual CPC", () => {
+    const google = createGoogleCommand();
+    const campaigns = google.commands.find(
+      (command) => command.name() === "campaigns"
+    );
+    const deploy = campaigns?.commands.find(
+      (command) => command.name() === "deploy"
+    );
+
+    expect(deploy?.getOptionValue("defaultBidding")).toBe("manual-cpc");
+    expect(
+      deploy?.options.find(({ long }) => long === "--default-bidding")
+    ).toMatchObject({
+      argChoices: ["manual-cpc", "maximize-conversions"],
+    });
+  });
+
+  it("uses the injected account-aware bidding default for deploy briefs", async () => {
+    const briefPath = await writeExampleBrief();
     const defaultBiddingForCustomerId = vi.fn<() => "maximize-conversions">(
       () => "maximize-conversions"
     );
@@ -71,6 +114,42 @@ describe("Google CLI option parsing", () => {
 
     expect(brief.frontmatter.bidding).toBe("maximize-conversions");
     expect(defaultBiddingForCustomerId).toHaveBeenCalledWith("1234567890");
+  });
+
+  it("warns when an unstated brief falls to the command bidding default", async () => {
+    const briefPath = await writeExampleBrief();
+
+    expect(briefOmitsBidding(briefPath, "1234567890")).toBeTruthy();
+    expect(
+      deployBiddingDefaultWarning({
+        applied: "manual-cpc",
+        briefOmitsBiddingValue: true,
+        optionSource: "default",
+      })
+    ).toMatch(/manual-cpc.*--default-bidding maximize-conversions/u);
+  });
+
+  it("stays quiet when the operator chose the default explicitly", () => {
+    expect(
+      deployBiddingDefaultWarning({
+        applied: "maximize-conversions",
+        briefOmitsBiddingValue: true,
+        optionSource: "cli",
+      })
+    ).toBeUndefined();
+  });
+
+  it("stays quiet when the brief states its own bidding", async () => {
+    const briefPath = await writeExampleBrief({ bidding: "manual-cpc" });
+
+    expect(briefOmitsBidding(briefPath, "1234567890")).toBeFalsy();
+    expect(
+      deployBiddingDefaultWarning({
+        applied: "manual-cpc",
+        briefOmitsBiddingValue: false,
+        optionSource: "default",
+      })
+    ).toBeUndefined();
   });
 
   it("keys deployment resume to plan and provider context", () => {
@@ -159,6 +238,7 @@ describe("Google migrated command contracts", () => {
       ])
     );
   });
+
   it("validates add-ad-group inputs including a positive CPC bid", () => {
     expect(() =>
       parseAddAdGroupsInput({

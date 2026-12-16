@@ -31,13 +31,20 @@ import {
 } from "@patronage/google-ads/workflows/deploy-campaign";
 import type { DeployCampaignLifecycleOptions } from "@patronage/google-ads/workflows/deploy-campaign";
 import {
+  addAdGroupNegativeKeywords,
   addCampaignNegativeKeywords,
+  buildAdGroupNegativeKeywordOperations,
   buildCampaignNegativeKeywordOperations,
 } from "@patronage/google-ads/workflows/negative-keywords";
 import {
   buildPauseAdGroupOperations,
   pauseAdGroups,
 } from "@patronage/google-ads/workflows/pause-ad-groups";
+import {
+  buildRemoveDeployedCampaignOperations,
+  deployedCampaignFromReceipt,
+  removeDeployedCampaign,
+} from "@patronage/google-ads/workflows/remove-campaigns";
 import {
   buildRemoveKeywordsOperations,
   removeKeywords,
@@ -47,6 +54,11 @@ import {
   setCampaignMaxCpc,
 } from "@patronage/google-ads/workflows/set-campaign-max-cpc";
 import {
+  buildSetCampaignStatusOperations,
+  setCampaignStatus,
+} from "@patronage/google-ads/workflows/set-campaign-status";
+import type { CampaignStatusTarget } from "@patronage/google-ads/workflows/set-campaign-status";
+import {
   applyAccountNegativeKeywordList,
   buildApplyAccountNegativeKeywordListOperations,
 } from "@patronage/google-ads/workflows/shared-set-negative-keywords";
@@ -54,12 +66,19 @@ import {
   buildUpdateAdFinalUrlOperations,
   updateAdFinalUrls,
 } from "@patronage/google-ads/workflows/update-ad-final-urls";
+import {
+  buildUpdateAdGroupOperations,
+  readAdGroupUpdateStates,
+  updateAdGroups,
+} from "@patronage/google-ads/workflows/update-ad-groups";
+import type { UpdateAdGroupsInput } from "@patronage/google-ads/workflows/update-ad-groups";
 import chalk from "chalk";
-import { Command } from "commander";
+import { Command, Option } from "commander";
 import { z } from "zod";
 
 import { resolveCliConfig } from "./config.js";
 import { createLocalGoogleAdsClient } from "./google-client.js";
+import { addGoogleConversionCommands } from "./google-conversions.js";
 import { addGoogleExtraCommands } from "./google-extra.js";
 import { runCliMutationHarness } from "./mutation-harness.js";
 import type { CliRunMode } from "./run-log.js";
@@ -91,6 +110,7 @@ export interface ReportCommandOptions {
 interface DeployCampaignCommandOptions {
   brief: string;
   customerId: string;
+  defaultBidding: BriefBiddingStrategy;
   execute?: boolean;
   json?: boolean;
   runLogDir?: string;
@@ -133,6 +153,183 @@ const setCampaignMaxCpcSchema = z.object({
     ),
 });
 
+interface CampaignStatusInput {
+  campaigns: { id: string; label?: string }[];
+  customerId: string;
+}
+
+const campaignStatusSchema: z.ZodType<CampaignStatusInput> = z.object({
+  campaigns: z.array(
+    z.object({ id: z.string(), label: z.string().optional() })
+  ),
+  customerId: z.string(),
+});
+
+// Accepts `{ customerId?, receipt }`, or the `google campaigns deploy` run
+// log itself: its result carries the receipt and its input carries the
+// campaign name, which removal then requires the live campaign to match.
+const AD_GROUP_RESOURCE_PATTERN =
+  /^customers\/(?<customer>\d+)\/adGroups\/(?<adGroup>\d+)$/u;
+
+function createdAdGroups(value: unknown): { customer: string; id: string }[] {
+  if (Array.isArray(value)) {
+    return value.flatMap(createdAdGroups);
+  }
+  if (!(value && typeof value === "object")) {
+    return [];
+  }
+  return Object.entries(value).flatMap(([key, item]) => {
+    const groups =
+      key === "resourceName" && typeof item === "string"
+        ? AD_GROUP_RESOURCE_PATTERN.exec(item)?.groups
+        : undefined;
+    return groups?.customer && groups.adGroup
+      ? [{ customer: groups.customer, id: groups.adGroup }]
+      : createdAdGroups(item);
+  });
+}
+
+const removeDeployedCampaignSchema = z.union([
+  z.strictObject({
+    customerId: z.string().min(1),
+    deployedAdGroupIds: z.array(z.string().min(1)).min(1),
+    expectedCampaignName: z.string().min(1),
+    receipt: z.record(z.string(), z.unknown()),
+  }),
+  z
+    .object({
+      command: z.literal("google campaigns deploy"),
+      input: z.object({
+        frontmatter: z.object({ campaign_name: z.string().min(1) }),
+      }),
+      result: z.object({
+        providerResult: z.unknown(),
+        receipt: z.record(z.string(), z.unknown()),
+      }),
+    })
+    .transform((runLog, context) => {
+      // The executing run's provider result names every ad group the
+      // deployment created; a resumed run's log does not.
+      const adGroups = createdAdGroups(runLog.result.providerResult);
+      const customers = new Set(adGroups.map(({ customer }) => customer));
+      const [customerId] = customers;
+      if (customerId === undefined || customers.size !== 1) {
+        context.addIssue({
+          code: "custom",
+          message:
+            "The run log names no created ad groups for one customer. Use the log of the run that executed the deployment.",
+        });
+        return z.NEVER;
+      }
+      return {
+        customerId,
+        deployedAdGroupIds: adGroups.map(({ id }) => id),
+        expectedCampaignName: runLog.input.frontmatter.campaign_name,
+        receipt: runLog.result.receipt,
+      };
+    }),
+]);
+
+interface UpdateAdGroupsCliInput {
+  adGroups: {
+    cpcBid?: number;
+    id: string;
+    label?: string;
+    status?: "ENABLED" | "PAUSED";
+  }[];
+  customerId: string;
+}
+
+// Strict: a misspelled key such as "cpcbid" is an error, not a no-op.
+const updateAdGroupsSchema: z.ZodType<UpdateAdGroupsCliInput> = z.strictObject({
+  adGroups: z.array(
+    z.strictObject({
+      cpcBid: z.number().optional(),
+      id: z.string(),
+      label: z.string().optional(),
+      status: z.enum(["ENABLED", "PAUSED"]).optional(),
+    })
+  ),
+  customerId: z.string(),
+});
+
+interface UpdateAdGroupsGuards {
+  allowLiveCampaigns: boolean;
+  maxBid?: number;
+}
+
+function adGroupUpdatesInput(
+  input: UpdateAdGroupsCliInput,
+  guards: UpdateAdGroupsGuards
+): UpdateAdGroupsInput {
+  return {
+    allowLiveCampaigns: guards.allowLiveCampaigns,
+    customerId: input.customerId,
+    ...(guards.maxBid === undefined ? {} : { maxBid: guards.maxBid }),
+    updates: input.adGroups.map(({ cpcBid, id, status }) => ({
+      adGroupId: id,
+      ...(cpcBid === undefined ? {} : { cpcBid }),
+      ...(status === undefined ? {} : { status }),
+    })),
+  };
+}
+
+function describeAdGroupUpdate(
+  group: UpdateAdGroupsCliInput["adGroups"][number]
+): string {
+  const changes: string[] = [];
+  if (group.status) {
+    changes.push(`status ${group.status}`);
+  }
+  if (group.cpcBid !== undefined) {
+    changes.push(`max CPC $${group.cpcBid.toFixed(2)}`);
+  }
+  const label = group.label ? ` (${group.label})` : "";
+  return `  - ${group.id}${label}: ${changes.join(", ")}`;
+}
+
+function updateAdGroupsCommandDefinition(
+  guards: UpdateAdGroupsGuards
+): MutationCommandDefinition<UpdateAdGroupsCliInput> {
+  const ceiling =
+    guards.maxBid === undefined ? "none" : `$${guards.maxBid.toFixed(2)}`;
+  const live = guards.allowLiveCampaigns ? "allowed (--allow-live)" : "refused";
+  return {
+    buildOperations(input) {
+      return buildUpdateAdGroupOperations(adGroupUpdatesInput(input, guards));
+    },
+    commandName: "google ad-groups update",
+    describe(input) {
+      return [
+        `Customer: ${input.customerId}`,
+        `Max bid ceiling: ${ceiling}`,
+        `Ad groups in campaigns that are not PAUSED: ${live}`,
+        `Ad groups: ${input.adGroups.length}`,
+        ...input.adGroups.map(describeAdGroupUpdate),
+      ];
+    },
+    async run(client, input, mode) {
+      return updateAdGroups(client, {
+        ...adGroupUpdatesInput(input, guards),
+        mode,
+      });
+    },
+    schema: updateAdGroupsSchema,
+    title: "Update Ad Groups",
+  };
+}
+
+function parseMaxBid(value: string | undefined): number | undefined {
+  if (value === undefined) {
+    return undefined;
+  }
+  const maxBid = Number(value);
+  if (!(Number.isFinite(maxBid) && maxBid > 0)) {
+    throw new Error("--max-bid must be a positive number of dollars.");
+  }
+  return maxBid;
+}
+
 const addKeywordsSchema = z.object({
   adGroupId: z.string(),
   adGroupLabel: z.string().optional(),
@@ -171,6 +368,20 @@ const addCampaignNegativesSchema = z.object({
   ),
 });
 
+const addAdGroupNegativesSchema = z.object({
+  adGroupId: z.string(),
+  adGroupLabel: z.string().optional(),
+  /** When given, the live ad group must carry this exact name. */
+  adGroupName: z.string().optional(),
+  customerId: z.string(),
+  keywords: z.array(
+    z.object({
+      matchType: negativeKeywordMatchTypeSchema,
+      text: z.string(),
+    })
+  ),
+});
+
 const applyAccountNegativesSchema = z.object({
   campaignIds: z.array(z.string()),
   campaignLabels: z.array(z.string()).optional(),
@@ -195,19 +406,10 @@ const updateAdFinalUrlsSchema = z.object({
   customerId: z.string(),
 });
 
-export interface GoogleCommandOptions {
-  defaultBiddingForCustomerId?: (customerId: string) => BriefBiddingStrategy;
-}
-
 const publicDefaultBiddingForCustomerId = (): BriefBiddingStrategy =>
   "manual-cpc";
 
-export function createGoogleCommand(
-  commandOptions: GoogleCommandOptions = {}
-): Command {
-  const defaultBiddingForCustomerId =
-    commandOptions.defaultBiddingForCustomerId ??
-    publicDefaultBiddingForCustomerId;
+export function createGoogleCommand(): Command {
   const google = new Command("google").description("Google Ads commands");
 
   const campaigns = new Command("campaigns").description(
@@ -238,12 +440,20 @@ export function createGoogleCommand(
     .description("Deploy a Google Ads search campaign from a brief")
     .requiredOption("--customer-id <id>", "Google Ads customer ID")
     .requiredOption("--brief <path>", "Path to JSON or markdown campaign brief")
+    .addOption(
+      new Option(
+        "--default-bidding <strategy>",
+        "Bidding default when the brief omits one"
+      )
+        .choices(["manual-cpc", "maximize-conversions"])
+        .default("manual-cpc")
+    )
     .option("--status <status>", "Campaign status: PAUSED or ENABLED", "PAUSED")
     .option("--execute", "Apply changes live", false)
     .option("--json", "Print machine-readable JSON output", false)
     .option("--run-log-dir <path>", "Directory for mutation run logs")
-    .action((options: DeployCampaignCommandOptions) =>
-      runDeployCampaignCommand(options, defaultBiddingForCustomerId)
+    .action((options: DeployCampaignCommandOptions, command: Command) =>
+      runDeployCampaignCommand(options, command)
     );
   addMutationCommand(
     campaigns,
@@ -281,6 +491,42 @@ export function createGoogleCommand(
       title: "Set Campaign Max CPC",
     }
   );
+  for (const [name, status] of [
+    ["enable", "ENABLED"],
+    ["pause", "PAUSED"],
+  ] as const) {
+    addCampaignStatusCommand(campaigns, name, status);
+  }
+  addMutationCommand(
+    campaigns,
+    "remove",
+    "Permanently remove the campaign a prior deploy created, read from its receipt or run log",
+    {
+      buildOperations(input) {
+        return buildRemoveDeployedCampaignOperations(input);
+      },
+      commandName: "google campaigns remove",
+      describe(input) {
+        const receipt = asRecord(input.receipt);
+        const { campaignId, customerId } = deployedCampaignFromReceipt(
+          input.receipt,
+          input.customerId
+        );
+        return [
+          `Customer: ${customerId}`,
+          `Campaign: ${campaignId} (${input.expectedCampaignName})`,
+          `Deployed ad groups: ${input.deployedAdGroupIds.join(", ")}`,
+          `Deploy operation: ${String(receipt.operationId ?? "unknown")}`,
+          "Removal is permanent: a removed campaign cannot be enabled again.",
+        ];
+      },
+      async run(client, input, mode) {
+        return removeDeployedCampaign(client, { ...input, mode });
+      },
+      schema: removeDeployedCampaignSchema,
+      title: "Remove Deployed Campaign",
+    }
+  );
   google.addCommand(campaigns);
 
   const adGroups = new Command("ad-groups").description(
@@ -314,6 +560,36 @@ export function createGoogleCommand(
     schema: pauseAdGroupsSchema,
     title: "Pause Ad Groups",
   });
+  adGroups
+    .command("update")
+    .description(
+      "Set existing ad groups' status and/or default max CPC (manual CPC). Defaults to validation; pass --execute to apply."
+    )
+    .requiredOption("-i, --input <path>", "Path to JSON input file")
+    .option("--max-bid <usd>", "Refuse any cpcBid above this ceiling")
+    .option(
+      "--allow-live",
+      "Allow ad groups in a campaign that is not PAUSED",
+      false
+    )
+    .option("--execute", "Apply changes live", false)
+    .option("--json", "Print machine-readable JSON output", false)
+    .option("--run-log-dir <path>", "Directory for mutation run logs")
+    .action(
+      (
+        options: MutationCommandOptions & {
+          allowLive?: boolean;
+          maxBid?: string;
+        }
+      ) =>
+        runMutationCommand(
+          updateAdGroupsCommandDefinition({
+            allowLiveCampaigns: Boolean(options.allowLive),
+            maxBid: parseMaxBid(options.maxBid),
+          }),
+          options
+        )
+    );
   google.addCommand(adGroups);
 
   const keywords = new Command("keywords").description(
@@ -484,6 +760,47 @@ export function createGoogleCommand(
   );
   addMutationCommand(
     negatives,
+    "add-ad-group",
+    "Add negative keywords to one existing ad group",
+    {
+      buildOperations(input) {
+        return buildAdGroupNegativeKeywordOperations({
+          adGroupId: input.adGroupId,
+          customerId: input.customerId,
+          keywords: input.keywords,
+        });
+      },
+      commandName: "google negatives add-ad-group",
+      describe(input) {
+        return [
+          `Customer: ${input.customerId}`,
+          `Ad group: ${input.adGroupId}${
+            input.adGroupLabel ? ` (${input.adGroupLabel})` : ""
+          }`,
+          ...(input.adGroupName
+            ? [`Live name must be: ${input.adGroupName}`]
+            : []),
+          `Negatives: ${input.keywords.length}`,
+          ...describeKeywords(input.keywords),
+        ];
+      },
+      async run(client, input, mode) {
+        return addAdGroupNegativeKeywords(client, {
+          adGroupId: input.adGroupId,
+          customerId: input.customerId,
+          ...(input.adGroupName === undefined
+            ? {}
+            : { expectedAdGroupName: input.adGroupName }),
+          keywords: input.keywords,
+          mode,
+        });
+      },
+      schema: addAdGroupNegativesSchema,
+      title: "Add Ad Group Negatives",
+    }
+  );
+  addMutationCommand(
+    negatives,
     "apply-account",
     "Create and attach an account-level negative keyword list",
     {
@@ -598,8 +915,61 @@ export function createGoogleCommand(
     });
 
   addGoogleExtraCommands(google);
+  addGoogleConversionCommands(google);
 
   return google;
+}
+
+function campaignStatusCommandDefinition(
+  name: string,
+  status: CampaignStatusTarget
+): MutationCommandDefinition<CampaignStatusInput> {
+  const verb = status === "ENABLED" ? "Enable (publish)" : "Pause";
+  return {
+    buildOperations(input) {
+      return buildSetCampaignStatusOperations({
+        campaignIds: input.campaigns.map((campaign) => campaign.id),
+        customerId: input.customerId,
+        status,
+      });
+    },
+    commandName: `google campaigns ${name}`,
+    describe(input) {
+      return [
+        `Customer: ${input.customerId}`,
+        `New status: ${status}`,
+        `Campaigns: ${input.campaigns.length}`,
+        ...input.campaigns.map(
+          (campaign) =>
+            `  - ${campaign.id}${campaign.label ? ` (${campaign.label})` : ""}`
+        ),
+      ];
+    },
+    async run(client, input, mode) {
+      return setCampaignStatus(client, {
+        campaignIds: input.campaigns.map((campaign) => campaign.id),
+        customerId: input.customerId,
+        mode,
+        status,
+      });
+    },
+    schema: campaignStatusSchema,
+    title: `${verb} Campaigns`,
+  };
+}
+
+function addCampaignStatusCommand(
+  campaigns: Command,
+  name: string,
+  status: CampaignStatusTarget
+): void {
+  const definition = campaignStatusCommandDefinition(name, status);
+  addMutationCommand(
+    campaigns,
+    name,
+    `${status === "ENABLED" ? "Enable (publish)" : "Pause"} existing campaigns`,
+    definition
+  );
 }
 
 function addMutationCommand<Input>(
@@ -754,6 +1124,24 @@ export async function readCurrentStateDiff(
       };
     });
   }
+  if (commandName === "google ad-groups update") {
+    const states = await readAdGroupUpdateStates(
+      client,
+      adGroupUpdatesInput(input as unknown as UpdateAdGroupsCliInput, {
+        allowLiveCampaigns: true,
+      })
+    );
+    return states.map((state) => ({
+      campaign: state.campaignId,
+      campaignStatus: state.campaignStatus,
+      currentCpc: state.currentCpcBid,
+      currentStatus: state.currentStatus,
+      id: state.adGroupId,
+      name: state.name,
+      proposedCpc: state.proposedCpcBid ?? state.currentCpcBid,
+      proposedStatus: state.proposedStatus ?? state.currentStatus,
+    }));
+  }
   if (commandName === "google keywords remove") {
     const criteria = input.criteria as {
       adGroupId: string;
@@ -854,16 +1242,71 @@ async function readAllGoogleSearchRows(
   return rows;
 }
 
+/**
+ * Whether the brief left `bidding` to the command's default.
+ *
+ * The parser folds the default in silently, so the omission is only visible
+ * from here by reading the brief under both strategies: a brief that states
+ * its own bidding answers the same way twice.
+ */
+export function briefOmitsBidding(
+  filePath: string,
+  customerId: string
+): boolean {
+  return (
+    readBriefFile(filePath, customerId, () => "manual-cpc").frontmatter
+      .bidding !==
+    readBriefFile(filePath, customerId, () => "maximize-conversions")
+      .frontmatter.bidding
+  );
+}
+
+/**
+ * Say out loud which strategy an unstated brief got.
+ *
+ * Hosted tenant configuration no longer resolves a per-account bidding
+ * default (ADR 0058: tooling outside Loop takes explicit arguments; #1735
+ * settled-design item 5), so the command's own `manual-cpc` default
+ * applies. An Ad Grants account that used to resolve `maximize-conversions`
+ * would otherwise be planned as manual CPC with nothing said.
+ */
+export function deployBiddingDefaultWarning({
+  applied,
+  briefOmitsBiddingValue,
+  optionSource,
+}: {
+  applied: BriefBiddingStrategy;
+  briefOmitsBiddingValue: boolean;
+  optionSource: string | undefined;
+}): string | undefined {
+  if (!briefOmitsBiddingValue || optionSource !== "default") {
+    return;
+  }
+  return `Warning: the brief states no bidding strategy, so this plan uses ${applied}. Ad Grants accounts should pass --default-bidding maximize-conversions.`;
+}
+
 async function runDeployCampaignCommand(
   options: DeployCampaignCommandOptions,
-  defaultBiddingForCustomerId: (customerId: string) => BriefBiddingStrategy
+  command: Command
 ): Promise<void> {
   const status = options.status ?? "PAUSED";
   const brief = readBriefFile(
     options.brief,
     options.customerId,
-    defaultBiddingForCustomerId
+    () => options.defaultBidding
   );
+  // stderr, so the warning survives `--json` without touching the payload.
+  const biddingWarning = deployBiddingDefaultWarning({
+    applied: brief.frontmatter.bidding,
+    briefOmitsBiddingValue: briefOmitsBidding(
+      options.brief,
+      options.customerId
+    ),
+    optionSource: command.getOptionValueSource("defaultBidding"),
+  });
+  if (biddingWarning) {
+    console.error(chalk.yellow(biddingWarning));
+  }
   const plan = planDeployCampaign({
     brief,
     customerId: options.customerId,
@@ -881,6 +1324,9 @@ async function runDeployCampaignCommand(
     console.log(chalk.gray(`Operations: ${plan.operations.length}`));
     console.log(chalk.gray(`Ad groups: ${plan.summary.adGroups}`));
     console.log(chalk.gray(`Ads: ${plan.summary.ads}`));
+    for (const link of plan.trackedLinks) {
+      console.log(chalk.gray(`Link (${link.adGroup}): ${link.trackedUrl}`));
+    }
     console.log();
   }
 

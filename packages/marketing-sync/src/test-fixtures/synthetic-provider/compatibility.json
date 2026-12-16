@@ -1,0 +1,6 @@
+{
+  "imagePin": "example/source-synthetic-ads:0.0.1@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+  "effectiveApi": "Synthetic API `v0`, for the seam exit proof (#2512)",
+  "deadline": "No upstream deadline; the image is synthetic.",
+  "source": "https://example.invalid/source-synthetic-ads/changelog"
+}

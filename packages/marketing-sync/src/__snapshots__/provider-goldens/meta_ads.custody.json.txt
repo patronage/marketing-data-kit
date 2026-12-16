@@ -1,0 +1,515 @@
+{
+  "destinationConfig": {
+    "drop_cascade": false,
+    "jdbc_url_params": "sslmode=verify-full&sslfactory=org.postgresql.ssl.DefaultJavaSSLFactory",
+    "ssl": true,
+    "port": 5432,
+    "raw_data_schema": "t_tenant_alpha__airbyte_raw_meta_ads",
+    "tunnel_method": {
+      "tunnel_method": "NO_TUNNEL"
+    },
+    "unconstrained_number": true,
+    "database": "postgres",
+    "host": "aws.example.invalid",
+    "password": "pa%ss@word",
+    "username": "pscale_writer"
+  },
+  "exchanged": [],
+  "plan": {
+    "context": {
+      "connectionId": "meta_ads_performance",
+      "connectionVersion": 3,
+      "property": "2345678901",
+      "provider": "meta_ads",
+      "tenantKey": "tenant-alpha"
+    },
+    "credentials": [
+      {
+        "handle": "client:tenant-alpha:meta-ads:report-read",
+        "placements": [
+          {
+            "path": [
+              "access_token"
+            ]
+          }
+        ],
+        "property": "system_user_token",
+        "ref": {
+          "secretName": "client_tenant_alpha_meta_ads_report_read__system_user_token__v1",
+          "secretVersion": 1,
+          "storeId": "00000000000000000000000000000000"
+        },
+        "role": "system_user_token",
+        "target": "source"
+      },
+      {
+        "handle": "client:tenant-alpha:planetscale:report-read",
+        "placements": [
+          {
+            "path": [
+              "database"
+            ],
+            "secret": false,
+            "select": "[function]"
+          },
+          {
+            "path": [
+              "host"
+            ],
+            "secret": false,
+            "select": "[function]"
+          },
+          {
+            "path": [
+              "password"
+            ],
+            "select": "[function]"
+          },
+          {
+            "path": [
+              "username"
+            ],
+            "select": "[function]"
+          }
+        ],
+        "property": "planetscale_writer_url",
+        "ref": {
+          "secretName": "client_tenant_alpha_planetscale_report_read__planetscale_writer_url__v1",
+          "secretVersion": 1,
+          "storeId": "00000000000000000000000000000000"
+        },
+        "role": "planetscale_writer_url",
+        "target": "destination"
+      }
+    ],
+    "destinationTemplate": {
+      "drop_cascade": false,
+      "jdbc_url_params": "sslmode=verify-full&sslfactory=org.postgresql.ssl.DefaultJavaSSLFactory",
+      "ssl": true,
+      "port": 5432,
+      "raw_data_schema": "t_tenant_alpha__airbyte_raw_meta_ads",
+      "tunnel_method": {
+        "tunnel_method": "NO_TUNNEL"
+      },
+      "unconstrained_number": true
+    },
+    "sourceTemplate": {
+      "account_ids": [
+        "2345678901",
+        "3456789012"
+      ],
+      "action_breakdowns": [],
+      "ad_statuses": [
+        "ACTIVE",
+        "PAUSED",
+        "ARCHIVED",
+        "DELETED"
+      ],
+      "adset_statuses": [
+        "ACTIVE",
+        "PAUSED",
+        "ARCHIVED",
+        "DELETED"
+      ],
+      "campaign_statuses": [
+        "ACTIVE",
+        "PAUSED",
+        "ARCHIVED",
+        "DELETED"
+      ],
+      "fetch_thumbnail_images": false,
+      "include_deleted": true,
+      "insights_lookback_window": 28,
+      "page_size": 100,
+      "start_date": "2026-11-01T00:00:00Z",
+      "custom_insights": [
+        {
+          "action_breakdowns": [],
+          "action_report_time": "mixed",
+          "breakdowns": [],
+          "fields": [
+            "account_currency",
+            "account_id",
+            "account_name",
+            "action_values",
+            "actions",
+            "campaign_id",
+            "campaign_name",
+            "clicks",
+            "cost_per_action_type",
+            "cost_per_inline_link_click",
+            "cost_per_outbound_click",
+            "cost_per_thruplay",
+            "cost_per_unique_action_type",
+            "cpc",
+            "cpm",
+            "ctr",
+            "date_start",
+            "date_stop",
+            "frequency",
+            "impressions",
+            "inline_link_click_ctr",
+            "inline_link_clicks",
+            "inline_post_engagement",
+            "objective",
+            "outbound_clicks",
+            "outbound_clicks_ctr",
+            "reach",
+            "spend",
+            "unique_actions",
+            "video_avg_time_watched_actions",
+            "video_continuous_2_sec_watched_actions",
+            "video_p25_watched_actions",
+            "video_p50_watched_actions",
+            "video_p75_watched_actions",
+            "video_p95_watched_actions",
+            "video_p100_watched_actions",
+            "video_play_actions",
+            "video_thruplay_watched_actions",
+            "website_purchase_roas"
+          ],
+          "level": "campaign",
+          "name": "campaign_daily_performance",
+          "time_increment": 1,
+          "end_date": "2026-11-07T00:00:00Z",
+          "start_date": "2026-11-01T00:00:00Z"
+        },
+        {
+          "action_breakdowns": [],
+          "action_report_time": "mixed",
+          "breakdowns": [],
+          "fields": [
+            "account_currency",
+            "account_id",
+            "account_name",
+            "action_values",
+            "actions",
+            "adset_id",
+            "adset_name",
+            "campaign_id",
+            "campaign_name",
+            "clicks",
+            "cost_per_action_type",
+            "cost_per_inline_link_click",
+            "cost_per_outbound_click",
+            "cost_per_thruplay",
+            "cost_per_unique_action_type",
+            "cpc",
+            "cpm",
+            "ctr",
+            "date_start",
+            "date_stop",
+            "frequency",
+            "impressions",
+            "inline_link_click_ctr",
+            "inline_link_clicks",
+            "inline_post_engagement",
+            "optimization_goal",
+            "outbound_clicks",
+            "outbound_clicks_ctr",
+            "reach",
+            "spend",
+            "unique_actions",
+            "video_avg_time_watched_actions",
+            "video_continuous_2_sec_watched_actions",
+            "video_p25_watched_actions",
+            "video_p50_watched_actions",
+            "video_p75_watched_actions",
+            "video_p95_watched_actions",
+            "video_p100_watched_actions",
+            "video_play_actions",
+            "video_thruplay_watched_actions",
+            "website_purchase_roas"
+          ],
+          "level": "adset",
+          "name": "adset_daily_performance",
+          "time_increment": 1,
+          "end_date": "2026-11-07T00:00:00Z",
+          "start_date": "2026-11-01T00:00:00Z"
+        },
+        {
+          "action_breakdowns": [],
+          "action_report_time": "mixed",
+          "breakdowns": [],
+          "fields": [
+            "account_currency",
+            "account_id",
+            "account_name",
+            "action_values",
+            "actions",
+            "ad_id",
+            "ad_name",
+            "adset_id",
+            "adset_name",
+            "campaign_id",
+            "campaign_name",
+            "clicks",
+            "conversion_rate_ranking",
+            "cost_per_action_type",
+            "cost_per_inline_link_click",
+            "cost_per_outbound_click",
+            "cost_per_thruplay",
+            "cost_per_unique_action_type",
+            "cpc",
+            "cpm",
+            "ctr",
+            "date_start",
+            "date_stop",
+            "engagement_rate_ranking",
+            "frequency",
+            "impressions",
+            "inline_link_click_ctr",
+            "inline_link_clicks",
+            "inline_post_engagement",
+            "outbound_clicks",
+            "outbound_clicks_ctr",
+            "quality_ranking",
+            "reach",
+            "spend",
+            "unique_actions",
+            "video_avg_time_watched_actions",
+            "video_continuous_2_sec_watched_actions",
+            "video_p25_watched_actions",
+            "video_p50_watched_actions",
+            "video_p75_watched_actions",
+            "video_p95_watched_actions",
+            "video_p100_watched_actions",
+            "video_play_actions",
+            "video_thruplay_watched_actions",
+            "website_purchase_roas"
+          ],
+          "level": "ad",
+          "name": "ad_daily_performance",
+          "time_increment": 1,
+          "end_date": "2026-11-07T00:00:00Z",
+          "start_date": "2026-11-01T00:00:00Z"
+        }
+      ]
+    }
+  },
+  "receipts": [
+    {
+      "bindings": [
+        {
+          "custody": "secrets-store",
+          "role": "system_user_token",
+          "secretName": "client_tenant_alpha_meta_ads_report_read__system_user_token__v1",
+          "secretVersion": 1,
+          "storeId": "00000000000000000000000000000000"
+        },
+        {
+          "custody": "secrets-store",
+          "role": "planetscale_writer_url",
+          "secretName": "client_tenant_alpha_planetscale_report_read__planetscale_writer_url__v1",
+          "secretVersion": 1,
+          "storeId": "00000000000000000000000000000000"
+        }
+      ],
+      "connectionId": "meta_ads_performance",
+      "connectionVersion": 3,
+      "handles": [
+        "client:tenant-alpha:meta-ads:report-read",
+        "client:tenant-alpha:planetscale:report-read"
+      ],
+      "property": "2345678901",
+      "provider": "meta_ads",
+      "resolvedAt": "2026-11-27T00:00:00.000Z",
+      "schemaVersion": 1,
+      "tenantKey": "tenant-alpha"
+    }
+  ],
+  "sourceConfig": {
+    "account_ids": [
+      "2345678901",
+      "3456789012"
+    ],
+    "action_breakdowns": [],
+    "ad_statuses": [
+      "ACTIVE",
+      "PAUSED",
+      "ARCHIVED",
+      "DELETED"
+    ],
+    "adset_statuses": [
+      "ACTIVE",
+      "PAUSED",
+      "ARCHIVED",
+      "DELETED"
+    ],
+    "campaign_statuses": [
+      "ACTIVE",
+      "PAUSED",
+      "ARCHIVED",
+      "DELETED"
+    ],
+    "fetch_thumbnail_images": false,
+    "include_deleted": true,
+    "insights_lookback_window": 28,
+    "page_size": 100,
+    "start_date": "2026-11-01T00:00:00Z",
+    "custom_insights": [
+      {
+        "action_breakdowns": [],
+        "action_report_time": "mixed",
+        "breakdowns": [],
+        "fields": [
+          "account_currency",
+          "account_id",
+          "account_name",
+          "action_values",
+          "actions",
+          "campaign_id",
+          "campaign_name",
+          "clicks",
+          "cost_per_action_type",
+          "cost_per_inline_link_click",
+          "cost_per_outbound_click",
+          "cost_per_thruplay",
+          "cost_per_unique_action_type",
+          "cpc",
+          "cpm",
+          "ctr",
+          "date_start",
+          "date_stop",
+          "frequency",
+          "impressions",
+          "inline_link_click_ctr",
+          "inline_link_clicks",
+          "inline_post_engagement",
+          "objective",
+          "outbound_clicks",
+          "outbound_clicks_ctr",
+          "reach",
+          "spend",
+          "unique_actions",
+          "video_avg_time_watched_actions",
+          "video_continuous_2_sec_watched_actions",
+          "video_p25_watched_actions",
+          "video_p50_watched_actions",
+          "video_p75_watched_actions",
+          "video_p95_watched_actions",
+          "video_p100_watched_actions",
+          "video_play_actions",
+          "video_thruplay_watched_actions",
+          "website_purchase_roas"
+        ],
+        "level": "campaign",
+        "name": "campaign_daily_performance",
+        "time_increment": 1,
+        "end_date": "2026-11-07T00:00:00Z",
+        "start_date": "2026-11-01T00:00:00Z"
+      },
+      {
+        "action_breakdowns": [],
+        "action_report_time": "mixed",
+        "breakdowns": [],
+        "fields": [
+          "account_currency",
+          "account_id",
+          "account_name",
+          "action_values",
+          "actions",
+          "adset_id",
+          "adset_name",
+          "campaign_id",
+          "campaign_name",
+          "clicks",
+          "cost_per_action_type",
+          "cost_per_inline_link_click",
+          "cost_per_outbound_click",
+          "cost_per_thruplay",
+          "cost_per_unique_action_type",
+          "cpc",
+          "cpm",
+          "ctr",
+          "date_start",
+          "date_stop",
+          "frequency",
+          "impressions",
+          "inline_link_click_ctr",
+          "inline_link_clicks",
+          "inline_post_engagement",
+          "optimization_goal",
+          "outbound_clicks",
+          "outbound_clicks_ctr",
+          "reach",
+          "spend",
+          "unique_actions",
+          "video_avg_time_watched_actions",
+          "video_continuous_2_sec_watched_actions",
+          "video_p25_watched_actions",
+          "video_p50_watched_actions",
+          "video_p75_watched_actions",
+          "video_p95_watched_actions",
+          "video_p100_watched_actions",
+          "video_play_actions",
+          "video_thruplay_watched_actions",
+          "website_purchase_roas"
+        ],
+        "level": "adset",
+        "name": "adset_daily_performance",
+        "time_increment": 1,
+        "end_date": "2026-11-07T00:00:00Z",
+        "start_date": "2026-11-01T00:00:00Z"
+      },
+      {
+        "action_breakdowns": [],
+        "action_report_time": "mixed",
+        "breakdowns": [],
+        "fields": [
+          "account_currency",
+          "account_id",
+          "account_name",
+          "action_values",
+          "actions",
+          "ad_id",
+          "ad_name",
+          "adset_id",
+          "adset_name",
+          "campaign_id",
+          "campaign_name",
+          "clicks",
+          "conversion_rate_ranking",
+          "cost_per_action_type",
+          "cost_per_inline_link_click",
+          "cost_per_outbound_click",
+          "cost_per_thruplay",
+          "cost_per_unique_action_type",
+          "cpc",
+          "cpm",
+          "ctr",
+          "date_start",
+          "date_stop",
+          "engagement_rate_ranking",
+          "frequency",
+          "impressions",
+          "inline_link_click_ctr",
+          "inline_link_clicks",
+          "inline_post_engagement",
+          "outbound_clicks",
+          "outbound_clicks_ctr",
+          "quality_ranking",
+          "reach",
+          "spend",
+          "unique_actions",
+          "video_avg_time_watched_actions",
+          "video_continuous_2_sec_watched_actions",
+          "video_p25_watched_actions",
+          "video_p50_watched_actions",
+          "video_p75_watched_actions",
+          "video_p95_watched_actions",
+          "video_p100_watched_actions",
+          "video_play_actions",
+          "video_thruplay_watched_actions",
+          "website_purchase_roas"
+        ],
+        "level": "ad",
+        "name": "ad_daily_performance",
+        "time_increment": 1,
+        "end_date": "2026-11-07T00:00:00Z",
+        "start_date": "2026-11-01T00:00:00Z"
+      }
+    ],
+    "access_token": "stored(client_tenant_alpha_meta_ads_report_read__system_user_token__v1)"
+  }
+}

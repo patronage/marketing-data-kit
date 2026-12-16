@@ -3,6 +3,22 @@ import { MutationReceiptConformanceError } from "./internal/mutation-receipt-con
 
 export { MutationPlanMismatchError } from "./internal/mutation-plan-mismatch-error.js";
 export { MutationReceiptConformanceError } from "./internal/mutation-receipt-conformance-error.js";
+export { replaceIdentifiers } from "./internal/identifier-redaction.js";
+export {
+  appendQueryString,
+  LINK_TRACKING_PLATFORM_DEFAULTS,
+  parseLinkTracking,
+  resolveUtmParameters,
+  tagDestinationUrl,
+  utmQueryString,
+} from "./internal/link-tracking.js";
+export type {
+  LinkTracking,
+  LinkTrackingDefaults,
+  LinkTrackingOverride,
+  LinkTrackingPlatform,
+  UtmParameters,
+} from "./internal/link-tracking.js";
 
 export type MutationLifecycleStage =
   | "executed"
@@ -55,6 +71,26 @@ export interface ConnectorMutationReceipt extends GuardedMutationReceipt<
 > {
   evidenceRequirements: { executionResourceIds: boolean };
   stage: MutationLifecycleStage;
+  preflight?: {
+    status: "stale";
+    message: string;
+    expected: unknown;
+    actual: unknown[];
+  };
+  precheck?: {
+    status: "satisfied";
+    approvalReference: string;
+    requestId: string;
+    result: unknown;
+  };
+  /** Independent provider verification required by approval-bound publishers. */
+  verification?: {
+    approvalReference: string;
+    priorState: unknown;
+    expectedResourceCount: number;
+    resources: { resourceName: string; requestId: string; result: unknown }[];
+    status: "ambiguous" | "failed" | "succeeded";
+  };
 }
 
 export interface MutationLifecycleConformanceImplementation {
@@ -222,6 +258,8 @@ export function assertMutationReceiptConformance(
   const findings = [
     ...identityConformanceFindings(receipt),
     ...lifecycleConformanceFindings(receipt),
+    ...verificationConformanceFindings(receipt),
+    ...precheckConformanceFindings(receipt),
   ];
   if (findings.length > 0) {
     throw new MutationReceiptConformanceError(findings);
@@ -518,4 +556,85 @@ function updateStep(
       step.key === key ? { key, ...update } : step
     ),
   };
+}
+
+function verificationConformanceFindings(
+  receipt: ConnectorMutationReceipt
+): string[] {
+  const { verification } = receipt;
+  if (!verification) {
+    return [];
+  }
+  const findings: string[] = [];
+  if (
+    !["ambiguous", "failed", "succeeded"].includes(verification.status) ||
+    !Array.isArray(verification.resources)
+  ) {
+    return ["verification status and resources must be valid"];
+  }
+  if (
+    !verification.approvalReference?.trim() ||
+    !Number.isInteger(verification.expectedResourceCount) ||
+    verification.expectedResourceCount < 1
+  ) {
+    findings.push(
+      "verification requires an approval and expected resource count"
+    );
+  }
+  if (
+    verification.status === "succeeded" &&
+    (receipt.status !== "succeeded" ||
+      verification.resources.length !== verification.expectedResourceCount ||
+      new Set(verification.resources.map((resource) => resource.resourceName))
+        .size !== verification.expectedResourceCount ||
+      verification.resources.some(
+        (resource) =>
+          !resource.requestId?.trim() ||
+          !resource.resourceName?.trim() ||
+          resource.result === undefined
+      ))
+  ) {
+    findings.push(
+      "verified execution requires independent request evidence for every resource"
+    );
+  }
+  return findings;
+}
+
+/** #2040/D12: execution success alone never establishes an applied publication. */
+export function assertVerifiedMutationReceipt(
+  receipt: ConnectorMutationReceipt
+): void {
+  assertMutationReceiptConformance(receipt);
+  if (
+    receipt.stage !== "executed" ||
+    receipt.status !== "succeeded" ||
+    receipt.verification?.status !== "succeeded"
+  ) {
+    throw new MutationReceiptConformanceError([
+      "applied requires successful independent provider verification",
+    ]);
+  }
+}
+
+function precheckConformanceFindings(
+  receipt: ConnectorMutationReceipt
+): string[] {
+  const { precheck } = receipt;
+  if (!precheck) {
+    return [];
+  }
+  if (
+    receipt.stage !== "planned" ||
+    receipt.status !== "planned" ||
+    precheck.status !== "satisfied" ||
+    !precheck.approvalReference?.trim() ||
+    !precheck.requestId?.trim() ||
+    precheck.result === undefined
+  ) {
+    return [
+      "satisfied precheck requires independent approved evidence without execution",
+    ];
+  }
+  return [];
 }

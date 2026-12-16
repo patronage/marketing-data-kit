@@ -18,9 +18,20 @@ describe("connector safety contract", () => {
 
     expect(Object.keys(root).toSorted()).toStrictEqual([
       "DEFAULT_GOOGLE_ADS_API_VERSION",
+      "GOOGLE_ADS_API_VERSION_POLICY",
       "GoogleAdsContractError",
       "GoogleAdsRequestError",
+      "assertGoogleAdsMutationPlanFingerprint",
+      "checkGoogleAdsWriteReadiness",
       "createGoogleAdsClient",
+      "createGoogleAdsMutationPlan",
+      "googleAdsMutationEffectKey",
+      "googleAdsMutationOperationKindSchema",
+      "googleAdsMutationOperationSchema",
+      "googleAdsMutationPlanEffectKey",
+      "googleAdsMutationPlanSchema",
+      "googleAdsMutationSourceSchema",
+      "googleAdsTargetAccountSchema",
       "runGoogleAdsReadCanary",
     ]);
     expect(fetchTrap).not.toHaveBeenCalled();
@@ -36,7 +47,6 @@ describe("connector safety contract", () => {
     expect(() =>
       root.createGoogleAdsClient({
         auth: { getAccessToken: async () => "token" },
-        developerToken: "developer-token",
       })
     ).toThrow("A fetch implementation is required.");
   });
@@ -52,7 +62,6 @@ describe("connector safety contract", () => {
       .mockResolvedValue(Response.json({ results: [] }));
     const client = root.createGoogleAdsClient({
       auth: { getAccessToken: async () => "token" },
-      developerToken: "developer-token",
       fetch: fetchMock,
     });
 

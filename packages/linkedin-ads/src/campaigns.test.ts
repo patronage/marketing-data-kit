@@ -11,6 +11,7 @@ describe(createLinkedInCampaignsClient, () => {
         costType: "CPM",
         creativeSelection: "OPTIMIZED",
         dailyBudget: { amount: "50", currencyCode: "USD" },
+        format: "SINGLE_VIDEO",
         id: 141_049_524,
         locale: { country: "US", language: "en" },
         name: "Awareness",
@@ -35,6 +36,7 @@ describe(createLinkedInCampaignsClient, () => {
       campaignGroup: "urn:li:sponsoredCampaignGroup:456",
       costType: "CPM",
       creativeSelection: "OPTIMIZED",
+      format: "SINGLE_VIDEO",
       id: "141049524",
       locale: { country: "US", language: "en" },
       objectiveType: "BRAND_AWARENESS",
@@ -47,7 +49,7 @@ describe(createLinkedInCampaignsClient, () => {
     const url = new URL(String(fetchMock.mock.calls[0]?.[0]));
     expect(url.pathname).toBe("/rest/adAccounts/12345/adCampaigns/141049524");
     expect(fetchMock.mock.calls[0]?.[1]?.headers).toMatchObject({
-      "LinkedIn-Version": "202606",
+      "LinkedIn-Version": "202608",
       "X-Restli-Protocol-Version": "2.0.0",
     });
   });
@@ -104,4 +106,90 @@ describe(createLinkedInCampaignsClient, () => {
       "/rest/adAccounts/12345/adCampaignGroups/512358882"
     );
   });
+
+  it("keeps a campaign group's budget optimization and shared budgets", async () => {
+    const client = createLinkedInCampaignsClient({
+      accessToken: "token",
+      adAccountId: "12345",
+      fetch: vi.fn<typeof fetch>().mockResolvedValue(
+        Response.json({
+          account: "urn:li:sponsoredAccount:12345",
+          budgetOptimization: {
+            bidStrategy: "MAXIMUM_DELIVERY",
+            budgetOptimizationStrategy: "DYNAMIC",
+          },
+          dailyBudget: { amount: "200", currencyCode: "USD" },
+          id: 512_358_882,
+          name: "Dynamic group",
+          runSchedule: { end: 9_876_543_210_123, start: 1_234_567_890_987 },
+          status: "ACTIVE",
+          totalBudget: { amount: "500", currencyCode: "USD" },
+        })
+      ),
+    });
+
+    await expect(client.getCampaignGroup("512358882")).resolves.toMatchObject({
+      budgetOptimization: {
+        bidStrategy: "MAXIMUM_DELIVERY",
+        budgetOptimizationStrategy: "DYNAMIC",
+      },
+      dailyBudget: { amount: "200", currencyCode: "USD" },
+      totalBudget: { amount: "500", currencyCode: "USD" },
+    });
+  });
+
+  // The pinned Campaign Group schema types dailyBudget as BigDecimal.
+  it.each([
+    ["a decimal string", "200.50", { amount: "200.50" }],
+    ["a decimal number", 200.5, { amount: "200.5" }],
+    [
+      "a money object",
+      { amount: "200", currencyCode: "USD" },
+      { amount: "200", currencyCode: "USD" },
+    ],
+  ])(
+    "decodes a campaign group dailyBudget given as %s",
+    async (_shape, dailyBudget, expected) => {
+      const client = createLinkedInCampaignsClient({
+        accessToken: "token",
+        adAccountId: "12345",
+        fetch: vi.fn<typeof fetch>().mockResolvedValue(
+          Response.json({
+            account: "urn:li:sponsoredAccount:12345",
+            budgetOptimization: { budgetOptimizationStrategy: "DYNAMIC" },
+            dailyBudget,
+            id: 512_358_882,
+            name: "Dynamic group",
+            status: "ACTIVE",
+          })
+        ),
+      });
+
+      const group = await client.getCampaignGroup("512358882");
+      expect(group.dailyBudget).toStrictEqual(expected);
+    }
+  );
+
+  it.each([["-5"], ["two hundred"], [true], [""], [-1]])(
+    "rejects a malformed campaign group dailyBudget (%s)",
+    async (dailyBudget) => {
+      const client = createLinkedInCampaignsClient({
+        accessToken: "token",
+        adAccountId: "12345",
+        fetch: vi.fn<typeof fetch>().mockResolvedValue(
+          Response.json({
+            account: "urn:li:sponsoredAccount:12345",
+            dailyBudget,
+            id: 512_358_882,
+            name: "Group",
+            status: "ACTIVE",
+          })
+        ),
+      });
+
+      await expect(client.getCampaignGroup("512358882")).rejects.toThrow(
+        "campaign group read.dailyBudget must be a decimal amount or a money object"
+      );
+    }
+  );
 });

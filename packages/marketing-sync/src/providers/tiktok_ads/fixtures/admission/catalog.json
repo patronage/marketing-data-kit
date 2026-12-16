@@ -1,0 +1,139 @@
+{
+  "streams": [
+    {
+      "cursor_field": ["stat_time_day"],
+      "destination_sync_mode": "append_dedup",
+      "generation_id": 0,
+      "minimum_generation_id": 0,
+      "primary_key": [["campaign_id"], ["stat_time_day"]],
+      "stream": {
+        "json_schema": {
+          "additionalProperties": true,
+          "properties": {
+            "campaign_id": {
+              "type": ["null", "integer"]
+            },
+            "dimensions": {
+              "type": ["null", "object"]
+            },
+            "metrics": {
+              "additionalProperties": true,
+              "properties": {
+                "campaign_name": {
+                  "type": ["null", "string"]
+                },
+                "clicks": {
+                  "type": ["null", "string"]
+                },
+                "conversion": {
+                  "type": ["null", "string"]
+                },
+                "impressions": {
+                  "type": ["null", "string"]
+                },
+                "spend": {
+                  "type": ["null", "string"]
+                }
+              },
+              "type": ["null", "object"]
+            },
+            "stat_time_day": {
+              "type": ["null", "string"]
+            }
+          },
+          "type": "object"
+        },
+        "name": "campaigns_reports_daily",
+        "supported_sync_modes": ["full_refresh", "incremental"]
+      },
+      "sync_id": 0,
+      "sync_mode": "incremental"
+    },
+    {
+      "cursor_field": [],
+      "destination_sync_mode": "append",
+      "generation_id": 0,
+      "minimum_generation_id": 0,
+      "primary_key": [["campaign_id"]],
+      "stream": {
+        "json_schema": {
+          "additionalProperties": true,
+          "properties": {
+            "advertiser_id": {
+              "type": ["null", "integer"]
+            },
+            "budget": {
+              "type": ["null", "number"]
+            },
+            "budget_mode": {
+              "type": ["null", "string"]
+            },
+            "campaign_id": {
+              "type": ["null", "integer"]
+            },
+            "campaign_name": {
+              "type": ["null", "string"]
+            },
+            "campaign_type": {
+              "type": ["null", "string"]
+            },
+            "create_time": {
+              "type": ["null", "string"]
+            },
+            "modify_time": {
+              "type": ["null", "string"]
+            },
+            "objective_type": {
+              "type": ["null", "string"]
+            },
+            "operation_status": {
+              "type": ["null", "string"]
+            },
+            "secondary_status": {
+              "type": ["null", "string"]
+            }
+          },
+          "type": "object"
+        },
+        "name": "campaigns",
+        "supported_sync_modes": ["full_refresh", "incremental"]
+      },
+      "sync_id": 0,
+      "sync_mode": "full_refresh"
+    },
+    {
+      "cursor_field": [],
+      "destination_sync_mode": "append",
+      "generation_id": 0,
+      "minimum_generation_id": 0,
+      "primary_key": [["advertiser_id"]],
+      "stream": {
+        "json_schema": {
+          "additionalProperties": true,
+          "properties": {
+            "advertiser_id": {
+              "type": ["null", "integer"]
+            },
+            "currency": {
+              "type": ["null", "string"]
+            },
+            "name": {
+              "type": ["null", "string"]
+            },
+            "status": {
+              "type": ["null", "string"]
+            },
+            "timezone": {
+              "type": ["null", "string"]
+            }
+          },
+          "type": "object"
+        },
+        "name": "advertisers",
+        "supported_sync_modes": ["full_refresh"]
+      },
+      "sync_id": 0,
+      "sync_mode": "full_refresh"
+    }
+  ]
+}

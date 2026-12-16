@@ -104,7 +104,6 @@ describe(runLinkedInAdsReadCanary, () => {
     expect(client.getAdAccountUser).toHaveBeenCalledWith("urn:li:person:7");
     expect(client.getLeadFormResponses).toHaveBeenCalledWith({
       count: 1,
-      formId: "urn:li:leadGenForm:2",
     });
     expect(client.listTargetingEntities).toHaveBeenCalledWith({
       facet: "urn:li:adTargetingFacet:groups",
@@ -173,14 +172,13 @@ describe(runLinkedInAdsReadCanary, () => {
         "getCampaignGroup",
         "getConversion",
         "getCreative",
-        "getLeadFormResponses",
         "listCreatives",
         "listTargetingEntities",
         "searchTargetingEntities",
       ])
     );
     expect(client.listCreatives).not.toHaveBeenCalled();
-    expect(client.getLeadFormResponses).not.toHaveBeenCalled();
+    expect(client.getLeadFormResponses).toHaveBeenCalledWith({ count: 1 });
   });
 
   it("continues after independent read failures and records safe evidence", async () => {
@@ -289,6 +287,6 @@ describe(runLinkedInAdsReadCanary, () => {
     ).toMatchObject({ reason: expect.stringContaining("discovery failed") });
     expect(
       result.find(({ operation }) => operation === "getLeadFormResponses")
-    ).toMatchObject({ reason: expect.stringContaining("discovery failed") });
+    ).toMatchObject({ status: "passed" });
   });
 });

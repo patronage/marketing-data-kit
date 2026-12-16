@@ -1,0 +1,147 @@
+{
+  "bin": {
+    "marketing-sync": "./dist/cli/bin.mjs"
+  },
+  "dependencies": {
+    "gunshi": "0.37.3",
+    "postgres": "3.4.9",
+    "zod": "4.6.7"
+  },
+  "description": "Composable ingestion primitives and a CLI for Cloudflare-hosted marketing data pipelines, paid and organic.",
+  "devDependencies": {
+    "@electric-sql/pglite": "0.5.17",
+    "@electric-sql/pglite-socket": "0.2.20",
+    "ajv": "8.20.0",
+    "tsdown": "0.23.2",
+    "tsrs": "0.20.0-ts7.1.0-beta",
+    "typescript": "7.1.0-beta",
+    "vitest": "4.1.11"
+  },
+  "engines": {
+    "node": ">=24.0.0 <25.0.0"
+  },
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "development": "./src/index.ts",
+      "default": "./dist/index.mjs"
+    },
+    "./credentials": {
+      "types": "./src/credentials.ts",
+      "development": "./src/credentials.ts",
+      "default": "./dist/credentials.mjs"
+    },
+    "./google-ads": {
+      "types": "./src/google-ads.ts",
+      "development": "./src/google-ads.ts",
+      "default": "./dist/google-ads.mjs"
+    },
+    "./google-search-console": {
+      "types": "./src/google-search-console.ts",
+      "development": "./src/google-search-console.ts",
+      "default": "./dist/google-search-console.mjs"
+    },
+    "./instance": {
+      "types": "./src/instance.ts",
+      "development": "./src/instance.ts",
+      "default": "./dist/instance.mjs"
+    },
+    "./meta-ads": {
+      "types": "./src/meta-ads.ts",
+      "development": "./src/meta-ads.ts",
+      "default": "./dist/meta-ads.mjs"
+    },
+    "./providers": {
+      "types": "./src/providers.ts",
+      "development": "./src/providers.ts",
+      "default": "./dist/providers.mjs"
+    },
+    "./run": {
+      "types": "./src/run.ts",
+      "development": "./src/run.ts",
+      "default": "./dist/run.mjs"
+    },
+    "./schedule": {
+      "types": "./src/schedule.ts",
+      "development": "./src/schedule.ts",
+      "default": "./dist/schedule.mjs"
+    },
+    "./sql": {
+      "types": "./src/sql.ts",
+      "development": "./src/sql.ts",
+      "default": "./dist/sql.mjs"
+    }
+  },
+  "files": [
+    "dist",
+    "src/**/*.ts",
+    "src/providers/*/fixtures/replay/**",
+    "!src/**/*.test.ts",
+    "!src/test-fixtures",
+    "README.md"
+  ],
+  "license": "MIT",
+  "name": "@patronage/marketing-sync",
+  "peerDependencies": {
+    "postgres": "^3.4.9"
+  },
+  "publishConfig": {
+    "access": "public",
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.mts",
+        "default": "./dist/index.mjs"
+      },
+      "./credentials": {
+        "types": "./dist/credentials.d.mts",
+        "default": "./dist/credentials.mjs"
+      },
+      "./google-ads": {
+        "types": "./dist/google-ads.d.mts",
+        "default": "./dist/google-ads.mjs"
+      },
+      "./google-search-console": {
+        "types": "./dist/google-search-console.d.mts",
+        "default": "./dist/google-search-console.mjs"
+      },
+      "./instance": {
+        "types": "./dist/instance.d.mts",
+        "default": "./dist/instance.mjs"
+      },
+      "./meta-ads": {
+        "types": "./dist/meta-ads.d.mts",
+        "default": "./dist/meta-ads.mjs"
+      },
+      "./providers": {
+        "types": "./dist/providers.d.mts",
+        "default": "./dist/providers.mjs"
+      },
+      "./run": {
+        "types": "./dist/run.d.mts",
+        "default": "./dist/run.mjs"
+      },
+      "./schedule": {
+        "types": "./dist/schedule.d.mts",
+        "default": "./dist/schedule.mjs"
+      },
+      "./sql": {
+        "types": "./dist/sql.d.mts",
+        "default": "./dist/sql.mjs"
+      }
+    }
+  },
+  "repository": {
+    "directory": "packages/marketing-sync",
+    "type": "git",
+    "url": "https://github.com/patronage/agentic-marketing-connectors.git"
+  },
+  "scripts": {
+    "build": "tsdown",
+    "check": "pnpm build && pnpm typecheck && pnpm test",
+    "prepack": "pnpm build",
+    "test": "vitest run",
+    "typecheck": "tsrs --noEmit"
+  },
+  "type": "module",
+  "version": "0.4.0"
+}

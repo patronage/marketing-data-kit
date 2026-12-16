@@ -1,0 +1,21 @@
+{
+  "compilerOptions": {
+    "allowImportingTsExtensions": true,
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "noEmit": true,
+    "types": [
+      "@cloudflare/workers-types",
+      "node"
+    ]
+  },
+  "extends": "../../../tsconfig.base.json",
+  "include": [
+    "ads-sync.config.ts",
+    "provider-set.ts",
+    "config/**/*.json",
+    "src/**/*",
+    "images/**/*.test.ts",
+    "scripts/**/*"
+  ]
+}

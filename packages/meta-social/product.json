@@ -1,18 +1,18 @@
 {
   "boundaries": [
-    "Paid insights, audiences, leads, Conversions API, and mutations belong in the Meta Ads package.",
+    "Paid insights, Ad Library, audiences, leads, and Conversions API belong in the Meta Ads package.",
     "Callers supply Page tokens and any required app-secret proof."
   ],
   "capabilities": [
     {
-      "description": "Read Facebook Page posts and engagement evidence through a small fetch-based Graph API client.",
+      "description": "Read and publish Facebook Page posts, photos, and insights, including Facebook Comment listing and moderation.",
       "id": "facebook-pages",
-      "title": "Facebook Page reads"
+      "title": "Facebook Page management"
     },
     {
-      "description": "Read Instagram Business media used by promotion intake, creative analysis, and boost reporting.",
+      "description": "Read and publish Instagram Business media, reply to or delete comments, and research public discovery surfaces.",
       "id": "instagram-media",
-      "title": "Instagram media reads"
+      "title": "Instagram media management"
     }
   ],
   "description": "Worker-safe organic Facebook and Instagram primitives for promotion intake, creative analysis, and reporting inputs.",

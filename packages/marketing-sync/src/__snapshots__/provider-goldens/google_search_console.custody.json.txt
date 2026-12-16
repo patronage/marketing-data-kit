@@ -1,0 +1,175 @@
+{
+  "destinationConfig": {
+    "drop_cascade": false,
+    "jdbc_url_params": "sslmode=verify-full&sslfactory=org.postgresql.ssl.DefaultJavaSSLFactory",
+    "ssl": true,
+    "port": 5432,
+    "raw_data_schema": "t_tenant_alpha__airbyte_raw_google_search_console",
+    "tunnel_method": {
+      "tunnel_method": "NO_TUNNEL"
+    },
+    "unconstrained_number": true,
+    "database": "postgres",
+    "host": "aws.example.invalid",
+    "password": "pa%ss@word",
+    "username": "pscale_writer"
+  },
+  "exchanged": [
+    "stored(global_google_search_console_report_read__service_account_key_json__v1)"
+  ],
+  "plan": {
+    "context": {
+      "connectionId": "google_search_console_default",
+      "connectionVersion": 3,
+      "property": "sc-domain:example.invalid",
+      "provider": "google_search_console",
+      "tenantKey": "tenant-alpha"
+    },
+    "credentials": [
+      {
+        "handle": "global:google-search-console:report-read",
+        "placements": [
+          {
+            "path": [
+              "authorization",
+              "access_token"
+            ],
+            "select": "[function]"
+          }
+        ],
+        "property": "service_account_key_json",
+        "ref": {
+          "secretName": "global_google_search_console_report_read__service_account_key_json__v1",
+          "secretVersion": 1,
+          "storeId": "00000000000000000000000000000000"
+        },
+        "role": "service_account_key_json",
+        "target": "source"
+      },
+      {
+        "handle": "client:tenant-alpha:planetscale:report-read",
+        "placements": [
+          {
+            "path": [
+              "database"
+            ],
+            "secret": false,
+            "select": "[function]"
+          },
+          {
+            "path": [
+              "host"
+            ],
+            "secret": false,
+            "select": "[function]"
+          },
+          {
+            "path": [
+              "password"
+            ],
+            "select": "[function]"
+          },
+          {
+            "path": [
+              "username"
+            ],
+            "select": "[function]"
+          }
+        ],
+        "property": "planetscale_writer_url",
+        "ref": {
+          "secretName": "client_tenant_alpha_planetscale_report_read__planetscale_writer_url__v1",
+          "secretVersion": 1,
+          "storeId": "00000000000000000000000000000000"
+        },
+        "role": "planetscale_writer_url",
+        "target": "destination"
+      }
+    ],
+    "destinationTemplate": {
+      "drop_cascade": false,
+      "jdbc_url_params": "sslmode=verify-full&sslfactory=org.postgresql.ssl.DefaultJavaSSLFactory",
+      "ssl": true,
+      "port": 5432,
+      "raw_data_schema": "t_tenant_alpha__airbyte_raw_google_search_console",
+      "tunnel_method": {
+        "tunnel_method": "NO_TUNNEL"
+      },
+      "unconstrained_number": true
+    },
+    "sourceTemplate": {
+      "authorization": {
+        "auth_type": "Client"
+      },
+      "custom_reports_array": [
+        {
+          "dimensions": [
+            "query",
+            "page"
+          ],
+          "name": "search_analytics_query_page"
+        }
+      ],
+      "data_state": "final",
+      "end_date": "2026-11-07",
+      "site_urls": [
+        "sc-domain:example.invalid",
+        "https://www.example.invalid/"
+      ],
+      "start_date": "2026-11-01"
+    }
+  },
+  "receipts": [
+    {
+      "bindings": [
+        {
+          "custody": "secrets-store",
+          "role": "service_account_key_json",
+          "secretName": "global_google_search_console_report_read__service_account_key_json__v1",
+          "secretVersion": 1,
+          "storeId": "00000000000000000000000000000000"
+        },
+        {
+          "custody": "secrets-store",
+          "role": "planetscale_writer_url",
+          "secretName": "client_tenant_alpha_planetscale_report_read__planetscale_writer_url__v1",
+          "secretVersion": 1,
+          "storeId": "00000000000000000000000000000000"
+        }
+      ],
+      "connectionId": "google_search_console_default",
+      "connectionVersion": 3,
+      "handles": [
+        "global:google-search-console:report-read",
+        "client:tenant-alpha:planetscale:report-read"
+      ],
+      "property": "sc-domain:example.invalid",
+      "provider": "google_search_console",
+      "resolvedAt": "2026-11-27T00:00:00.000Z",
+      "schemaVersion": 1,
+      "tenantKey": "tenant-alpha"
+    }
+  ],
+  "sourceConfig": {
+    "authorization": {
+      "auth_type": "Client",
+      "access_token": "minted-from(stored(global_google_search_console_report_read__service_account_key_json__v1))"
+    },
+    "custom_reports_array": [
+      {
+        "dimensions": [
+          "query",
+          "page"
+        ],
+        "name": "search_analytics_query_page"
+      }
+    ],
+    "data_state": "final",
+    "end_date": "2026-11-07",
+    "site_urls": [
+      "sc-domain:example.invalid",
+      "https://www.example.invalid/"
+    ],
+    "start_date": "2026-11-01"
+  }
+}

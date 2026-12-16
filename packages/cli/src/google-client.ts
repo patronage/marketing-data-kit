@@ -1,44 +1,29 @@
-import { createGoogleAdsClient } from "@patronage/google-ads";
 import type { GoogleAdsServiceClient } from "@patronage/google-ads";
-import { createGoogleOAuthRefreshAdapter } from "@patronage/google-ads/oauth";
+import {
+  createGoogleAdsClientFromEnvironment,
+  GOOGLE_ADS_ENVIRONMENT_NAMES,
+} from "@patronage/google-ads/environment";
 
-import { loadLocalDotenv, optionalEnv, requireEnv } from "./local-env.js";
+import { assertResolvedEnv, loadLocalDotenv, requireEnv } from "./local-env.js";
 
 const cliSourceDirectory = import.meta.dirname;
 
-export function createLocalGoogleAdsClient(): GoogleAdsServiceClient {
-  loadLocalDotenv([process.cwd(), cliSourceDirectory]);
-
-  const env = readGoogleAdsEnv();
-  const auth = createGoogleOAuthRefreshAdapter({
-    credentials: {
-      clientId: env.clientId,
-      clientSecret: env.clientSecret,
-      refreshToken: env.refreshToken,
-    },
-  });
-
-  return createGoogleAdsClient({
-    auth,
-    developerToken: env.developerToken,
-    loginCustomerId: env.loginCustomerId,
-  });
+/**
+ * Build the client from an already-loaded environment. Unresolved secret
+ * locators are rejected here, before the public reader sees the record,
+ * so locator text can never reach the provider as a credential.
+ */
+export function createGoogleAdsClientFromLocalEnvironment(
+  env: NodeJS.ProcessEnv
+): GoogleAdsServiceClient {
+  assertResolvedEnv(Object.values(GOOGLE_ADS_ENVIRONMENT_NAMES), env);
+  return createGoogleAdsClientFromEnvironment(env);
 }
 
-function readGoogleAdsEnv(): {
-  clientId: string;
-  clientSecret: string;
-  developerToken: string;
-  loginCustomerId?: string;
-  refreshToken: string;
-} {
-  return {
-    clientId: requireEnv("GOOGLE_ADS_CLIENT_ID"),
-    clientSecret: requireEnv("GOOGLE_ADS_CLIENT_SECRET"),
-    developerToken: requireEnv("GOOGLE_ADS_DEVELOPER_TOKEN"),
-    loginCustomerId: optionalEnv("GOOGLE_ADS_LOGIN_CUSTOMER_ID"),
-    refreshToken: requireEnv("GOOGLE_ADS_REFRESH_TOKEN"),
-  };
+/** Load `.env`, then build the client through the shared `GOOGLE_ADS_*` reader. */
+export function createLocalGoogleAdsClient(): GoogleAdsServiceClient {
+  loadLocalDotenv([process.cwd(), cliSourceDirectory]);
+  return createGoogleAdsClientFromLocalEnvironment(process.env);
 }
 
 export function readLocalGoogleAdsEnvironment(): {

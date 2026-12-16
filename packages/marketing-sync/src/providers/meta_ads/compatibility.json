@@ -1,0 +1,6 @@
+{
+  "imagePin": "airbyte/source-facebook-marketing:5.2.11@sha256:4d6c916b29862ded4b5b94feea0b8ef75899f34c364e4884312e50414b6d447c",
+  "effectiveApi": "Marketing API `v23.0`, derived from the bundled `facebook-business` SDK 23.0.3 in the upstream changelog for 5.2.11; upstream bumped that SDK in 5.2.12 ahead of the `v23.0` sunset",
+  "deadline": "Meta sunset Marketing API `v23.0` on 2026-06-09, which has passed. The pin stays unchanged until requalified.",
+  "source": "https://github.com/airbytehq/airbyte/blob/master/docs/integrations/sources/facebook-marketing.md#changelog"
+}

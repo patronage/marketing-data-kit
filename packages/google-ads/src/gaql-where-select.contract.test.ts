@@ -10,19 +10,31 @@ import {
   getAssetPolicyDiagnostics,
   getAssetTopCombinations,
   getCampaignLocationCriteria,
+  getCampaignNegativeKeywords,
+  getCampaignOptimizationScores,
   getCampaignPerformance,
   getCampaignSearchTerms,
   getChangeEvents,
   getChangeStatusChanges,
   getClickDetails,
+  getConversionsByAction,
+  getCustomerNegativeKeywords,
+  getCustomerOptimizationScore,
+  getAdInventory,
+  getAdPerformance,
+  getDailyPerformance,
   getDevicePerformance,
   getGenderPerformance,
   getGeographicPerformance,
   getIncomeRangePerformance,
+  getKeywordInventory,
   getKeywordPerformance,
   getLocationCriterionPerformance,
   getReachFrequencyPerformance,
+  getResponsiveSearchAdAssetPerformance,
+  getResponsiveSearchAdDiagnostics,
   getSearchTerms,
+  getSharedSetNegativeKeywords,
   getVideoPerformance,
 } from "./reports/index.js";
 import {
@@ -34,9 +46,16 @@ import type { GoogleAdsClient } from "./rest/index.js";
 import {
   getCampaignConversionGoals,
   getConversionActions,
+  getConversionGoalCampaignConfigs,
+  getConversionTrackingAudit,
+  getConversionTrackingSetting,
+  getCustomConversionGoals,
   getCustomerConversionGoals,
+  getProductLinks,
 } from "./workflows/conversion-goals.js";
 import { getRecommendations } from "./workflows/recommendations.js";
+import type { SearchOptimizationMutationPlan } from "./workflows/validate-search-optimization.js";
+import { validateSearchOptimizationPlan } from "./workflows/validate-search-optimization.js";
 
 // Google Ads API v24 rejects queries whose WHERE clause references a field
 // missing from SELECT (EXPECTED_REFERENCED_FIELD_IN_SELECT_CLAUSE). Core date
@@ -91,8 +110,199 @@ function captureClient(rows: Record<string, unknown>[] = []): {
   };
 }
 
+function captureWorkflowClient(resultSets: Record<string, unknown>[][]): {
+  client: GoogleAdsClient;
+  queries: () => string[];
+} {
+  const remaining = [...resultSets];
+  const search = vi
+    .fn<GoogleAdsClient["search"]>()
+    .mockImplementation(async () => ({
+      requestId: "req",
+      rows: remaining.shift() ?? [],
+    }));
+  const mutate = vi.fn<GoogleAdsClient["mutate"]>().mockResolvedValue({
+    mutateOperationResponses: [],
+    requestId: "validate-request",
+  });
+  return {
+    client: { mutate, search } as unknown as GoogleAdsClient,
+    queries: () => search.mock.calls.map(([request]) => request.query),
+  };
+}
+
 const REPORT_INPUT = { campaignId: "77", customerId: "123", days: 30 } as const;
 const CLICK_DATE = new Date(Date.now() - 86_400_000).toISOString().slice(0, 10);
+const EVIDENCE_WINDOW = { since: "2026-07-01", until: "2026-07-30" } as const;
+
+function keywordRow(): Record<string, unknown> {
+  return {
+    adGroup: { id: "200", status: "ENABLED" },
+    adGroupCriterion: {
+      criterionId: "300",
+      keyword: { matchType: "PHRASE", text: "community help" },
+      negative: false,
+      status: "ENABLED",
+      type: "KEYWORD",
+    },
+    campaign: {
+      advertisingChannelType: "SEARCH",
+      id: "100",
+      status: "ENABLED",
+    },
+    metrics: { conversions: 0, impressions: 10 },
+  };
+}
+
+function searchTermRow(conversions = 0): Record<string, unknown> {
+  return {
+    adGroup: { id: "200", status: "ENABLED" },
+    campaign: {
+      advertisingChannelType: "SEARCH",
+      id: "100",
+      status: "ENABLED",
+    },
+    metrics: { conversions, impressions: 10 },
+    searchTermView: { searchTerm: "unrelated jobs" },
+  };
+}
+
+const SEARCH_OPTIMIZATION_BASE = {
+  candidateId: "candidate-contract",
+  customerId: "1234567890",
+} as const;
+
+interface SearchOptimizationQueryDriver {
+  name: string;
+  plan: SearchOptimizationMutationPlan;
+  resultSets: Record<string, unknown>[][];
+}
+
+const searchOptimizationDrivers: SearchOptimizationQueryDriver[] = [
+  {
+    name: "responsive search ad update",
+    plan: {
+      ...SEARCH_OPTIMIZATION_BASE,
+      adGroupId: "200",
+      campaignId: "100",
+      expected: {
+        descriptions: [{ text: "Synthetic description" }],
+        headlines: [{ text: "Synthetic headline" }],
+        path1: null,
+        path2: null,
+        status: "ENABLED",
+      },
+      kind: "responsive-search-ad-update",
+      update: {
+        adId: "400",
+        headlines: [
+          { text: "Updated headline one" },
+          { text: "Updated headline two" },
+          { text: "Updated headline three" },
+        ],
+      },
+    },
+    resultSets: [
+      [
+        {
+          adGroup: { id: "200", status: "ENABLED" },
+          adGroupAd: {
+            ad: {
+              id: "400",
+              responsiveSearchAd: {
+                descriptions: [{ text: "Synthetic description" }],
+                headlines: [{ text: "Synthetic headline" }],
+              },
+              type: "RESPONSIVE_SEARCH_AD",
+            },
+            status: "ENABLED",
+          },
+          campaign: {
+            advertisingChannelType: "SEARCH",
+            id: "100",
+            status: "ENABLED",
+          },
+        },
+      ],
+    ],
+  },
+  ...(["positive-keyword-pause", "positive-keyword-remove"] as const).map(
+    (kind) => ({
+      name: kind,
+      plan: {
+        ...SEARCH_OPTIMIZATION_BASE,
+        adGroupId: "200",
+        campaignId: "100",
+        criterionId: "300",
+        expectedConversions: 0,
+        expectedMatchType: "PHRASE" as const,
+        expectedStatus: "ENABLED" as const,
+        expectedText: "community help",
+        kind,
+        window: EVIDENCE_WINDOW,
+      },
+      resultSets: [[keywordRow()]],
+    })
+  ),
+  {
+    name: "positive keyword replacement",
+    plan: {
+      ...SEARCH_OPTIMIZATION_BASE,
+      adGroupId: "200",
+      campaignId: "100",
+      criterionId: "300",
+      expectedConversions: 0,
+      expectedMatchType: "PHRASE",
+      expectedStatus: "ENABLED",
+      expectedText: "community help",
+      kind: "positive-keyword-replace",
+      replacement: { matchType: "EXACT", text: "local community help" },
+      window: EVIDENCE_WINDOW,
+    },
+    resultSets: [[keywordRow()], []],
+  },
+  {
+    name: "search term promotion",
+    plan: {
+      ...SEARCH_OPTIMIZATION_BASE,
+      adGroupId: "200",
+      campaignId: "100",
+      expectedConversions: 2,
+      kind: "search-term-promotion",
+      keyword: { matchType: "EXACT", text: "unrelated jobs" },
+      searchTerm: "unrelated jobs",
+      window: EVIDENCE_WINDOW,
+    },
+    resultSets: [[searchTermRow(2)], []],
+  },
+  {
+    name: "campaign negative keyword",
+    plan: {
+      ...SEARCH_OPTIMIZATION_BASE,
+      campaignId: "100",
+      expectedConversions: 0,
+      kind: "campaign-negative-keyword-add",
+      keyword: { matchType: "PHRASE", text: "unrelated jobs" },
+      searchTerm: "unrelated jobs",
+      window: EVIDENCE_WINDOW,
+    },
+    resultSets: [[searchTermRow()], [], []],
+  },
+  {
+    name: "ad-group negative keyword",
+    plan: {
+      ...SEARCH_OPTIMIZATION_BASE,
+      adGroupId: "200",
+      campaignId: "100",
+      expectedConversions: 0,
+      kind: "ad-group-negative-keyword-add",
+      keyword: { matchType: "EXACT", text: "unrelated jobs" },
+      searchTerm: "unrelated jobs",
+      window: EVIDENCE_WINDOW,
+    },
+    resultSets: [[searchTermRow()], []],
+  },
+];
 
 interface QueryDriver {
   name: string;
@@ -121,6 +331,41 @@ const drivers: QueryDriver[] = [
   {
     name: "search terms report",
     run: (client) => getSearchTerms(client, REPORT_INPUT),
+  },
+  ...(["ad", "adGroup", "campaign", "keyword", "searchTerm"] as const).map(
+    (level) => ({
+      name: `daily performance at the ${level} level`,
+      run: (client: GoogleAdsClient) =>
+        getDailyPerformance(client, { ...REPORT_INPUT, level }),
+    })
+  ),
+  {
+    name: "ad performance report",
+    run: (client) =>
+      getAdPerformance(client, { ...REPORT_INPUT, adGroupId: "88" }),
+  },
+  {
+    name: "ad inventory",
+    run: (client) =>
+      getAdInventory(client, {
+        adGroupId: "88",
+        campaignId: "77",
+        customerId: "123",
+      }),
+  },
+  {
+    name: "keyword inventory",
+    run: (client) =>
+      getKeywordInventory(client, {
+        adGroupId: "88",
+        campaignId: "77",
+        customerId: "123",
+      }),
+  },
+  {
+    name: "search terms report with the matched keyword",
+    run: (client) =>
+      getSearchTerms(client, { ...REPORT_INPUT, matchedKeyword: true }),
   },
   {
     name: "campaign search terms report",
@@ -168,6 +413,45 @@ const drivers: QueryDriver[] = [
         campaignId: "77",
         customerId: "123",
       }),
+  },
+  {
+    name: "campaign negative keywords report",
+    run: (client) => getCampaignNegativeKeywords(client, { customerId: "123" }),
+  },
+  {
+    // Seeded so the linked-shared-set join query also runs and is checked.
+    name: "account negative keywords report",
+    rows: [
+      {
+        customerNegativeCriterion: {
+          id: "501",
+          negativeKeywordList: { sharedSet: "customers/123/sharedSets/901" },
+          type: "NEGATIVE_KEYWORD_LIST",
+        },
+      },
+    ],
+    run: (client) => getCustomerNegativeKeywords(client, { customerId: "123" }),
+  },
+  {
+    // Seeded so the shared-criterion member query also runs and is checked.
+    name: "shared set negative keywords report",
+    rows: [
+      {
+        campaign: { id: "77" },
+        campaignSharedSet: {
+          sharedSet: "customers/123/sharedSets/902",
+          status: "ENABLED",
+        },
+        sharedSet: {
+          id: "902",
+          name: "Brand exclusions",
+          status: "ENABLED",
+          type: "NEGATIVE_KEYWORDS",
+        },
+      },
+    ],
+    run: (client) =>
+      getSharedSetNegativeKeywords(client, { customerId: "123" }),
   },
   {
     name: "location criterion performance report",
@@ -225,6 +509,38 @@ const drivers: QueryDriver[] = [
       }),
   },
   {
+    name: "responsive search ad diagnostics report",
+    run: (client) =>
+      getResponsiveSearchAdDiagnostics(client, {
+        adGroupId: "88",
+        campaignId: "77",
+        customerId: "123",
+      }),
+  },
+  {
+    name: "responsive search ad linked-asset performance report",
+    run: (client) =>
+      getResponsiveSearchAdAssetPerformance(client, {
+        adGroupId: "88",
+        campaignId: "77",
+        customerId: "123",
+        days: 30,
+      }),
+  },
+  {
+    name: "customer optimization score report",
+    run: (client) =>
+      getCustomerOptimizationScore(client, { customerId: "123" }),
+  },
+  {
+    name: "campaign optimization scores report",
+    run: (client) =>
+      getCampaignOptimizationScores(client, {
+        campaignId: "77",
+        customerId: "123",
+      }),
+  },
+  {
     name: "Ad Grant compliance checks",
     run: (client) => runComplianceChecks(client, { customerId: "123" }),
   },
@@ -240,6 +556,57 @@ const drivers: QueryDriver[] = [
   {
     name: "conversion actions",
     run: (client) => getConversionActions(client, { customerId: "123" }),
+  },
+  {
+    name: "conversion actions (removed + tag snippets)",
+    run: (client) =>
+      getConversionActions(client, {
+        customerId: "123",
+        includeRemoved: true,
+        includeTagSnippets: true,
+      }),
+  },
+  {
+    name: "conversion goal campaign configs (campaign filter)",
+    run: (client) =>
+      getConversionGoalCampaignConfigs(client, {
+        campaignId: "77",
+        customerId: "123",
+      }),
+  },
+  {
+    name: "custom conversion goals",
+    run: (client) => getCustomConversionGoals(client, { customerId: "123" }),
+  },
+  {
+    name: "conversion tracking setting",
+    rows: [{ customer: { id: "123" } }],
+    run: (client) =>
+      getConversionTrackingSetting(client, { customerId: "123" }),
+  },
+  {
+    name: "product links",
+    run: (client) => getProductLinks(client, { customerId: "123" }),
+  },
+  {
+    name: "conversions by action (account)",
+    run: (client) =>
+      getConversionsByAction(client, { customerId: "123", days: 30 }),
+  },
+  {
+    name: "conversions by action (campaign filter)",
+    run: (client) => getConversionsByAction(client, REPORT_INPUT),
+  },
+  {
+    name: "conversion tracking audit",
+    rows: [{ customer: { id: "123" } }],
+    run: (client) =>
+      getConversionTrackingAudit(client, {
+        adGrants: true,
+        customerId: "123",
+        dateRange: { days: 30 },
+        referenceDate: "2026-09-27",
+      }),
   },
   {
     name: "customer conversion goals",
@@ -303,6 +670,22 @@ describe("GAQL v24 WHERE/SELECT contract", () => {
     async ({ rows, run }) => {
       const { client, queries } = captureClient(rows);
       await run(client);
+      const captured = queries();
+      expect(captured.length).toBeGreaterThan(0);
+      for (const query of captured) {
+        expect(
+          missingWhereFields(query),
+          `WHERE fields missing from SELECT in: ${query}`
+        ).toStrictEqual([]);
+      }
+    }
+  );
+
+  it.each(searchOptimizationDrivers)(
+    "search optimization $name selects every WHERE-referenced field",
+    async ({ plan, resultSets }) => {
+      const { client, queries } = captureWorkflowClient(resultSets);
+      await validateSearchOptimizationPlan(client, plan);
       const captured = queries();
       expect(captured.length).toBeGreaterThan(0);
       for (const query of captured) {

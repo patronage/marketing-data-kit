@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { listRecentPosts } from "./list-recent-posts.js";
+import { getProviderCapabilities } from "./provider-capabilities.js";
 import type { ListRecentPostsResult, XProviderName } from "./types.js";
 
 describe(listRecentPosts, () => {
@@ -16,6 +17,7 @@ describe(listRecentPosts, () => {
       {
         createProvider(provider) {
           return {
+            capabilities: getProviderCapabilities(provider),
             async listRecentPosts(): Promise<ListRecentPostsResult> {
               return {
                 handle: "ExampleCommunityFund",
@@ -46,6 +48,7 @@ describe(listRecentPosts, () => {
       {
         createProvider(provider) {
           return {
+            capabilities: getProviderCapabilities(provider),
             async listRecentPosts(): Promise<ListRecentPostsResult> {
               return {
                 handle: "ExampleCommunityFund",
@@ -92,6 +95,7 @@ describe(listRecentPosts, () => {
         createProvider(provider) {
           usedProviders.push(provider);
           return {
+            capabilities: getProviderCapabilities(provider),
             async listRecentPosts(): Promise<ListRecentPostsResult> {
               return {
                 handle: "ExampleCommunityFund",

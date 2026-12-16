@@ -1,10 +1,21 @@
 import { normalizeCustomerId } from "../core/index.js";
 import type { GoogleAdsRow } from "../core/index.js";
 import { GoogleAdsContractError } from "./google-ads-contract-error.js";
+import { DEFAULT_GOOGLE_ADS_API_VERSION } from "./provider-version.js";
+import {
+  isRetryableReadPath,
+  isTransientStatus,
+  READ_RETRY_MAX_ATTEMPTS,
+  readRetryWaitMs,
+  requestedRetryDelayMs,
+} from "./read-retry.js";
 
 export { GoogleAdsContractError } from "./google-ads-contract-error.js";
-
-export const DEFAULT_GOOGLE_ADS_API_VERSION = "v24";
+export {
+  DEFAULT_GOOGLE_ADS_API_VERSION,
+  GOOGLE_ADS_API_VERSION_POLICY,
+  type GoogleAdsApiVersionPolicy,
+} from "./provider-version.js";
 
 export interface GoogleAdsAuthProvider {
   getAccessToken: () => Promise<string>;
@@ -13,24 +24,41 @@ export interface GoogleAdsAuthProvider {
 export interface GoogleAdsClientOptions {
   apiVersion?: string;
   auth: GoogleAdsAuthProvider;
-  developerToken: string;
   fetch?: typeof fetch;
   loginCustomerId?: string;
+  /**
+   * Read-request retry hooks (#2233 round 10b), injectable for tests:
+   * `sleep` waits between attempts and `random` (0-1) sets the jitter.
+   */
+  readRetry?: {
+    random?: () => number;
+    sleep?: (milliseconds: number, signal?: AbortSignal) => Promise<void>;
+  };
 }
 
 export class GoogleAdsRequestError extends Error {
+  /** Requests made, including read retries (#2233 round 10b). */
+  readonly attempts: number;
   readonly requestId: string | null;
   readonly status: number;
+  /**
+   * A rate-limit or transient server failure (HTTP 429, 500, 503) rather
+   * than a request Google Ads rejected on its merits.
+   */
+  readonly transient: boolean;
 
   constructor(input: {
+    attempts?: number;
     message: string;
     requestId: string | null;
     status: number;
   }) {
     super(input.message);
     this.name = "GoogleAdsRequestError";
+    this.attempts = input.attempts ?? 1;
     this.requestId = input.requestId;
     this.status = input.status;
+    this.transient = isTransientStatus(input.status);
   }
 }
 
@@ -208,6 +236,23 @@ export function createGoogleAdsClient(
   GoogleAdsRecommendationClient {
   const apiVersion = options.apiVersion ?? DEFAULT_GOOGLE_ADS_API_VERSION;
   const fetchImplementation = options.fetch ?? globalThis.fetch;
+  const sleep =
+    options.readRetry?.sleep ??
+    ((milliseconds: number, signal?: AbortSignal) =>
+      // oxlint-disable-next-line promise/avoid-new -- the REST client stays runtime-neutral (Workers and Node), so it uses the global timer.
+      new Promise<void>((resolve, reject) => {
+        // #2233 review fix: an aborted caller stops waiting at once.
+        const aborted = () => {
+          clearTimeout(timer);
+          reject(signal?.reason);
+        };
+        const timer = setTimeout(() => {
+          signal?.removeEventListener("abort", aborted);
+          resolve();
+        }, milliseconds);
+        signal?.addEventListener("abort", aborted, { once: true });
+      }));
+  const random = options.readRetry?.random ?? Math.random;
 
   if (!fetchImplementation) {
     throw new Error("A fetch implementation is required.");
@@ -235,7 +280,6 @@ export function createGoogleAdsClient(
     const headers: Record<string, string> = {
       authorization: `Bearer ${accessToken}`,
       "content-type": "application/json",
-      "developer-token": options.developerToken,
     };
 
     if (options.loginCustomerId) {
@@ -254,22 +298,47 @@ export function createGoogleAdsClient(
       requestInit.signal = signal;
     }
 
-    const response = await fetchImplementation(
-      `https://googleads.googleapis.com/${apiVersion}/${path}`,
-      requestInit
-    );
-
-    const requestId = response.headers.get("request-id");
-
-    if (!response.ok) {
-      throw new GoogleAdsRequestError({
-        message: `Google Ads request failed with status ${response.status}: ${await response.text()}`,
-        requestId,
-        status: response.status,
-      });
+    // #2233 round 10b: reads retry a rate limit or transient server error
+    // a bounded number of times; everything else, mutations included, fails
+    // on the first non-OK response as before.
+    const maxAttempts = isRetryableReadPath(path) ? READ_RETRY_MAX_ATTEMPTS : 1;
+    let waitedMs = 0;
+    for (let attempt = 1; ; attempt += 1) {
+      // oxlint-disable-next-line no-await-in-loop -- each retry waits on the previous failure.
+      const response = await fetchImplementation(
+        `https://googleads.googleapis.com/${apiVersion}/${path}`,
+        requestInit
+      );
+      const requestId = response.headers.get("request-id");
+      if (response.ok) {
+        // oxlint-disable-next-line no-await-in-loop -- the loop ends here.
+        return { data: await response.json(), requestId };
+      }
+      // oxlint-disable-next-line no-await-in-loop -- the body decides the retry.
+      const text = await response.text();
+      const wait =
+        attempt < maxAttempts && isTransientStatus(response.status)
+          ? readRetryWaitMs({
+              attempt,
+              random,
+              requestedMs: requestedRetryDelayMs(text),
+              waitedMs,
+            })
+          : null;
+      if (wait === null) {
+        throw new GoogleAdsRequestError({
+          attempts: attempt,
+          message: `Google Ads request failed with status ${response.status}: ${text}`,
+          requestId,
+          status: response.status,
+        });
+      }
+      waitedMs += wait;
+      signal?.throwIfAborted();
+      // oxlint-disable-next-line no-await-in-loop -- bounded backoff between attempts.
+      await (signal ? sleep(wait, signal) : sleep(wait));
+      signal?.throwIfAborted();
     }
-
-    return { data: await response.json(), requestId };
   }
 
   return {

@@ -1,0 +1,59 @@
+{
+  "streams": [
+    {
+      "cursor_field": ["TimePeriod"],
+      "destination_sync_mode": "append",
+      "generation_id": 0,
+      "minimum_generation_id": 0,
+      "primary_key": [],
+      "stream": {
+        "json_schema": {
+          "additionalProperties": true,
+          "properties": {
+            "AccountId": {
+              "type": ["null", "string"]
+            },
+            "AccountName": {
+              "type": ["null", "string"]
+            },
+            "CampaignId": {
+              "type": ["null", "string"]
+            },
+            "CampaignName": {
+              "type": ["null", "string"]
+            },
+            "CampaignStatus": {
+              "type": ["null", "string"]
+            },
+            "TimePeriod": {
+              "type": ["null", "string"]
+            },
+            "CurrencyCode": {
+              "type": ["null", "string"]
+            },
+            "Impressions": {
+              "type": ["null", "string"]
+            },
+            "Clicks": {
+              "type": ["null", "string"]
+            },
+            "Spend": {
+              "type": ["null", "string"]
+            },
+            "Conversions": {
+              "type": ["null", "string"]
+            },
+            "Revenue": {
+              "type": ["null", "string"]
+            }
+          },
+          "type": ["null", "object"]
+        },
+        "name": "campaign_daily_performance",
+        "supported_sync_modes": ["full_refresh", "incremental"]
+      },
+      "sync_id": 0,
+      "sync_mode": "incremental"
+    }
+  ]
+}

@@ -22,6 +22,7 @@ describe("Google local OAuth", () => {
     expect(url.searchParams.get("state")).toBe("state");
     expect(url.searchParams.get("access_type")).toBe("offline");
   });
+
   it("exchanges a callback code", async () => {
     const fetchMock = vi.fn<typeof fetch>().mockResolvedValue(
       Response.json({
@@ -40,6 +41,7 @@ describe("Google local OAuth", () => {
       })
     ).resolves.toMatchObject({ refresh_token: "refresh" });
   });
+
   it("keeps OAuth alive when the browser opener is unavailable", () => {
     let errorListener: ((error: Error) => void) | undefined;
     const unref = vi.fn<() => void>();

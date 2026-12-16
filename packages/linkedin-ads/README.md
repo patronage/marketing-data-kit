@@ -28,16 +28,27 @@ const client = createLinkedInAdsClient({
   adAccountId: "urn:li:sponsoredAccount:123",
 });
 
-const rows = await client.getAnalytics({
+const page = await client.getAnalytics({
   pivot: "CAMPAIGN",
   since: { year: 2026, month: 3, day: 31 },
   until: { year: 2026, month: 4, day: 1 },
 });
 ```
 
-The default `LinkedIn-Version` is `202606` and remains overridable with the `apiVersion` client option. LinkedIn sunsets monthly Marketing API versions; unsupported overrides are sent unchanged so the provider failure remains visible instead of being silently rewritten.
+The default `LinkedIn-Version` is `202608` (the August 2026 release current for this connector) and remains overridable with the `apiVersion` client option. LinkedIn sunsets monthly Marketing API versions; unsupported overrides are sent unchanged so the provider failure remains visible instead of being silently rewritten. Product-gated surfaces such as Lead Sync and Conversions remain live-unverified unless the caller has separately approved access. The generated [provider compatibility matrix](https://marketing-connectors.patronage.com/reference/provider-compatibility) lists this target with its review deadline.
 
 Successful read responses are validated before normalization. Malformed JSON or a `200` response without the expected `elements` collection fails explicitly rather than being converted into plausible empty reporting data.
+
+Before any write work starts, prove that the token may write to the ad account:
+
+```ts
+import { checkLinkedInWriteReadiness } from "@patronage/linkedin-ads";
+
+const readiness = await checkLinkedInWriteReadiness({ client });
+// { ready, checks: [{ check, status, detail, fix }] }
+```
+
+It checks that the account is `ACTIVE`, that the member is Campaign manager or higher, that the developer app may write to the account, and that the member may author ads for the Page (`organizationUrn`, else the account's own reference). LinkedIn has no validate-only write and validates fields before it checks the app's ad account list, so a malformed probe can answer 422 while every real write is refused. The app check therefore sends one well-formed write that changes nothing: it rewrites an existing draft, paused, or active campaign group's name with its current value. It never creates an object. With no campaign group to rewrite, the app check reports `unproven` instead of guessing. `patronage linkedin ads write-check` runs it locally.
 
 Run the complete credentialed, read-only surface canary with an already configured client:
 

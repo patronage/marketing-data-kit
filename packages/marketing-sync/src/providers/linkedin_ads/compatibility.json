@@ -1,0 +1,10 @@
+{
+  "imagePin": "airbyte/source-linkedin-ads:6.2.13@sha256:88ad3f97231f3e009e298f74e71e9ec913100a8b868f35a2e868ad431347564f",
+  "effectiveApi": "LinkedIn Marketing API `LinkedIn-Version: 202601`, read from all 21 request headers in the image's bundled `manifest.yaml` (checked in the pulled image, 2026-11-26). The direct `@patronage/linkedin-ads` client targets `202608`",
+  "deadline": "LinkedIn supports each monthly Marketing API version for at least one year, so `202601` is due to sunset around January 2027. Confirm the date on LinkedIn's migrations page and requalify a newer image before then.",
+  "source": "https://github.com/airbytehq/airbyte/blob/master/airbyte-integrations/connectors/source-linkedin-ads/manifest.yaml",
+  "status": {
+    "text": "static admission; live run pending",
+    "link": "https://github.com/patronage/paitronage/issues/2498"
+  }
+}

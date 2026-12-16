@@ -1,0 +1,159 @@
+{
+  "profileKeyOf": {
+    "google_ads_default": "google_ads_default",
+    "google_search_console_default": "google_search_console_default",
+    "meta_ads_metadata": "meta_ads_metadata",
+    "meta_ads_performance": "meta_ads_performance",
+    "google_ads": null,
+    "unknown_profile": null
+  },
+  "profileProvider": {
+    "google_ads_default": "google_ads",
+    "google_search_console_default": "google_search_console",
+    "meta_ads_metadata": "meta_ads",
+    "meta_ads_performance": "meta_ads"
+  },
+  "viewProfiles": {
+    "ads_ad_context": [
+      "google_ads_default",
+      "meta_ads_metadata"
+    ],
+    "ads_ad_daily": [
+      "google_ads_default",
+      "meta_ads_performance"
+    ],
+    "ads_campaign_daily": [
+      "google_ads_default",
+      "meta_ads_performance"
+    ],
+    "ads_group_daily": [
+      "google_ads_default",
+      "meta_ads_performance"
+    ],
+    "google_ads_keyword_daily": [
+      "google_ads_default"
+    ],
+    "google_ads_search_term_daily": [
+      "google_ads_default"
+    ],
+    "gsc_query_page_daily": [
+      "google_search_console_default"
+    ],
+    "meta_ad_creative_context": [
+      "meta_ads_metadata"
+    ]
+  },
+  "viewsForProfiles": {
+    "none": [],
+    "meta_ads_performance": [
+      "ads_ad_daily",
+      "ads_campaign_daily",
+      "ads_group_daily"
+    ],
+    "meta_ads_metadata": [
+      "ads_ad_context",
+      "meta_ad_creative_context"
+    ],
+    "meta_ads_metadata+meta_ads_performance": [
+      "ads_ad_context",
+      "ads_ad_daily",
+      "ads_campaign_daily",
+      "ads_group_daily",
+      "meta_ad_creative_context"
+    ],
+    "google_search_console_default": [
+      "gsc_query_page_daily"
+    ],
+    "google_search_console_default+meta_ads_performance": [
+      "ads_ad_daily",
+      "ads_campaign_daily",
+      "ads_group_daily",
+      "gsc_query_page_daily"
+    ],
+    "google_search_console_default+meta_ads_metadata": [
+      "ads_ad_context",
+      "gsc_query_page_daily",
+      "meta_ad_creative_context"
+    ],
+    "google_search_console_default+meta_ads_metadata+meta_ads_performance": [
+      "ads_ad_context",
+      "ads_ad_daily",
+      "ads_campaign_daily",
+      "ads_group_daily",
+      "gsc_query_page_daily",
+      "meta_ad_creative_context"
+    ],
+    "google_ads_default": [
+      "ads_ad_context",
+      "ads_ad_daily",
+      "ads_campaign_daily",
+      "ads_group_daily",
+      "google_ads_keyword_daily",
+      "google_ads_search_term_daily"
+    ],
+    "google_ads_default+meta_ads_performance": [
+      "ads_ad_context",
+      "ads_ad_daily",
+      "ads_campaign_daily",
+      "ads_group_daily",
+      "google_ads_keyword_daily",
+      "google_ads_search_term_daily"
+    ],
+    "google_ads_default+meta_ads_metadata": [
+      "ads_ad_context",
+      "ads_ad_daily",
+      "ads_campaign_daily",
+      "ads_group_daily",
+      "google_ads_keyword_daily",
+      "google_ads_search_term_daily",
+      "meta_ad_creative_context"
+    ],
+    "google_ads_default+meta_ads_metadata+meta_ads_performance": [
+      "ads_ad_context",
+      "ads_ad_daily",
+      "ads_campaign_daily",
+      "ads_group_daily",
+      "google_ads_keyword_daily",
+      "google_ads_search_term_daily",
+      "meta_ad_creative_context"
+    ],
+    "google_ads_default+google_search_console_default": [
+      "ads_ad_context",
+      "ads_ad_daily",
+      "ads_campaign_daily",
+      "ads_group_daily",
+      "google_ads_keyword_daily",
+      "google_ads_search_term_daily",
+      "gsc_query_page_daily"
+    ],
+    "google_ads_default+google_search_console_default+meta_ads_performance": [
+      "ads_ad_context",
+      "ads_ad_daily",
+      "ads_campaign_daily",
+      "ads_group_daily",
+      "google_ads_keyword_daily",
+      "google_ads_search_term_daily",
+      "gsc_query_page_daily"
+    ],
+    "google_ads_default+google_search_console_default+meta_ads_metadata": [
+      "ads_ad_context",
+      "ads_ad_daily",
+      "ads_campaign_daily",
+      "ads_group_daily",
+      "google_ads_keyword_daily",
+      "google_ads_search_term_daily",
+      "gsc_query_page_daily",
+      "meta_ad_creative_context"
+    ],
+    "google_ads_default+google_search_console_default+meta_ads_metadata+meta_ads_performance": [
+      "ads_ad_context",
+      "ads_ad_daily",
+      "ads_campaign_daily",
+      "ads_group_daily",
+      "google_ads_keyword_daily",
+      "google_ads_search_term_daily",
+      "gsc_query_page_daily",
+      "meta_ad_creative_context"
+    ]
+  }
+}

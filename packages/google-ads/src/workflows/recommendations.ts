@@ -13,6 +13,82 @@ import {
   normalizeAndAssertCustomerId,
 } from "./shared.js";
 
+const SEARCH_RECOMMENDATION_MESSAGE_FIELDS = [
+  ["callAssetRecommendation", "call_asset_recommendation"],
+  ["calloutAssetRecommendation", "callout_asset_recommendation"],
+  ["campaignBudgetRecommendation", "campaign_budget_recommendation"],
+  [
+    "displayExpansionOptInRecommendation",
+    "display_expansion_opt_in_recommendation",
+  ],
+  [
+    "dynamicImageExtensionOptInRecommendation",
+    "dynamic_image_extension_opt_in_recommendation",
+  ],
+  ["enhancedCpcOptInRecommendation", "enhanced_cpc_opt_in_recommendation"],
+  [
+    "forecastingCampaignBudgetRecommendation",
+    "forecasting_campaign_budget_recommendation",
+  ],
+  [
+    "forecastingSetTargetCpaRecommendation",
+    "forecasting_set_target_cpa_recommendation",
+  ],
+  [
+    "forecastingSetTargetRoasRecommendation",
+    "forecasting_set_target_roas_recommendation",
+  ],
+  ["keywordMatchTypeRecommendation", "keyword_match_type_recommendation"],
+  ["keywordRecommendation", "keyword_recommendation"],
+  ["leadFormAssetRecommendation", "lead_form_asset_recommendation"],
+  ["lowerTargetRoasRecommendation", "lower_target_roas_recommendation"],
+  [
+    "marginalRoiCampaignBudgetRecommendation",
+    "marginal_roi_campaign_budget_recommendation",
+  ],
+  [
+    "maximizeClicksOptInRecommendation",
+    "maximize_clicks_opt_in_recommendation",
+  ],
+  [
+    "maximizeConversionValueOptInRecommendation",
+    "maximize_conversion_value_opt_in_recommendation",
+  ],
+  [
+    "maximizeConversionsOptInRecommendation",
+    "maximize_conversions_opt_in_recommendation",
+  ],
+  ["moveUnusedBudgetRecommendation", "move_unused_budget_recommendation"],
+  ["optimizeAdRotationRecommendation", "optimize_ad_rotation_recommendation"],
+  ["raiseTargetCpaRecommendation", "raise_target_cpa_recommendation"],
+  [
+    "raiseTargetCpaBidTooLowRecommendation",
+    "raise_target_cpa_bid_too_low_recommendation",
+  ],
+  [
+    "responsiveSearchAdAssetRecommendation",
+    "responsive_search_ad_asset_recommendation",
+  ],
+  [
+    "responsiveSearchAdImproveAdStrengthRecommendation",
+    "responsive_search_ad_improve_ad_strength_recommendation",
+  ],
+  ["responsiveSearchAdRecommendation", "responsive_search_ad_recommendation"],
+  [
+    "searchPartnersOptInRecommendation",
+    "search_partners_opt_in_recommendation",
+  ],
+  ["setTargetCpaRecommendation", "set_target_cpa_recommendation"],
+  ["setTargetRoasRecommendation", "set_target_roas_recommendation"],
+  ["sitelinkAssetRecommendation", "sitelink_asset_recommendation"],
+  ["targetCpaOptInRecommendation", "target_cpa_opt_in_recommendation"],
+  ["targetRoasOptInRecommendation", "target_roas_opt_in_recommendation"],
+  [
+    "useBroadMatchKeywordRecommendation",
+    "use_broad_match_keyword_recommendation",
+  ],
+] as const;
+
 export type RecommendationActionMode = "execute" | "preview" | "validate";
 
 export interface RecommendationSummary {
@@ -22,7 +98,16 @@ export interface RecommendationSummary {
   dismissed: boolean | null;
   potentialMetrics: RecommendationImpactMetrics;
   resourceName: string;
+  typeSpecificPayload: RecommendationTypeSpecificPayload | null;
   type: string;
+}
+
+export type SearchRecommendationMessageField =
+  (typeof SEARCH_RECOMMENDATION_MESSAGE_FIELDS)[number][0];
+
+export interface RecommendationTypeSpecificPayload {
+  field: SearchRecommendationMessageField;
+  message: Record<string, unknown>;
 }
 
 export interface RecommendationImpactMetrics {
@@ -35,6 +120,8 @@ export interface RecommendationImpactMetrics {
 export interface GetRecommendationsInput {
   campaignId?: string;
   customerId: string;
+  /** Ask Google for at most this many recommendations, in type order. */
+  rowLimit?: number;
   signal?: AbortSignal;
   types?: string[];
 }
@@ -84,6 +171,7 @@ export async function getRecommendations(
   const rows = await searchAllRows(client, {
     customerId: input.customerId,
     query: recommendationsQuery(input),
+    rowLimit: input.rowLimit,
     signal: input.signal,
   });
 
@@ -230,6 +318,8 @@ export function normalizeRecommendationRow(
       readFirst(recommendation, ["resourceName", "resource_name"]),
       ""
     ),
+    typeSpecificPayload:
+      normalizeRecommendationTypeSpecificPayload(recommendation),
     type: toStringValue(readFirst(recommendation, ["type"]), "UNKNOWN"),
   };
 }
@@ -242,6 +332,9 @@ function recommendationsQuery(input: GetRecommendationsInput): string {
     "recommendation.campaign",
     "recommendation.dismissed",
     "recommendation.impact",
+    ...SEARCH_RECOMMENDATION_MESSAGE_FIELDS.map(
+      ([, snakeCase]) => `recommendation.${snakeCase}`
+    ),
   ];
 
   if (input.campaignId) {
@@ -366,10 +459,46 @@ function normalizeImpactMetrics(value: unknown): RecommendationImpactMetrics {
   };
 }
 
+function normalizeRecommendationTypeSpecificPayload(
+  recommendation: Record<string, unknown>
+): RecommendationTypeSpecificPayload | null {
+  for (const [field, snakeCase] of SEARCH_RECOMMENDATION_MESSAGE_FIELDS) {
+    const value = readFirst(recommendation, [field, snakeCase]);
+    if (value && typeof value === "object" && !Array.isArray(value)) {
+      return {
+        field,
+        message: value as Record<string, unknown>,
+      };
+    }
+  }
+
+  return null;
+}
+
+/**
+ * Reads every page, or with `rowLimit` asks Google for at most that many rows
+ * and stops once it has them.
+ */
 async function searchAllRows(
   client: GoogleAdsClient,
-  input: { customerId: string; query: string; signal?: AbortSignal }
+  input: {
+    customerId: string;
+    query: string;
+    rowLimit?: number;
+    signal?: AbortSignal;
+  }
 ) {
+  const { rowLimit } = input;
+  if (
+    rowLimit !== undefined &&
+    !(Number.isSafeInteger(rowLimit) && rowLimit > 0)
+  ) {
+    throw new Error("rowLimit must be a positive integer");
+  }
+  const query =
+    rowLimit === undefined
+      ? input.query
+      : `${input.query.trimEnd()}\n    LIMIT ${rowLimit}`;
   const rows: GoogleAdsRow[] = [];
   let pageToken: string | undefined;
 
@@ -378,11 +507,14 @@ async function searchAllRows(
     const response = await client.search({
       customerId: input.customerId,
       ...(pageToken ? { pageToken } : {}),
-      query: input.query,
+      query,
       ...(input.signal ? { signal: input.signal } : {}),
     });
 
     rows.push(...response.rows);
+    if (rowLimit !== undefined && rows.length >= rowLimit) {
+      return rows.slice(0, rowLimit);
+    }
     pageToken = response.nextPageToken;
   } while (pageToken);
 

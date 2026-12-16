@@ -1,0 +1,46 @@
+# Google Search Console source image, token-only build.
+#
+# ads-sync-build-variant-of: Dockerfile.gsc
+#
+# Identical to Dockerfile.gsc from `USER root` down; the only difference is the
+# GSC_AUTH_MODE default, and images.test.ts pins that lockstep.
+#
+# It exists because the mode cannot be selected at deploy time. Alchemy's
+# external-Dockerfile path accepts a context and a Dockerfile and passes no
+# `--build-arg`, so an argument-free build must already be the right mode. A
+# hosted tenant's source config carries only `authorization.access_token`
+# (credentials.ts places Google Search Console's single source role there, and
+# custody mints that token per run), which the upstream OAuth authenticator
+# cannot consume. The hosted stack therefore builds this file; the reference
+# deployment and the one-off client instances keep Dockerfile.gsc.
+FROM airbyte/source-google-search-console:2.1.9@sha256:3ee78d227a25ec01a31b9f131b1b8d80afd6e3aaf0c0c2f1b09c7973190465b3
+
+# GSC_AUTH_MODE selects the manifest authenticator:
+#   access_token (default here) applies the exact-match manifest patch so the
+#     connector consumes only a short-lived bearer token (friction #17). The
+#     build fails when the pinned manifest text drifts.
+#   refresh_token keeps the upstream OAuth refresh-token flow. Overriding this
+#     variant back to refresh_token has no use; build Dockerfile.gsc instead.
+ARG GSC_AUTH_MODE=access_token
+
+USER root
+WORKDIR /airbyte/integration_code
+
+COPY airbyte-source-server.py /app/airbyte-source-server.py
+COPY patch-gsc-manifest-auth.py /app/patch-gsc-manifest-auth.py
+
+RUN case "$GSC_AUTH_MODE" in \
+      refresh_token) echo "GSC_AUTH_MODE=refresh_token: upstream manifest kept" ;; \
+      access_token) python /app/patch-gsc-manifest-auth.py /airbyte/integration_code/manifest.yaml ;; \
+      *) echo "GSC_AUTH_MODE must be refresh_token or access_token" >&2; exit 1 ;; \
+    esac
+
+ENV AIRBYTE_CONNECTOR_COMMAND="python /airbyte/integration_code/main.py"
+ENV AIRBYTE_CONNECTOR_IMAGE="airbyte/source-google-search-console:2.1.9@sha256:3ee78d227a25ec01a31b9f131b1b8d80afd6e3aaf0c0c2f1b09c7973190465b3"
+ENV AIRBYTE_CONNECTOR_SERVICE="airbyte-google-search-console-source"
+ENV AIRBYTE_IMAGE_BUILD_OPTIONS="gsc_auth_mode=$GSC_AUTH_MODE"
+
+USER airbyte
+
+EXPOSE 8080
+ENTRYPOINT ["python", "/app/airbyte-source-server.py"]

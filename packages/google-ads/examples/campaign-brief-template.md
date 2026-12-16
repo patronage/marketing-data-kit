@@ -74,6 +74,11 @@ Describe the primary goal of this campaign (e.g., drive signups, increase awaren
 - Description 2: Supporting details and secondary call to action.
 - Final URL: https://example.com/theme-page
 
+## Campaign Negative Keywords
+
+- jobs [phrase]
+- certification [phrase]
+
 ## Extensions
 
 ### Sitelinks

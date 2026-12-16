@@ -1,0 +1,13 @@
+{
+  "attribution_window": 7,
+  "credentials": {
+    "access_token": "<tiktok-business-api-access-token>",
+    "advertiser_id": "7000000000000000001",
+    "app_id": "<tiktok-business-app-id>",
+    "auth_type": "oauth2.0",
+    "secret": "<tiktok-business-app-secret>"
+  },
+  "end_date": "2026-05-31",
+  "include_deleted": true,
+  "start_date": "2026-05-01"
+}

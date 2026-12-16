@@ -3,6 +3,9 @@ packages:
   - packages/*/deploy
   - examples/*
 allowBuilds:
+  "@mongodb-js/zstd": false
+  core-js-pure: false
   esbuild: false
+  node-liblzma: false
   sharp: false
   workerd: false

@@ -1,0 +1,27 @@
+{
+  "capturedAt": "2026-11-08",
+  "provider": "meta_ads",
+  "streams": [
+    {
+      "records": 2,
+      "stream": "ad_creatives"
+    },
+    {
+      "records": 2,
+      "stream": "ads"
+    },
+    {
+      "records": 14,
+      "stream": "customad_daily_performance"
+    },
+    {
+      "records": 14,
+      "stream": "customadset_daily_performance"
+    },
+    {
+      "records": 14,
+      "stream": "customcampaign_daily_performance"
+    }
+  ],
+  "synthetic": true
+}

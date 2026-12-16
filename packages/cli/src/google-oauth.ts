@@ -9,16 +9,14 @@ export interface GoogleOAuthTokens {
   token_type?: string;
 }
 
-export interface BrowserOpenerProcess {
-  once: (event: "error", listener: (error: Error) => void) => unknown;
-  unref: () => unknown;
-}
-
 export type BrowserSpawner = (
   command: string,
   args: string[],
   options: { detached: boolean; stdio: "ignore" }
-) => BrowserOpenerProcess;
+) => {
+  once: (event: "error", listener: (error: Error) => void) => unknown;
+  unref: () => unknown;
+};
 
 export function buildGoogleAuthorizationUrl(input: {
   clientId: string;

@@ -12,3 +12,6 @@ coverage/
 !.dev.vars.example
 !.dev.vars.*.example
 credentials/
+*.credentials.json
+service-account*.json
+patronage-analytics-*.json

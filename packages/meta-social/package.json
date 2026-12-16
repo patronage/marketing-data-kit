@@ -1,25 +1,51 @@
 {
   "description": "Worker-safe Meta organic social Graph API primitives for Patronage Core",
   "devDependencies": {
-    "tsdown": "0.22.4",
-    "typescript": "7.0.2",
-    "vitest": "4.1.10"
+    "tsdown": "0.23.2",
+    "tsrs": "0.20.0-ts7.1.0-beta",
+    "typescript": "7.1.0-beta",
+    "vitest": "4.1.11"
   },
   "exports": {
     ".": {
       "types": "./src/index.ts",
       "default": "./src/index.ts"
     },
+    "./comments": {
+      "types": "./src/comments.ts",
+      "default": "./src/comments.ts"
+    },
+    "./instagram": {
+      "types": "./src/instagram.ts",
+      "default": "./src/instagram.ts"
+    },
+    "./oauth": {
+      "types": "./src/oauth.ts",
+      "default": "./src/oauth.ts"
+    },
+    "./pages": {
+      "types": "./src/pages.ts",
+      "default": "./src/pages.ts"
+    },
     "./product": {
       "default": "./product.json"
     }
   },
+  "files": [
+    "dist",
+    "src/**/*.ts",
+    "!src/**/*.test.ts",
+    "product.json",
+    "README.md",
+    "scripts/live-smoke.mjs"
+  ],
   "license": "MIT",
   "name": "@patronage/meta-social",
   "scripts": {
     "build": "tsdown",
+    "smoke:live": "pnpm build && node scripts/live-smoke.mjs",
     "test": "vitest run",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsrs --noEmit"
   },
   "sideEffects": false,
   "type": "module",

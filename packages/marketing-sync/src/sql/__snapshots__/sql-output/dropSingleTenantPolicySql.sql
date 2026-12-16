@@ -1,0 +1,11 @@
+DROP POLICY IF EXISTS ads_sync_single_tenant_rows ON ads_sync.backfill_plans;
+DROP POLICY IF EXISTS ads_sync_single_tenant_rows ON ads_sync.sync_artifacts;
+DROP POLICY IF EXISTS ads_sync_single_tenant_rows ON ads_sync.sync_catalog_snapshots;
+DROP POLICY IF EXISTS ads_sync_single_tenant_rows ON ads_sync.sync_connections;
+DROP POLICY IF EXISTS ads_sync_single_tenant_rows ON ads_sync.sync_errors;
+DROP POLICY IF EXISTS ads_sync_single_tenant_rows ON ads_sync.sync_generation_ledger;
+DROP POLICY IF EXISTS ads_sync_single_tenant_rows ON ads_sync.sync_run_windows;
+DROP POLICY IF EXISTS ads_sync_single_tenant_rows ON ads_sync.sync_runs;
+DROP POLICY IF EXISTS ads_sync_single_tenant_rows ON ads_sync.sync_state_commits;
+DROP POLICY IF EXISTS ads_sync_single_tenant_rows ON ads_sync.sync_stream_leases;
+DROP POLICY IF EXISTS ads_sync_single_tenant_rows ON ads_sync.sync_stream_runs;

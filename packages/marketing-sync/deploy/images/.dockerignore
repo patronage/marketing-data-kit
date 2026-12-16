@@ -1,0 +1,14 @@
+# Keep this allowlist aligned with every Dockerfile COPY/ADD input; otherwise
+# a context memo can produce a stable tag for a changed build context.
+**
+!.dockerignore
+!Dockerfile
+!Dockerfile.gsc
+!Dockerfile.gsc.access-token
+!Dockerfile.meta
+!Dockerfile.postgres
+!Dockerfile.postgres.preprovisioned
+!airbyte-source-server.py
+!patch-gsc-manifest-auth.py
+!patch-postgres-preprovisioned-schema.py
+!pin-postgres-java-cacerts.sh

@@ -1,5 +1,5 @@
 /** Graph API version used when a caller does not provide an override. */
-export const DEFAULT_META_GRAPH_API_VERSION = "v25.0";
+export const DEFAULT_META_GRAPH_API_VERSION = "v27.0";
 
 export interface MetaGraphApiVersionPolicy {
   defaultVersion: string;

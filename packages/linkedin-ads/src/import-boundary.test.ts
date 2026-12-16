@@ -51,8 +51,11 @@ describe("worker-safe public boundary", () => {
     const deployment = await import("./deployment.js");
 
     expect(Object.keys(deployment).toSorted()).toStrictEqual([
+      "addLinkedInWebsiteVisitAdsResumable",
+      "buildLinkedInWebsiteVisitAddAdsPlan",
       "deployLinkedInBoostResumable",
       "deployLinkedInBriefResumable",
+      "deployLinkedInWebsiteVisitResumable",
     ]);
   });
 
@@ -63,17 +66,47 @@ describe("worker-safe public boundary", () => {
       "DEFAULT_LINKEDIN_MARKETING_API_VERSION",
       "DEFAULT_LINKEDIN_OPTIMIZATION_GUARDRAILS",
       "LINKEDIN_ADS_READ_VERIFICATION_MATRIX",
+      "LINKEDIN_MAX_CREATIVES_PER_CAMPAIGN",
+      "LINKEDIN_MIN_DAILY_BUDGET_USD",
+      "LINKEDIN_SINGLE_IMAGE_HEADLINE_MAX",
+      "LINKEDIN_SINGLE_IMAGE_INTRO_TEXT_MAX",
+      "LinkedInActivationError",
       "LinkedInAdsApiError",
       "LinkedInAllocationGuardrailError",
+      "LinkedInTokenRefreshError",
+      "activateLinkedInCampaign",
       "applyLinkedInOptimizationActions",
+      "backfillLinkedInLeads",
+      "boundLinkedInLeadBackfill",
       "buildBoostPostPlan",
       "buildLinkedInBriefDeploymentPlan",
+      "buildLinkedInLeadChallengeResponse",
+      "buildLinkedInLifecyclePlan",
       "buildLinkedInOptimizationActions",
+      "buildLinkedInWebsiteVisitPlan",
+      "checkLinkedInWriteReadiness",
       "createLinkedInAdsClient",
+      "dedupeLinkedInConversionEvents",
       "detectLinkedInCreativeFatigue",
+      "escapeLinkedInLittleText",
+      "executeLinkedInGuardedWrite",
+      "hashLinkedInConversionIdentifier",
+      "ingestLinkedInLeadNotification",
+      "isAmbiguousLinkedInWriteError",
+      "isLinkedInLifecycleSnapshotMatching",
+      "linkedInActivationSchedule",
+      "linkedInGroupActivationRefusal",
+      "listAllLinkedInCreatives",
+      "normalizeLinkedInReport",
       "parseLinkedInCampaignBrief",
+      "readLinkedInLeadChallenge",
       "recommendLinkedInCreativeAllocation",
+      "refreshLinkedInToken",
       "runLinkedInAdsReadCanary",
+      "validateLinkedInConversionEvent",
+      "validateLinkedInConversionRule",
+      "validateLinkedInLeadWebhookUrl",
+      "verifyLinkedInLeadSignature",
     ]);
   });
 
@@ -93,6 +126,7 @@ describe("worker-safe public boundary", () => {
       "LINKEDIN_ANALYTICS_STATISTICS_PIVOTS",
       "LINKEDIN_TIME_GRANULARITIES",
       "createLinkedInReportingClient",
+      "linkedInAnalyticsCoverage",
     ]);
   });
 

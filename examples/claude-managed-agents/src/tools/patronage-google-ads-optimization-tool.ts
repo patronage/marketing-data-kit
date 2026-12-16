@@ -10,7 +10,7 @@ import {
 import { addCampaignNegativeKeywords } from "@patronage/google-ads/workflows/negative-keywords";
 import { z } from "zod";
 
-export interface CustomToolRunContext {
+interface CustomToolRunContext {
   env: unknown;
 }
 
@@ -152,7 +152,7 @@ export function patronageGoogleAdsOptimizationTool<Tool>(
   });
 }
 
-export function searchTermWasteQuery(
+function searchTermWasteQuery(
   campaignId: string,
   dateRange: NegativeKeywordOptimizationInput["dateRange"]
 ) {
@@ -184,7 +184,7 @@ async function fetchSearchTermWasteContext(
     query: searchTermWasteQuery(campaignId, dateRange),
   });
 
-  const rows = result.rows as GoogleAdsRow[];
+  const { rows } = result;
   const [firstRow] = rows;
   const campaign = asRecord(firstRow?.campaign);
   const customer = asRecord(firstRow?.customer);
@@ -389,7 +389,6 @@ function createDemoClient(): GoogleAdsClient {
     auth: {
       getAccessToken: async () => "example-access-token",
     },
-    developerToken: "example-developer-token",
     fetch: fakeFetch,
   });
 }

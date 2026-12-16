@@ -1,0 +1,1 @@
+{"record":{"data":{"created":"2026-09-01T00:00:00.000Z","currency":"USD","id":9000000001,"lastModified":"2026-10-01T00:00:00.000Z","name":"Demo Nonprofit (synthetic)","reference":"urn:li:organization:9000000301","servingStatuses":["RUNNABLE"],"status":"ACTIVE","test":false,"type":"BUSINESS"},"emitted_at":1794139200000,"stream":"accounts"},"type":"RECORD"}

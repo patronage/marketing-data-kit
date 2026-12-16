@@ -1,0 +1,51 @@
+{
+  "currencyCode": "USD",
+  "campaigns": {
+    "9000000001": {
+      "campaign": {
+        "biddingStrategyType": "TARGET_SPEND",
+        "campaignBudget": "customers/1234567890/campaignBudgets/9100000001",
+        "endDateTime": "2027-03-31 23:59:59",
+        "id": "9000000001",
+        "name": "Live search",
+        "status": "ENABLED",
+        "targetSpend": { "cpcBidCeilingMicros": "4000000" }
+      },
+      "campaignBudget": {
+        "amountMicros": "20000000",
+        "explicitlyShared": false
+      },
+      "adGroups": [
+        {
+          "id": "9200000001",
+          "name": "Live group",
+          "status": "ENABLED",
+          "ads": [{ "id": "9300000001", "status": "ENABLED" }]
+        }
+      ]
+    },
+    "9000000002": {
+      "campaign": {
+        "biddingStrategyType": "MANUAL_CPC",
+        "campaignBudget": "customers/1234567890/campaignBudgets/9100000002",
+        "endDateTime": "2027-03-31 23:59:59",
+        "id": "9000000002",
+        "name": "Paused search",
+        "status": "PAUSED"
+      },
+      "campaignBudget": {
+        "amountMicros": "35000000",
+        "explicitlyShared": false
+      },
+      "adGroups": [
+        {
+          "cpcBidMicros": "2500000",
+          "id": "9200000002",
+          "name": "Paused group",
+          "status": "PAUSED",
+          "ads": [{ "id": "9300000002", "status": "PAUSED" }]
+        }
+      ]
+    }
+  }
+}

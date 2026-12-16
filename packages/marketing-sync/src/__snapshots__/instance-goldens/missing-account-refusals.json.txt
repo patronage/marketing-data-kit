@@ -1,0 +1,45 @@
+{
+  "google_ads": [
+    {
+      "expected": "array",
+      "code": "invalid_type",
+      "path": [
+        "accounts",
+        "google_ads"
+      ],
+      "message": "Invalid input: expected array, received undefined"
+    }
+  ],
+  "google_search_console": [
+    {
+      "expected": "array",
+      "code": "invalid_type",
+      "path": [
+        "accounts",
+        "google_search_console"
+      ],
+      "message": "Invalid input: expected array, received undefined"
+    }
+  ],
+  "meta_ads": [
+    {
+      "expected": "array",
+      "code": "invalid_type",
+      "path": [
+        "accounts",
+        "meta_ads"
+      ],
+      "message": "Invalid input: expected array, received undefined"
+    }
+  ],
+  "noAccounts": [
+    {
+      "expected": "object",
+      "code": "invalid_type",
+      "path": [
+        "accounts"
+      ],
+      "message": "Invalid input: expected object, received undefined"
+    }
+  ]
+}

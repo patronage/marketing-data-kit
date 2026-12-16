@@ -7,6 +7,7 @@ describe("Meta boost-plan tutorial", () => {
     const plan = runMetaBoostPlanTutorial();
 
     expect(plan.campaign.status).toBe("PAUSED");
-    expect(plan.adSet.lifetimeBudget).toBe(50);
+    expect(plan.campaign.lifetimeBudget).toBe(50);
+    expect(plan.posts[0]?.adSet.lifetimeBudget).toBeUndefined();
   });
 });

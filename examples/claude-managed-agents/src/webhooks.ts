@@ -6,7 +6,7 @@ import { getIsolateRunner } from "./runner";
 const TOLERANCE_SECONDS = 300;
 const MAX_DRAIN = 25;
 
-export interface DrainResult {
+interface DrainResult {
   created: boolean;
   sessionId: string;
   workId: string;
@@ -72,7 +72,7 @@ export async function handleWebhook(
   return Response.json({ accepted: true });
 }
 
-export async function drainWork(env: Env): Promise<DrainResult[]> {
+async function drainWork(env: Env): Promise<DrainResult[]> {
   const baseURL = resolveAnthropicBaseURL(env);
   const client = bearerClient(env, env.ANTHROPIC_ENVIRONMENT_KEY);
   const spawned: DrainResult[] = [];

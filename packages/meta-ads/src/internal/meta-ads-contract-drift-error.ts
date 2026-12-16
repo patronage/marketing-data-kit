@@ -6,6 +6,8 @@ export interface MetaAdsContractDriftEvidence {
 
 /** A successful Graph response that does not match the connector contract. */
 export class MetaAdsContractDriftError extends Error {
+  /** Validated filter ID from the request, never the response. */
+  refusedObjectId?: string;
   readonly operation: string;
   readonly providerRequestId: string | undefined;
   readonly providerVersion: string;

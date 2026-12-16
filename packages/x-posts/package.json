@@ -1,17 +1,54 @@
 {
   "description": "Worker-safe X authored post ingestion primitives for Patronage Core",
   "devDependencies": {
-    "tsdown": "0.22.4",
-    "typescript": "7.0.2",
-    "vitest": "4.1.10"
+    "tsdown": "0.23.2",
+    "tsrs": "0.20.0-ts7.1.0-beta",
+    "typescript": "7.1.0-beta",
+    "vitest": "4.1.11"
   },
   "exports": {
     ".": {
       "types": "./src/index.ts",
       "default": "./src/index.ts"
     },
+    "./compare-providers": {
+      "types": "./src/compare-providers.ts",
+      "default": "./src/compare-providers.ts"
+    },
+    "./list-post-reposting-users": {
+      "types": "./src/list-post-reposting-users.ts",
+      "default": "./src/list-post-reposting-users.ts"
+    },
+    "./list-recent-posts": {
+      "types": "./src/list-recent-posts.ts",
+      "default": "./src/list-recent-posts.ts"
+    },
+    "./lookup-posts": {
+      "types": "./src/lookup-posts.ts",
+      "default": "./src/lookup-posts.ts"
+    },
+    "./lookup-user": {
+      "types": "./src/lookup-user.ts",
+      "default": "./src/lookup-user.ts"
+    },
     "./product": {
       "default": "./product.json"
+    },
+    "./provider-capabilities": {
+      "types": "./src/provider-capabilities.ts",
+      "default": "./src/provider-capabilities.ts"
+    },
+    "./search-recent-posts": {
+      "types": "./src/search-recent-posts.ts",
+      "default": "./src/search-recent-posts.ts"
+    },
+    "./types": {
+      "types": "./src/types.ts",
+      "default": "./src/types.ts"
+    },
+    "./write-requests": {
+      "types": "./src/write-requests.ts",
+      "default": "./src/write-requests.ts"
     }
   },
   "license": "MIT",
@@ -19,7 +56,7 @@
   "scripts": {
     "build": "tsdown",
     "test": "vitest run",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsrs --noEmit"
   },
   "sideEffects": false,
   "type": "module",

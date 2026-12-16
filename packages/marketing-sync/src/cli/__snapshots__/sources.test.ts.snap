@@ -1,0 +1,60 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`marketing-sync sources > prints a stable JSON shape with --json 1`] = `
+"{
+  "sources": [
+    {
+      "credentialRoles": [
+        {
+          "role": "api_key",
+          "scope": "global"
+        },
+        {
+          "role": "refresh_token",
+          "scope": "client"
+        }
+      ],
+      "displayName": "Synthetic Alpha",
+      "id": "synthetic_alpha",
+      "reportFamilies": [
+        "campaign_daily",
+        "search_query_page_daily"
+      ],
+      "runner": {
+        "image": "example/source-alpha:1.2.3",
+        "kind": "airbyte-container",
+        "sourceImage": "example/source-alpha:1.2.3@sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "streams": [
+        "alpha_daily",
+        "alpha_accounts"
+      ]
+    },
+    {
+      "credentialRoles": [
+        {
+          "role": "access_token",
+          "scope": "client"
+        }
+      ],
+      "displayName": "Synthetic Beta",
+      "id": "synthetic_beta",
+      "reportFamilies": [],
+      "runner": {
+        "image": "example/source-beta:0.1.0",
+        "kind": "airbyte-container",
+        "sourceImage": "example/source-beta:0.1.0@sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "streams": [
+        "beta_events"
+      ]
+    }
+  ]
+}"
+`;
+
+exports[`marketing-sync sources > prints one table row per manifest 1`] = `
+"SOURCE           ID               IMAGE                       STREAMS                      CREDENTIAL ROLES        REPORT FAMILIES
+Synthetic Alpha  synthetic_alpha  example/source-alpha:1.2.3  alpha_daily, alpha_accounts  api_key, refresh_token  campaign_daily, search_query_page_daily
+Synthetic Beta   synthetic_beta   example/source-beta:0.1.0   beta_events                  access_token            -"
+`;

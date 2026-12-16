@@ -24,13 +24,9 @@ export interface SearchTermReview {
   };
 }
 
-export interface FlueWorkflowDefinition<TInput, TOutput> {
+export type DefineFlueWorkflow = <TInput, TOutput>(definition: {
   run: (context: { input: TInput }) => Promise<TOutput>;
-}
-
-export type DefineFlueWorkflow = <TInput, TOutput>(
-  definition: FlueWorkflowDefinition<TInput, TOutput>
-) => unknown;
+}) => unknown;
 
 /**
  * Registers the connector task with Flue without making the provider package
@@ -51,7 +47,7 @@ export function registerFlueSearchTermReview(
   });
 }
 
-export async function buildSearchTermReview(
+async function buildSearchTermReview(
   client: GoogleAdsClient,
   input: { campaignId: string; customerId: string }
 ): Promise<SearchTermReview> {
@@ -68,7 +64,7 @@ export async function buildSearchTermReview(
   };
 }
 
-export async function validateSearchTermReview(
+async function validateSearchTermReview(
   client: GoogleAdsClient,
   review: SearchTermReview
 ): Promise<SearchTermReview> {
@@ -129,7 +125,6 @@ function createSyntheticClient() {
         return Promise.resolve("synthetic-access-token");
       },
     },
-    developerToken: "synthetic-developer-token",
     fetch: (url, init) => {
       const { pathname } = new URL(String(url));
       const body = JSON.parse(String(init?.body ?? "{}")) as {

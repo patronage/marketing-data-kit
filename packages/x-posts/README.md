@@ -38,7 +38,7 @@ const result = await listRecentPosts({
 });
 ```
 
-`x-api` is the preferred authored-post path when `xApiBearerToken` is present. `xai-grok` remains available as a secondary comparison provider when `xAiApiKey` is provided.
+`x-api` is the preferred authored-post path when `xApiBearerToken` is present. `xai-grok` remains available as a secondary comparison provider when `xAiApiKey` is provided. The generated [provider compatibility matrix](https://marketing-connectors.patronage.com/reference/provider-compatibility) lists each provider's API path separately.
 
 ## Runnable tutorial
 

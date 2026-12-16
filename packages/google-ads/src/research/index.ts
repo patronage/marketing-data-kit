@@ -1,4 +1,5 @@
 import { normalizeCustomerId } from "../core/index.js";
+import { GoogleAdsInputError } from "../internal/input-error.js";
 import {
   languageResource,
   resolveAdGroup,
@@ -22,37 +23,54 @@ export interface KeywordHistoricalMetrics extends Omit<
 > {
   monthlyVolumes: { month: number; searches: number; year: number }[];
 }
+/**
+ * Google Ads API v24 `KeywordForecastMetrics`. v24 dropped impressions,
+ * click-through rate and conversion rate from the planless forecast; clicks
+ * come only under Manual CPC or Maximize Clicks, and conversions only under
+ * Maximize Conversions.
+ */
 export interface KeywordForecastMetrics {
   averageCpaCents: number | null;
   averageCpcCents: number | null;
-  clickThroughRate: number | null;
   clicks: number | null;
-  conversionRate: number | null;
   conversions: number | null;
   costCents: number | null;
-  impressions: number | null;
 }
 export type KeywordMatchType = "BROAD" | "EXACT" | "PHRASE";
 export interface ForecastKeywordInput {
   matchType?: KeywordMatchType;
-  maxCpcDollars?: number;
   text: string;
 }
 export interface ForecastAdGroupInput {
   keywords: ForecastKeywordInput[];
-  maxCpcDollars?: number;
-  negativeKeywords?: ForecastKeywordInput[];
 }
+/**
+ * The campaign bidding a forecast assumes: v24's `CampaignBiddingStrategy`
+ * oneof, in account currency units.
+ */
+export type ForecastBiddingStrategy =
+  | {
+      type: "MANUAL_CPC";
+      maxCpcDollars: number;
+      dailyBudgetDollars?: number;
+    }
+  | {
+      type: "MAXIMIZE_CLICKS";
+      dailyTargetSpendDollars: number;
+      maxCpcCeilingDollars?: number;
+    }
+  | { type: "MAXIMIZE_CONVERSIONS"; dailyTargetSpendDollars: number };
 export interface KeywordForecastInput {
   adGroups: ForecastAdGroupInput[];
+  /** Defaults to Manual CPC at campaignMaxCpcDollars, or $1. */
+  biddingStrategy?: ForecastBiddingStrategy;
+  /** Manual CPC shorthand; refused together with biddingStrategy. */
   campaignMaxCpcDollars?: number;
-  conversionRate?: number;
   currencyCode?: string;
   customerId: string;
   endDate?: string;
   language?: string;
   location?: string;
-  negativeKeywords?: ForecastKeywordInput[];
   startDate?: string;
 }
 export interface AdGroupThemesResult {
@@ -85,8 +103,9 @@ export async function getKeywordIdeas(
   if (keywords.length > 20) {
     throw new Error("Keyword ideas accept at most 20 seed keywords.");
   }
+  const limit = input.limit ?? 100;
   const body: Record<string, unknown> = await targeting(client, input);
-  body.pageSize = input.limit ?? 100;
+  body.pageSize = limit;
   body.includeAdultKeywords = false;
   body.keywordPlanNetwork = "GOOGLE_SEARCH";
   if (keywords.length && url) {
@@ -100,7 +119,10 @@ export async function getKeywordIdeas(
     body,
     path: `customers/${normalizeCustomerId(input.customerId)}:generateKeywordIdeas`,
   });
-  return array(record(response.data).results).map(normalizeIdea);
+  // Google may return more ideas than pageSize asks for.
+  return array(record(response.data).results)
+    .slice(0, limit)
+    .map(normalizeIdea);
 }
 
 export async function getKeywordHistoricalMetrics(
@@ -136,7 +158,7 @@ export async function getKeywordHistoricalMetrics(
       ).map((month) => {
         const item = record(month);
         return {
-          month: number(item.month) ?? 0,
+          month: calendarMonth(item.month),
           searches: number(item.monthlySearches ?? item.monthly_searches) ?? 0,
           year: number(item.year) ?? 0,
         };
@@ -210,22 +232,30 @@ export async function getAdGroupThemes(
   };
 }
 
+/**
+ * The v24 `GenerateKeywordForecastMetricsRequest` (#3163). v24 reshaped
+ * `CampaignToForecast`: locations are `geoTargetConstants`, an ad group holds
+ * plain `keywords`, and the campaign carries no network, negatives,
+ * conversion rate or keyword and ad-group bids. Google refuses any of those
+ * v23 fields with a 400 before the request reaches Google Ads, so this sends
+ * only fields the v24 proto defines.
+ *
+ * @see https://developers.google.com/google-ads/api/reference/rpc/v24/GenerateKeywordForecastMetricsRequest
+ */
 export async function buildKeywordForecastRequest(
   client: GoogleAdsServiceClient,
   input: KeywordForecastInput
 ): Promise<Record<string, unknown>> {
+  refuseRetiredForecastFields(input);
   if (!input.adGroups.length) {
-    throw new Error("Forecasting requires at least one ad group.");
+    throw new GoogleAdsInputError(
+      "Forecasting requires at least one ad group."
+    );
   }
-  if (
-    input.conversionRate !== undefined &&
-    (!Number.isFinite(input.conversionRate) ||
-      input.conversionRate < 0 ||
-      input.conversionRate > 1)
-  ) {
-    throw new Error("Conversion rate must be between 0 and 1.");
-  }
+  const adGroups = input.adGroups.map(buildForecastAdGroup);
+  const biddingStrategy = buildForecastBidding(input);
   const forecastPeriod = buildForecastPeriod(input.startDate, input.endDate);
+  const language = languageResource(input.language ?? "en");
   const geo = await resolveGeoTarget(client, {
     customerId: input.customerId,
     value: input.location ?? "United States",
@@ -237,21 +267,10 @@ export async function buildKeywordForecastRequest(
       : {}),
     ...(forecastPeriod ? { forecastPeriod } : {}),
     campaign: {
-      adGroups: input.adGroups.map(buildForecastAdGroup),
-      biddingStrategy: {
-        manualCpcBiddingStrategy: {
-          maxCpcBidMicros: dollarsToMicros(input.campaignMaxCpcDollars ?? 1),
-        },
-      },
-      ...(input.conversionRate === undefined
-        ? {}
-        : { conversionRate: input.conversionRate }),
-      geoModifiers: [{ geoTargetConstant: geo.resourceName }],
-      keywordPlanNetwork: "GOOGLE_SEARCH",
-      languageConstants: [languageResource(input.language ?? "en")],
-      ...(input.negativeKeywords?.length
-        ? { negativeKeywords: input.negativeKeywords.map(toKeywordInfo) }
-        : {}),
+      adGroups,
+      biddingStrategy,
+      geoTargetConstants: [geo.resourceName],
+      languageConstants: [language],
     },
   };
 }
@@ -276,15 +295,104 @@ export async function getKeywordForecastMetrics(
     averageCpcCents: cents(
       metrics.averageCpcMicros ?? metrics.average_cpc_micros
     ),
-    clickThroughRate: number(
-      metrics.clickThroughRate ?? metrics.click_through_rate
-    ),
     clicks: number(metrics.clicks),
-    conversionRate: number(metrics.conversionRate ?? metrics.conversion_rate),
     conversions: number(metrics.conversions),
     costCents: cents(metrics.costMicros ?? metrics.cost_micros),
-    impressions: number(metrics.impressions),
   };
+}
+
+/**
+ * v23 inputs v24 has no field for. Dropping one silently would forecast a
+ * different campaign than the caller described, so each is refused by name.
+ */
+const RETIRED_FORECAST_FIELDS = {
+  adGroup: ["maxCpcDollars", "negativeKeywords"],
+  campaign: ["conversionRate", "negativeKeywords"],
+  keyword: ["maxCpcDollars"],
+} as const;
+
+function refuseRetiredForecastFields(input: KeywordForecastInput) {
+  const retired = (value: object, keys: readonly string[], where: string) => {
+    const key = keys.find((name) => Object.hasOwn(value, name));
+    if (key !== undefined) {
+      throw new GoogleAdsInputError(
+        `${where}${key}: Google Ads API v24 forecasts take no ${key}; remove it.`
+      );
+    }
+  };
+  retired(input, RETIRED_FORECAST_FIELDS.campaign, "");
+  for (const adGroup of input.adGroups) {
+    retired(adGroup, RETIRED_FORECAST_FIELDS.adGroup, "adGroups[].");
+    for (const keyword of adGroup.keywords) {
+      retired(
+        keyword,
+        RETIRED_FORECAST_FIELDS.keyword,
+        "adGroups[].keywords[]."
+      );
+    }
+  }
+}
+
+function buildForecastBidding(
+  input: KeywordForecastInput
+): Record<string, unknown> {
+  const strategy = input.biddingStrategy;
+  if (strategy && input.campaignMaxCpcDollars !== undefined) {
+    throw new GoogleAdsInputError(
+      "Set biddingStrategy or campaignMaxCpcDollars, not both."
+    );
+  }
+  if (!strategy) {
+    return {
+      manualCpcBiddingStrategy: {
+        maxCpcBidMicros: dollarsToMicros(input.campaignMaxCpcDollars ?? 1),
+      },
+    };
+  }
+  switch (strategy.type) {
+    case "MANUAL_CPC": {
+      return {
+        manualCpcBiddingStrategy: {
+          ...(strategy.dailyBudgetDollars === undefined
+            ? {}
+            : {
+                dailyBudgetMicros: positiveMicros(strategy.dailyBudgetDollars),
+              }),
+          maxCpcBidMicros: dollarsToMicros(strategy.maxCpcDollars),
+        },
+      };
+    }
+    case "MAXIMIZE_CLICKS": {
+      return {
+        maximizeClicksBiddingStrategy: {
+          dailyTargetSpendMicros: positiveMicros(
+            strategy.dailyTargetSpendDollars
+          ),
+          ...(strategy.maxCpcCeilingDollars === undefined
+            ? {}
+            : {
+                maxCpcBidCeilingMicros: dollarsToMicros(
+                  strategy.maxCpcCeilingDollars
+                ),
+              }),
+        },
+      };
+    }
+    case "MAXIMIZE_CONVERSIONS": {
+      return {
+        maximizeConversionsBiddingStrategy: {
+          dailyTargetSpendMicros: positiveMicros(
+            strategy.dailyTargetSpendDollars
+          ),
+        },
+      };
+    }
+    default: {
+      throw new GoogleAdsInputError(
+        "biddingStrategy.type must be MANUAL_CPC, MAXIMIZE_CLICKS or MAXIMIZE_CONVERSIONS."
+      );
+    }
+  }
 }
 
 function buildForecastAdGroup(
@@ -292,35 +400,17 @@ function buildForecastAdGroup(
 ): Record<string, unknown> {
   const keywords = normalizeForecastKeywords(input.keywords);
   if (!keywords.length) {
-    throw new Error(
-      "Forecast ad groups require at least one biddable keyword."
+    throw new GoogleAdsInputError(
+      "Forecast ad groups require at least one keyword."
     );
   }
-  return {
-    biddableKeywords: keywords.map((keyword) => ({
-      keyword: toKeywordInfo(keyword),
-      ...(keyword.maxCpcDollars === undefined
-        ? {}
-        : { maxCpcBidMicros: dollarsToMicros(keyword.maxCpcDollars) }),
-    })),
-    ...(input.maxCpcDollars === undefined
-      ? {}
-      : { maxCpcBidMicros: dollarsToMicros(input.maxCpcDollars) }),
-    ...(input.negativeKeywords?.length
-      ? {
-          negativeKeywords: normalizeForecastKeywords(
-            input.negativeKeywords
-          ).map(toKeywordInfo),
-        }
-      : {}),
-  };
+  return { keywords: keywords.map(toKeywordInfo) };
 }
 function normalizeForecastKeywords(
   values: ForecastKeywordInput[]
 ): ForecastKeywordInput[] {
   return values.flatMap((value) => {
     const normalized = {
-      ...value,
       matchType: normalizeMatchType(value.matchType),
       text: value.text.trim(),
     };
@@ -336,7 +426,10 @@ function normalizeMatchType(value?: string): KeywordMatchType {
       normalized === "PHRASE"
     )
   ) {
-    throw new Error(`Unsupported keyword match type: ${value}`);
+    throw new GoogleAdsInputError(
+      `Unsupported keyword match type: ${value}`,
+      "Keyword matchType must be BROAD, EXACT or PHRASE."
+    );
   }
   return normalized;
 }
@@ -348,9 +441,19 @@ function toKeywordInfo(value: ForecastKeywordInput): Record<string, unknown> {
 }
 function dollarsToMicros(value: number): number {
   if (!Number.isFinite(value) || value < 0) {
-    throw new Error("CPC values must be non-negative numbers.");
+    throw new GoogleAdsInputError("CPC values must be non-negative numbers.");
   }
   return Math.round(value * 1_000_000);
+}
+function positiveMicros(value: number): number {
+  // Google takes whole micros: an amount that rounds to zero is zero.
+  const micros = Number.isFinite(value) ? Math.round(value * 1_000_000) : 0;
+  if (micros <= 0) {
+    throw new GoogleAdsInputError(
+      "Daily budget and target spend must be greater than zero."
+    );
+  }
+  return micros;
 }
 function buildForecastPeriod(
   startDate?: string,
@@ -360,14 +463,18 @@ function buildForecastPeriod(
     return undefined;
   }
   if (!(startDate && endDate)) {
-    throw new Error("Forecast date ranges require both startDate and endDate.");
+    throw new GoogleAdsInputError(
+      "Forecast date ranges require both startDate and endDate."
+    );
   }
   const pattern = /^\d{4}-\d{2}-\d{2}$/u;
   if (!(pattern.test(startDate) && pattern.test(endDate))) {
-    throw new Error("Forecast dates must use YYYY-MM-DD format.");
+    throw new GoogleAdsInputError("Forecast dates must use YYYY-MM-DD format.");
   }
   if (startDate > endDate) {
-    throw new Error("Forecast startDate must be on or before endDate.");
+    throw new GoogleAdsInputError(
+      "Forecast startDate must be on or before endDate."
+    );
   }
   return { endDate, startDate };
 }
@@ -429,6 +536,43 @@ function cents(value: unknown): number | null {
   const parsed = number(value);
   return parsed === null ? null : parsed / 10_000;
 }
+const MONTH_OF_YEAR_ENUM = [
+  "JANUARY",
+  "FEBRUARY",
+  "MARCH",
+  "APRIL",
+  "MAY",
+  "JUNE",
+  "JULY",
+  "AUGUST",
+  "SEPTEMBER",
+  "OCTOBER",
+  "NOVEMBER",
+  "DECEMBER",
+] as const;
+
+/**
+ * #2233: the REST API returns `MonthOfYear` as an enum name ("SEPTEMBER"),
+ * not a number, so a numeric parse recorded every month as 0. Returns 1-12,
+ * or 0 when the provider sends UNSPECIFIED/UNKNOWN. The numeric proto form
+ * numbers JANUARY as 2 because 0 and 1 are UNSPECIFIED and UNKNOWN.
+ */
+function calendarMonth(value: unknown): number {
+  const index = MONTH_OF_YEAR_ENUM.indexOf(
+    String(value).toUpperCase() as (typeof MONTH_OF_YEAR_ENUM)[number]
+  );
+  if (index !== -1) {
+    return index + 1;
+  }
+  const parsed = number(value);
+  return parsed !== null &&
+    Number.isInteger(parsed) &&
+    parsed >= 2 &&
+    parsed <= 13
+    ? parsed - 1
+    : 0;
+}
+
 function number(value: unknown): number | null {
   const parsed = Number(value);
   return Number.isFinite(parsed) ? parsed : null;

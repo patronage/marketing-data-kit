@@ -22,7 +22,9 @@ describe("connector safety contract", () => {
     const root = await import("./index.js");
 
     expect(Object.keys(root).toSorted()).toStrictEqual([
+      "XApiError",
       "compareProviders",
+      "getProviderCapabilities",
       "listRecentPosts",
     ]);
     expect(fetchTrap).not.toHaveBeenCalled();
@@ -43,6 +45,7 @@ describe("connector safety contract", () => {
       {
         createProvider(provider) {
           return {
+            capabilities: root.getProviderCapabilities(provider),
             async listRecentPosts() {
               return {
                 handle: "ExampleCommunityFund",
@@ -65,10 +68,19 @@ describe("connector safety contract", () => {
     const runtimeFiles = [
       "src/index.ts",
       "src/list-recent-posts.ts",
+      "src/list-post-reposting-users.ts",
       "src/compare-providers.ts",
+      "src/provider-capabilities.ts",
       "src/types.ts",
+      "src/write-requests.ts",
+      "src/lookup-posts.ts",
+      "src/search-recent-posts.ts",
+      "src/lookup-user.ts",
+      "src/internal/x-api-error.ts",
+      "src/internal/x-api-response.ts",
       "src/providers/provider.ts",
       "src/providers/x-api-timeline-provider.ts",
+      "src/providers/x-api-user-lookup-provider.ts",
       "src/providers/xai-grok-search-provider.ts",
     ];
     const privateConfigPackage = ["@paitronage", "config"].join("/");

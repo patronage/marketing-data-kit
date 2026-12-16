@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import type { GoogleAdsClient } from "../rest/index.js";
 import { addAdGroups, buildAddAdGroupOperations } from "./add-ad-groups.js";
 
-const input = {
+const input: Parameters<typeof buildAddAdGroupOperations>[0] = {
   adGroups: [
     {
       ads: [
@@ -70,5 +70,75 @@ describe(addAdGroups, () => {
     expect(mutate).toHaveBeenCalledWith(
       expect.objectContaining({ validateOnly: true })
     );
+  });
+});
+
+const [firstAdGroup] = input.adGroups;
+if (!firstAdGroup) {
+  throw new Error("fixture needs an ad group");
+}
+
+describe("add ad groups with ad-group negatives", () => {
+  it("creates each group's negatives in the same mutate, scoped to that group", () => {
+    const operations = buildAddAdGroupOperations({
+      ...input,
+      adGroups: [
+        {
+          ...firstAdGroup,
+          negativeKeywords: [{ matchType: "PHRASE", text: "rental" }],
+        },
+        { ...firstAdGroup, name: "Transit" },
+      ],
+    }) as Record<string, { create: Record<string, unknown> }>[];
+    const negatives = operations.filter(
+      (operation) => operation.adGroupCriterionOperation?.create.negative
+    );
+
+    expect(negatives).toStrictEqual([
+      {
+        adGroupCriterionOperation: {
+          create: {
+            adGroup: "customers/123/adGroups/-10",
+            keyword: { matchType: "PHRASE", text: "rental" },
+            negative: true,
+          },
+        },
+      },
+    ]);
+    expect(operations).toHaveLength(7);
+  });
+
+  it("rejects an invalid ad-group negative before any provider call", () => {
+    expect(() =>
+      buildAddAdGroupOperations({
+        ...input,
+        adGroups: [
+          {
+            ...firstAdGroup,
+            negativeKeywords: [
+              { matchType: "PHRASE", text: "rental" },
+              { matchType: "PHRASE", text: "Rental" },
+            ],
+          },
+        ],
+      })
+    ).toThrow("duplicate negative keyword");
+  });
+
+  it("refuses an ad-group negative that would block the same group's own keyword", () => {
+    expect(() =>
+      buildAddAdGroupOperations({
+        ...input,
+        adGroups: [
+          {
+            ...firstAdGroup,
+            keywords: [
+              { matchType: "PHRASE", text: "affordable housing plan" },
+            ],
+            negativeKeywords: [{ matchType: "PHRASE", text: "housing plan" }],
+          },
+        ],
+      })
+    ).toThrow('own keyword "affordable housing plan"');
   });
 });

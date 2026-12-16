@@ -1,0 +1,31 @@
+{
+  "capturedAt": "2026-11-08",
+  "provider": "google_ads",
+  "streams": [
+    {
+      "records": 14,
+      "stream": "ad_daily_performance"
+    },
+    {
+      "records": 14,
+      "stream": "ad_group_daily_performance"
+    },
+    {
+      "records": 2,
+      "stream": "ads"
+    },
+    {
+      "records": 14,
+      "stream": "campaign_daily_performance"
+    },
+    {
+      "records": 14,
+      "stream": "keyword_daily_performance"
+    },
+    {
+      "records": 14,
+      "stream": "search_term_daily_performance"
+    }
+  ],
+  "synthetic": true
+}

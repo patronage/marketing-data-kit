@@ -9,6 +9,10 @@
       "publicPath": "examples/hello-world-connector"
     },
     {
+      "name": "@patronage/example-marketing-sync",
+      "publicPath": "examples/marketing-sync"
+    },
+    {
       "name": "cloudflare-think-search-term-review",
       "publicPath": "examples/cloudflare-think-search-term-review"
     }
@@ -20,10 +24,10 @@
   },
   "packages": [
     {
-      "description": "Composable Ads Sync ingestion primitives for Cloudflare-hosted ad platform data pipelines.",
-      "name": "@patronage/ads-sync",
-      "publicPath": "packages/ads-sync",
-      "version": "0.3.0"
+      "description": "Campaign Spec, money helpers and conformance checks for ad connector manifests",
+      "name": "@patronage/ad-connector-contract",
+      "publicPath": "packages/ad-connector-contract",
+      "version": "0.1.0"
     },
     {
       "description": "Minimal local CLI harness for Patronage Open Source Core",
@@ -48,6 +52,12 @@
       "name": "@patronage/linkedin-ads",
       "publicPath": "packages/linkedin-ads",
       "version": "0.1.0"
+    },
+    {
+      "description": "Composable ingestion primitives and a CLI for Cloudflare-hosted marketing data pipelines, paid and organic.",
+      "name": "@patronage/marketing-sync",
+      "publicPath": "packages/marketing-sync",
+      "version": "0.4.0"
     },
     {
       "description": "Worker-safe Meta Ads reporting and guarded mutation primitives for Patronage Core",

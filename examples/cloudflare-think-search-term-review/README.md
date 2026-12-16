@@ -142,7 +142,6 @@ Documented secret names:
 
 ```bash
 npx wrangler secret put GOOGLE_ADS_ACCESS_TOKEN
-npx wrangler secret put GOOGLE_ADS_DEVELOPER_TOKEN
 npx wrangler secret put GOOGLE_ADS_LOGIN_CUSTOMER_ID
 npx wrangler secret put GOOGLE_ADS_CUSTOMER_ID
 ```
@@ -157,7 +156,6 @@ function createLiveGoogleAdsClient(env: Cloudflare.Env) {
     auth: {
       getAccessToken: async () => env.GOOGLE_ADS_ACCESS_TOKEN ?? "",
     },
-    developerToken: env.GOOGLE_ADS_DEVELOPER_TOKEN ?? "",
     loginCustomerId: env.GOOGLE_ADS_LOGIN_CUSTOMER_ID,
   });
 }

@@ -32,13 +32,23 @@ describe("connector safety contract", () => {
     expect(Object.keys(root).toSorted()).toStrictEqual([
       "DEFAULT_META_GRAPH_API_VERSION",
       "META_ADS_READ_VERIFICATION_MATRIX",
+      "META_BOOST_CALL_TO_ACTION_TYPES",
+      "META_BOOST_OPTIMIZATION_GOALS",
       "META_GRAPH_API_VERSION_POLICY",
+      "META_LINK_CALL_TO_ACTION_TYPES",
+      "META_REMOVED_PLACEMENTS",
       "MetaAdsAmbiguousWriteError",
       "MetaAdsApiError",
       "MetaAdsContractDriftError",
-      "buildBoostPostPlan",
+      "MetaAdsDeadlineError",
+      "MetaAdsRateLimitError",
+      "assertLookalikeTakesNoLocation",
+      "buildMetaPostCampaignPlan",
+      "checkMetaWriteReadiness",
       "createMetaAdsClient",
       "extractAdPreviewUrl",
+      "isMetaRateLimitCode",
+      "removedMetaPlacement",
       "runMetaAdsReadCanary",
     ]);
     expect(fetchTrap).not.toHaveBeenCalled();
@@ -71,7 +81,7 @@ describe("connector safety contract", () => {
     const runtimeFiles = [
       "src/index.ts",
       "src/deployment.ts",
-      "src/internal/boost-deployment.ts",
+      "src/internal/post-campaign-deployment.ts",
       "src/internal/campaign-deployment.ts",
       "src/internal/meta-ads-api-error.ts",
       "src/internal/meta-ads-client.ts",
@@ -79,6 +89,7 @@ describe("connector safety contract", () => {
       "src/internal/mutation-canary.ts",
       "src/internal/provider-version.ts",
       "src/internal/read-canary.ts",
+      "src/internal/resource-readback.ts",
       "src/internal/types.ts",
     ];
     const privateConfigPackage = ["@paitronage", "config"].join("/");

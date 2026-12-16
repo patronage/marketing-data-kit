@@ -67,12 +67,11 @@ Expected output:
 
 ## Switch From Demo To Live
 
-The demo run uses `createDemoClient()`, which supplies a fake access token, fake developer token, and fake `fetch` response. For a live setup, keep `fetchCampaignSnapshot()` and replace only the client construction.
+The demo run uses `createDemoClient()`, which supplies a fake access token and fake `fetch` response. For a live setup, keep `fetchCampaignSnapshot()` and replace only the client construction.
 
 You need to provide these values from your own server runtime:
 
 - `accessToken` - a valid Google Ads OAuth access token. Your app owns token refresh or token exchange.
-- `developerToken` - your Google Ads developer token.
 - `customerId` - the Google Ads customer ID to query.
 - `loginCustomerId` - optional manager account ID when your Google Ads account requires one.
 
@@ -89,7 +88,6 @@ const client = createGoogleAdsClient({
       return accessToken;
     },
   },
-  developerToken,
   loginCustomerId,
 });
 

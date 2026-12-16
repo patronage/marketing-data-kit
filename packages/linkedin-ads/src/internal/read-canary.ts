@@ -77,7 +77,7 @@ export const LINKEDIN_ADS_READ_VERIFICATION_MATRIX = [
   {
     endpoint: "/rest/leadFormResponses",
     operation: "getLeadFormResponses",
-    requires: "lead-form",
+    requires: "Lead Sync capability",
   },
   {
     endpoint: "/rest/posts",
@@ -142,8 +142,6 @@ export async function runLinkedInAdsReadCanary(
 ): Promise<LinkedInAdsReadCanaryResult[]> {
   let campaignId: string | undefined;
   let campaignDiscovery: "empty" | "resolved" | "unresolved" = "unresolved";
-  let formId: string | undefined;
-  let formDiscovery: "empty" | "resolved" | "unresolved" = "unresolved";
   let campaignGroupId: string | undefined;
   let creativeId: string | undefined;
   let entityListingFacet: string | undefined;
@@ -238,19 +236,7 @@ export async function runLinkedInAdsReadCanary(
       return passed();
     },
     getLeadFormResponses: async () => {
-      if (formDiscovery === "unresolved") {
-        return {
-          reason: "Lead-form discovery failed; response scope is unknown.",
-          status: "skipped",
-        };
-      }
-      if (!formId) {
-        return {
-          reason: "No lead form exists for a scoped response read.",
-          status: "skipped",
-        };
-      }
-      await client.getLeadFormResponses({ count: 1, formId });
+      await client.getLeadFormResponses({ count: 1 });
       return passed();
     },
     listAdAccountUsers: async () => {
@@ -294,9 +280,7 @@ export async function runLinkedInAdsReadCanary(
       return passed();
     },
     listLeadForms: async () => {
-      const { forms } = await client.listLeadForms({ count: 1 });
-      formId = forms[0]?.id;
-      formDiscovery = formId ? "resolved" : "empty";
+      await client.listLeadForms({ count: 1 });
       return passed();
     },
     listOrganizationPosts: () =>
