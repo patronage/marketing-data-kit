@@ -330,7 +330,7 @@ class FetchTikTokAdsClient implements TikTokAdsClient {
             ad_format: input.adFormat,
             tiktok_item_id: input.tiktokItemId,
             call_to_action: input.callToAction,
-            operation_status: input.operationStatus,
+            operation_status: requireCreateStatus(input.operationStatus),
             ...(input.landingPageUrl === undefined
               ? {}
               : { landing_page_url: input.landingPageUrl }),
@@ -366,7 +366,7 @@ class FetchTikTokAdsClient implements TikTokAdsClient {
         objective_type: input.objectiveType,
         campaign_name: input.campaignName,
         budget_mode: input.budgetMode,
-        operation_status: input.operationStatus,
+        operation_status: requireCreateStatus(input.operationStatus),
         ...(input.budget === undefined ? {} : { budget: input.budget }),
       },
       method: "POST",
@@ -829,6 +829,13 @@ class FetchTikTokAdsClient implements TikTokAdsClient {
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null;
+}
+
+function requireCreateStatus(value: unknown): TikTokCreateOperationStatus {
+  if (value === "ENABLE" || value === "DISABLE") {
+    return value;
+  }
+  throw new Error("TikTok create operationStatus must be ENABLE or DISABLE.");
 }
 
 function assertWebEventUserHashes(user: TikTokWebEvent["user"]): void {

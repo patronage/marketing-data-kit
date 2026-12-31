@@ -4,6 +4,7 @@ import {
   createTikTokAdsClient,
   TikTokAdsAmbiguousWriteError,
   TikTokAdsApiError,
+  type TikTokCreateOperationStatus,
 } from "./index.js";
 
 describe("TikTok Ads client", () => {
@@ -819,6 +820,146 @@ describe("TikTok Ads client", () => {
     expect(init).toStrictEqual({
       headers: { "Access-Token": "access-token" },
       method: "GET",
+    });
+  });
+
+  describe("explicit create status", () => {
+    const campaign = {
+      budget: 500,
+      budgetMode: "BUDGET_MODE_TOTAL",
+      campaignName: "Traffic Campaign",
+      objectiveType: "TRAFFIC",
+    } as const;
+    const ad = {
+      adFormat: "SINGLE_VIDEO",
+      adGroupId: "adgroup-123",
+      adName: "Spark Pull Ad",
+      callToAction: "LEARN_MORE",
+      identityId: "identity-123",
+      identityType: "TT_USER",
+      landingPageUrl: "https://patronage.com/donate",
+      tiktokItemId: "item-123",
+    } as const;
+    const statusError =
+      "TikTok create operationStatus must be ENABLE or DISABLE.";
+    const invalidStatuses = [undefined, null, "", "enable", "DELETE", true];
+    const validStatuses = ["ENABLE", "DISABLE"] as const;
+    const campaignResult = { campaign_id: "123456789" };
+    const adResult = { ad_ids: ["ad-123"] };
+
+    function invalidStatus(operationStatus: unknown): {
+      operationStatus: TikTokCreateOperationStatus;
+    } {
+      // @ts-expect-error Simulate an untyped caller passing an invalid status.
+      return { operationStatus };
+    }
+
+    function setup(data: typeof campaignResult | typeof adResult) {
+      const fetchMock = vi
+        .fn<typeof fetch>()
+        .mockResolvedValue(Response.json({ code: 0, data, message: "OK" }));
+      const client = createTikTokAdsClient({
+        accessToken: "access-token",
+        advertiserId: "987654321",
+        fetch: fetchMock,
+      });
+      function postedBody(): unknown {
+        expect(fetchMock).toHaveBeenCalledOnce();
+        const [, init] = fetchMock.mock.calls[0] ?? [];
+        expect(init?.method).toBe("POST");
+        return JSON.parse(String(init?.body));
+      }
+      return { client, fetchMock, postedBody };
+    }
+
+    it("rejects a campaign without operationStatus before sending", async () => {
+      const { client, fetchMock } = setup(campaignResult);
+      // @ts-expect-error JavaScript callers can omit the required status.
+      await expect(client.createCampaign(campaign)).rejects.toThrow(statusError);
+      expect(fetchMock).not.toHaveBeenCalled();
+    });
+
+    it("rejects an ad without operationStatus before sending", async () => {
+      const { client, fetchMock } = setup(adResult);
+      // @ts-expect-error JavaScript callers can omit the required status.
+      await expect(client.createAd(ad)).rejects.toThrow(statusError);
+      expect(fetchMock).not.toHaveBeenCalled();
+    });
+
+    it.each(invalidStatuses)(
+      "rejects campaign operationStatus %j before sending",
+      async (status) => {
+        const { client, fetchMock } = setup(campaignResult);
+        await expect(
+          client.createCampaign({ ...campaign, ...invalidStatus(status) })
+        ).rejects.toThrow(statusError);
+        expect(fetchMock).not.toHaveBeenCalled();
+      }
+    );
+
+    it.each(invalidStatuses)(
+      "rejects ad operationStatus %j before sending",
+      async (status) => {
+        const { client, fetchMock } = setup(adResult);
+        await expect(
+          client.createAd({ ...ad, ...invalidStatus(status) })
+        ).rejects.toThrow(statusError);
+        expect(fetchMock).not.toHaveBeenCalled();
+      }
+    );
+
+    it.each(validStatuses)(
+      "sends %s on the campaign",
+      async (operationStatus) => {
+        const { client, postedBody } = setup(campaignResult);
+        await expect(
+          client.createCampaign({ ...campaign, operationStatus })
+        ).resolves.toStrictEqual(campaignResult);
+        expect(postedBody()).toMatchObject({
+          budget: campaign.budget,
+          operation_status: operationStatus,
+        });
+      }
+    );
+
+    it.each(validStatuses)(
+      "sends %s on the creative only",
+      async (operationStatus) => {
+        const { client, postedBody } = setup(adResult);
+        await expect(
+          client.createAd({ ...ad, operationStatus })
+        ).resolves.toStrictEqual(adResult);
+        const body = postedBody();
+        expect(body).not.toHaveProperty("operation_status");
+        expect(body).toMatchObject({
+          creatives: [
+            {
+              identity_id: ad.identityId,
+              identity_type: ad.identityType,
+              operation_status: operationStatus,
+              tiktok_item_id: ad.tiktokItemId,
+            },
+          ],
+        });
+      }
+    );
+
+    it("preserves explicit status without a budget in infinite mode", async () => {
+      const { client, postedBody } = setup(campaignResult);
+      await expect(
+        client.createCampaign({
+          budgetMode: "BUDGET_MODE_INFINITE",
+          campaignName: campaign.campaignName,
+          objectiveType: campaign.objectiveType,
+          operationStatus: "DISABLE",
+        })
+      ).resolves.toStrictEqual(campaignResult);
+      const body = postedBody();
+      expect(body).not.toHaveProperty("budget");
+      expect(body).toMatchObject({
+        budget_mode: "BUDGET_MODE_INFINITE",
+        operation_status: "DISABLE",
+      });
     });
   });
 
