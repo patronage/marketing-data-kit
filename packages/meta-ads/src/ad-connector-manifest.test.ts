@@ -12,9 +12,10 @@ import {
 } from "@patronage/ad-connector-contract/conformance";
 import type { DraftInspection } from "@patronage/ad-connector-contract/conformance";
 import { moneyFromMajor } from "@patronage/ad-connector-contract/money";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import {
+  createMetaAdsClient,
   MetaAdsAmbiguousWriteError,
   MetaAdsApiError,
   MetaAdsRateLimitError,
@@ -252,6 +253,166 @@ const ambiguousReceipt: AdActionReceipt = {
     { attempted: true, key: "update:campaign:2000000001", status: "ambiguous" },
   ],
 };
+
+describe("Meta update result", () => {
+  const account = "act_1000000001";
+  const { actions } = metaAdsManifest;
+
+  describe.each([
+    {
+      action: "pause",
+      method: "updateAdSet",
+      target: { id: "3000000001", level: "group" },
+    },
+    {
+      action: "remove",
+      method: "updateCampaign",
+      target: { id: "2000000001", level: "campaign" },
+    },
+    {
+      action: "edit",
+      method: "updateAd",
+      target: { id: "4000000001", level: "ad" },
+    },
+  ] as const)("$action via $method", ({ action, method, target }) => {
+    it.each([false, true])("records success=%s", async (success) => {
+      const client = fakeClient();
+      const context = { account, client };
+      const plan =
+        action === "edit"
+          ? await actions.edit.plan(
+              { patch: { name: "New ad" }, target },
+              context
+            )
+          : await actions[action].plan({ target }, context);
+      if (!("effect" in plan)) {
+        throw new Error("refused");
+      }
+      const update = vi.fn(async () => ({
+        providerRequestId: "trace",
+        success,
+      }));
+      client.api[method] = update;
+      const receipt = await actions[action].execute(plan, {
+        client,
+        operationId: "op-update",
+      });
+      const status = success ? "succeeded" : "failed";
+      expect(update).toHaveBeenCalledOnce();
+      expect(receipt).toMatchObject({
+        status,
+        steps: [{ attempted: true, providerRequestId: "trace", status }],
+      });
+      if (success) {
+        expect(receipt.steps[0]?.providerResourceId).toBe(target.id);
+      } else {
+        expect(receipt.steps[0]?.providerResourceId).toBeUndefined();
+        expect(receipt.steps[0]?.failureDetail).toBe(
+          "Meta update did not report success."
+        );
+      }
+    });
+  });
+
+  it("stops a tree at a rejected ad set and resumes from that update", async () => {
+    const writes: string[] = [];
+    const client = fakeClient(writes);
+    const plan = await actions.turnOn.plan(
+      { scope: "tree", target: { id: "2000000002", level: "campaign" } },
+      { account, client }
+    );
+    if (!("effect" in plan)) {
+      throw new Error("refused");
+    }
+    vi.spyOn(client.api, "updateAdSet").mockImplementationOnce(
+      async ({ adSetId, status }) => {
+        writes.push(`adSet:${adSetId}:${status}`);
+        return { success: false };
+      }
+    );
+    const input = { client, operationId: "op-turn-on" };
+    const first = await actions.turnOn.execute(plan, input);
+    expect(first).toMatchObject({
+      status: "failed",
+      steps: [
+        { providerResourceId: "2000000002", status: "succeeded" },
+        { attempted: true, status: "failed" },
+        { attempted: false, status: "pending" },
+      ],
+    });
+    expect(writes).toStrictEqual([
+      "campaign:2000000002:ACTIVE",
+      "adSet:3000000002:ACTIVE",
+    ]);
+
+    const second = await actions.turnOn.execute(plan, {
+      ...input,
+      resumeReceipt: first,
+    });
+    expect(second.status).toBe("succeeded");
+    expect(second.steps[0]).toStrictEqual(first.steps[0]);
+    expect(writes).toStrictEqual([
+      "campaign:2000000002:ACTIVE",
+      "adSet:3000000002:ACTIVE",
+      "adSet:3000000002:ACTIVE",
+      "ad:4000000002:ACTIVE",
+    ]);
+  });
+
+  const group = { id: "3000000001", level: "group" } as const;
+
+  it.each([
+    { body: { success: false }, status: "failed" },
+    { body: {}, status: "ambiguous" },
+  ])("records HTTP 200 with $body as $status", async ({ body, status }) => {
+    const fetchMock = vi.fn<typeof fetch>().mockImplementation(async () =>
+      Response.json(body, { headers: { "x-fb-trace-id": "http-trace" } })
+    );
+    const api = createMetaAdsClient({
+      accessToken: "token",
+      adAccountId: account,
+      fetch: fetchMock,
+    });
+    const client = fakeClient();
+    client.api.updateAdSet = api.updateAdSet.bind(api);
+    const plan = await actions.pause.plan({ target: group }, { account, client });
+    if (!("effect" in plan)) {
+      throw new Error("refused");
+    }
+    const input = { client, operationId: "op-http" };
+    const receipt = await actions.pause.execute(plan, input);
+    expect(receipt).toMatchObject({
+      status,
+      steps: [{ attempted: true, status }],
+    });
+    if (status === "ambiguous") {
+      const resumed = await actions.pause.execute(plan, {
+        ...input,
+        resumeReceipt: receipt,
+      });
+      expect(resumed).toStrictEqual(receipt);
+    } else {
+      expect(receipt.steps[0]?.providerRequestId).toBe("http-trace");
+    }
+    expect(fetchMock).toHaveBeenCalledOnce();
+  });
+
+  it("treats a malformed result from an injected client as ambiguous", async () => {
+    const client = fakeClient();
+    // @ts-expect-error Simulate an untyped client returning a nonboolean.
+    client.api.updateAdSet = async () => ({ success: "false" });
+    const plan = await actions.pause.plan({ target: group }, { account, client });
+    if (!("effect" in plan)) {
+      throw new Error("refused");
+    }
+    const receipt = await actions.pause.execute(plan, {
+      client,
+      operationId: "op-malformed",
+    });
+    expect(receipt.status).toBe("ambiguous");
+    expect(receipt.steps[0]?.providerResourceId).toBeUndefined();
+  });
+});
 
 describe("Meta Ads ad connector manifest", () => {
   it("passes the ad connector conformance suite", async () => {
