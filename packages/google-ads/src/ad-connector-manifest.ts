@@ -709,6 +709,21 @@ async function rows(
 
 const NUMERIC = /^\d+$/u;
 
+function isBudgetResource(value: unknown, customerId: string): value is string {
+  if (typeof value !== "string") {
+    return false;
+  }
+  const [root, owner, kind, id, extra] = value.split("/");
+  return (
+    root === "customers" &&
+    owner === customerId &&
+    NUMERIC.test(customerId) &&
+    kind === "campaignBudgets" &&
+    NUMERIC.test(id ?? "") &&
+    extra === undefined
+  );
+}
+
 async function readModel(
   api: GoogleAdsClient,
   customerId: string,
@@ -950,22 +965,52 @@ function statusOperation(
     : { [key]: { update: { resourceName, status }, updateMask: "status" } };
 }
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+// The spend effect captures amounts, but a different budget can cost the same.
+function budgetMatches(
+  native: MutateNative,
+  attached: string | undefined
+): boolean {
+  if (!Array.isArray(native.operations)) {
+    return false;
+  }
+  const budgets = native.operations
+    .filter(isRecord)
+    .filter((operation) => "campaignBudgetOperation" in operation);
+  if (!native.recheck?.change?.daily) {
+    return budgets.length === 0;
+  }
+  const operation = budgets[0]?.campaignBudgetOperation;
+  return (
+    budgets.length === 1 &&
+    isRecord(operation) &&
+    isRecord(operation.update) &&
+    isBudgetResource(attached, native.customerId) &&
+    operation.update.resourceName === attached
+  );
+}
+
 async function recheckEffect(
   client: GoogleAdConnectorClient,
   native: MutateNative,
   fallback: SpendEffect
 ): Promise<SpendEffect> {
-  if (!native.recheck) {
-    return fallback;
+  const { recheck } = native;
+  const model = recheck
+    ? await readModel(client.api, native.customerId, recheck.campaignId)
+    : undefined;
+  if (model && "reason" in model) {
+    return unprovable(model.reason);
   }
-  const model = await readModel(
-    client.api,
-    native.customerId,
-    native.recheck.campaignId
-  );
-  return "reason" in model
-    ? unprovable(model.reason)
-    : effectFor(model, native.recheck);
+  if (!budgetMatches(native, model?.budgetResource)) {
+    return unprovable(
+      "The campaign budget could not be confirmed. Plan again."
+    );
+  }
+  return model && recheck ? effectFor(model, recheck) : fallback;
 }
 
 function mutateStep(
@@ -1147,9 +1192,16 @@ const edit: AdAction<GoogleAdConnectorClient, EditInput, MutateNative> = {
     const found = editRefusals(patch, target, currency, allowed);
     if ("reason" in model) {
       found.push(problem(["target"], model.reason));
-    }
-    if (!("reason" in model)) {
+    } else {
       found.push(...bidEditProblems(patch, target, model));
+      if (patch.budget && !isBudgetResource(model.budgetResource, customerId)) {
+        found.push(
+          problem(
+            ["patch", "budget"],
+            "Google Ads did not identify a campaign budget for this customer."
+          )
+        );
+      }
     }
     if (found.length > 0 || "reason" in model || !campaignId) {
       return refuse(GOOGLE_ADS_CONNECTOR_ID, found);
@@ -1272,7 +1324,10 @@ function editOperations(
   const operations: unknown[] = [];
   const bidMax =
     patch.bid && patch.bid.kind !== "automatic" ? patch.bid.max : undefined;
-  if (patch.budget && budgetResource) {
+  if (patch.budget) {
+    if (!budgetResource) {
+      throw new Error("A budget edit requires a campaign budget resource.");
+    }
     operations.push({
       campaignBudgetOperation: {
         update: {

@@ -9,7 +9,7 @@ import {
 import type { DraftInspection } from "@patronage/ad-connector-contract/conformance";
 import { moneyFromMicros } from "@patronage/ad-connector-contract/money";
 import { appendQueryString } from "@patronage/connector-lifecycle";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { googleAdsManifest } from "./manifest.js";
 import type { GoogleAdConnectorClient } from "./manifest.js";
@@ -51,8 +51,10 @@ const searchResult = (rows: unknown[]) => ({
   rows: rows as never[],
 });
 
-function fakeClient(mutations: unknown[][] = []): GoogleAdConnectorClient {
-  const state = structuredClone(fixture);
+function fakeClient(
+  mutations: unknown[][] = [],
+  state = structuredClone(fixture)
+): GoogleAdConnectorClient {
   const api: GoogleAdsClient = {
     mutate: async ({ operations, validateOnly }) => {
       if (validateOnly) {
@@ -174,6 +176,181 @@ const ambiguousReceipt: AdActionReceipt = {
   status: "ambiguous",
   steps: [{ attempted: true, key: "mutate:pause", status: "ambiguous" }],
 };
+
+describe("campaign budget identity", () => {
+  const { edit } = googleAdsManifest.actions;
+  const account = "1234567890";
+  const budget = {
+    amount: { amount: "40.00", currency: "USD" },
+    period: "daily",
+  } as const;
+  const name = "Renamed campaign";
+  const resource = "customers/1234567890/campaignBudgets/9100000001";
+
+  function setup(id = "9000000001") {
+    const state = structuredClone(fixture);
+    const entry = state.campaigns[id];
+    if (!entry) {
+      throw new Error("Missing test campaign.");
+    }
+    const client = fakeClient([], state);
+    const mutate = vi.spyOn(client.api, "mutate");
+    const target = { id, level: "campaign" } as const;
+    return { ...entry, client, mutate, target };
+  }
+
+  async function planEdit(id?: string) {
+    const context = setup(id);
+    const plan = await edit.plan(
+      { patch: { budget, name }, target: context.target },
+      { account, client: context.client }
+    );
+    if (!("effect" in plan)) {
+      throw new Error("Expected a budget edit plan.");
+    }
+    return { ...context, plan };
+  }
+
+  describe.each([{ budget }, { budget, name }])("planning %j", (patch) => {
+    it.each([
+      undefined,
+      "",
+      "customers/9999999999/campaignBudgets/9100000001",
+      "customers/1234567890/campaigns/9100000001",
+      "customers/1234567890/campaignBudgets/abc",
+      `${resource}/extra`,
+    ])("refuses the whole patch for budget resource %j", async (value) => {
+      const { campaign, client, mutate, target } = setup();
+      campaign.campaignBudget = value;
+      const result = await edit.plan({ patch, target }, { account, client });
+      expect(result).toMatchObject({
+        problems: [{ path: ["patch", "budget"] }],
+        status: "refused",
+      });
+      expect(result).not.toHaveProperty("native");
+      expect(mutate).not.toHaveBeenCalled();
+    });
+  });
+
+  it("preserves the approved budget and rename together", async () => {
+    const { client, mutate, plan } = await planEdit();
+    const review = structuredClone(plan.review);
+    const operations = [
+      {
+        campaignBudgetOperation: {
+          update: { amountMicros: "40000000", resourceName: resource },
+          updateMask: "amount_micros",
+        },
+      },
+      {
+        campaignOperation: {
+          update: {
+            name,
+            resourceName: "customers/1234567890/campaigns/9000000001",
+          },
+          updateMask: "name",
+        },
+      },
+    ];
+    await expect(edit.validate(plan, client)).resolves.toMatchObject({
+      status: "valid",
+    });
+    expect(plan.review).toStrictEqual(review);
+    await expect(
+      edit.execute(plan, { client, operationId: "budget-edit" })
+    ).resolves.toMatchObject({ status: "succeeded" });
+    expect(mutate.mock.calls).toMatchObject([
+      [{ operations, validateOnly: true }],
+      [{ operations, validateOnly: false }],
+    ]);
+  });
+
+  it("still detects a price change on the original active budget", async () => {
+    const { campaignBudget, client, mutate, plan } = await planEdit();
+    campaignBudget.amountMicros = "25000000";
+    await expect(
+      edit.execute(plan, { client, operationId: "budget-edit" })
+    ).resolves.toMatchObject({ status: "failed" });
+    expect(mutate).not.toHaveBeenCalled();
+  });
+
+  it("allows a name-only edit without a budget resource", async () => {
+    const { campaign, client, mutate, target } = setup();
+    delete campaign.campaignBudget;
+    const plan = await edit.plan(
+      { patch: { name }, target },
+      { account, client }
+    );
+    if (!("effect" in plan)) {
+      throw new Error("Expected a rename plan.");
+    }
+    await expect(
+      edit.execute(plan, { client, operationId: "rename" })
+    ).resolves.toMatchObject({ status: "succeeded" });
+    expect(mutate.mock.calls).toMatchObject([
+      [{ operations: [{ campaignOperation: { update: { name } } }] }],
+    ]);
+  });
+
+  const operation = {
+    campaignBudgetOperation: { update: { resourceName: resource } },
+  };
+  it.each([
+    ["no recheck", { recheck: undefined }],
+    ["no operations", { operations: undefined }],
+    ["no budget operation", { operations: [{ campaignOperation: {} }] }],
+    ["duplicate budgets", { operations: [operation, operation] }],
+    ["null budget", { operations: [{ campaignBudgetOperation: null }] }],
+    [
+      "null update",
+      { operations: [{ campaignBudgetOperation: { update: null } }] },
+    ],
+    [
+      "no resource",
+      { operations: [{ campaignBudgetOperation: { update: {} } }] },
+    ],
+  ] as const)("blocks a saved edit with %s", async (_, change) => {
+    const { client, mutate, plan } = await planEdit();
+    const native = { ...(plan.native as object), ...change };
+    const saved = { ...plan, native };
+    await expect(edit.validate(saved, client)).resolves.toMatchObject({
+      status: "stale",
+    });
+    await expect(
+      edit.execute(saved, { client, operationId: "budget-edit" })
+    ).resolves.toMatchObject({ status: "failed" });
+    expect(mutate).not.toHaveBeenCalled();
+  });
+
+  describe.each(["9000000001", "9000000002"])("campaign %s", (id) => {
+    const changes = [undefined, "customers/1234567890/campaignBudgets/99"];
+
+    it.each(changes)("fails validation after a switch to %j", async (next) => {
+      const { campaign, client, mutate, plan } = await planEdit(id);
+      const saved = structuredClone(plan.native);
+      campaign.campaignBudget = next;
+      await expect(edit.validate(plan, client)).resolves.toMatchObject({
+        status: "stale",
+      });
+      expect(mutate).not.toHaveBeenCalled();
+      expect(plan.native).toStrictEqual(saved);
+    });
+
+    it.each(changes)("blocks execution after a switch to %j", async (next) => {
+      const { campaign, client, mutate, plan } = await planEdit(id);
+      const saved = structuredClone(plan.native);
+      campaign.campaignBudget = next;
+      await expect(
+        edit.execute(plan, { client, operationId: "budget-edit" })
+      ).resolves.toMatchObject({
+        status: "failed",
+        steps: [{ attempted: false, status: "failed" }],
+      });
+      expect(mutate).not.toHaveBeenCalled();
+      expect(plan.native).toStrictEqual(saved);
+    });
+  });
+});
 
 describe("Google Ads ad connector manifest", () => {
   it("passes the ad connector conformance suite", async () => {
