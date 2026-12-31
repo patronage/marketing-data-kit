@@ -14,7 +14,6 @@
  * whose own CTR does not equal its own clicks divided by its own impressions is
  * rejected as averaged evidence rather than compared.
  */
-import { historicalComparisonEntityMetrics } from "./comparison-metrics.js";
 import type {
   HistoricalComparisonEntity,
   HistoricalComparisonMetric,
@@ -440,8 +439,7 @@ export function buildHistoricalComparisonArtifact(
     ...defaultHistoricalComparisonTolerances,
     ...input.tolerances,
   };
-  const { entity } = comparisonFor(input.provider).read;
-  const metrics = historicalComparisonEntityMetrics[entity];
+  const { entity, metrics } = comparisonFor(input.provider).read;
   const knownDeltas = [...(input.knownDeltas ?? [])];
   const queryPageScope = input.queryPageScope ?? null;
   const indexOptions = {

@@ -95,9 +95,9 @@ The caller supplies Cloudflare bindings and app policy: container handles and pi
 - documented known deltas, waived only for the exact identity, day, and metric
 - `readinessRecommendation: "ready" | "review"`
 
-The provider's read spec in `historicalProviderApiReadSpecs` chooses the entity grain, and neither grain is aggregated into the other:
+The provider's read spec chooses the entity grain and the ordered list of metrics. The gate compares exactly `historicalProviderApiReadSpecs[provider].metrics` at that grain. A missing value for any declared metric fails the comparison, even with a documented known delta.
 
-- `campaign` (every source that feeds `ads_campaign_daily`) compares impressions, clicks, spend, conversions, and conversions value from `ads_sync_reporting.ads_campaign_daily` against provider campaign/day rows. The warehouse adapter receives the SQL from `warehouseCampaignDailyComparisonQuery()`.
+- `campaign` compares provider campaign/day rows against `ads_sync_reporting.ads_campaign_daily`. The standard metrics are impressions, clicks, spend, conversions, and conversion value. TikTok Ads compares impressions, clicks, spend, and conversions. It omits conversion value because there is no single value across event types. The warehouse adapter receives the SQL from `warehouseCampaignDailyComparisonQuery()`.
 - `query_page` (every source that feeds `gsc_query_page_daily`) compares impressions, clicks, CTR, and average position at the exact `(property, search_type, date, query, page)` identity from `ads_sync_reporting.gsc_query_page_daily` against Search Analytics rows. The comparison declares a `queryPageScope`, and the warehouse adapter receives the SQL from `warehouseGscQueryPageDailyComparisonQuery()` bound to that same property and search type. Dates are Pacific reporting dates and are never converted.
 
 Incomplete evidence never qualifies. Either adapter may return `limitations`, and each declared limitation — a paginated response that reached `spec.rowLimit`, withheld anonymized queries, a partly covered interval — becomes a data issue.

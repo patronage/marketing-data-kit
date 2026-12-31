@@ -623,6 +623,141 @@ describe("Historical Comparison Gate", () => {
   });
 });
 
+describe("provider comparison metrics", () => {
+  const metrics = ["impressions", "clicks", "spend", "conversions"];
+  const campaign = {
+    accountId: "account-1",
+    campaignId: "campaign-1",
+    date: "2026-04-01",
+    metrics: { clicks: 7, conversions: 2, impressions: 100, spend: 12.5 },
+  };
+
+  it("compares exactly the four metrics requested from TikTok", async () => {
+    const artifact = await runHistoricalComparisonGate({
+      provider: "tiktok_ads",
+      readProviderRows: ({ spec }) => {
+        expect(spec.metrics).toStrictEqual(metrics);
+        return Promise.resolve({ rows: [campaign] });
+      },
+      readWarehouseRows: () =>
+        Promise.resolve({
+          rows: [
+            {
+              account_id: campaign.accountId,
+              campaign_id: campaign.campaignId,
+              clicks: "7",
+              conversions: "2",
+              conversions_value: null,
+              date_day: campaign.date,
+              impressions: "100",
+              spend: "12.5",
+            },
+          ],
+        }),
+      window,
+    });
+
+    expect(artifact.summary).toMatchObject({
+      dataIssues: 0,
+      failedMetrics: 0,
+      missingRows: 0,
+      passed: true,
+      windowIssues: 0,
+    });
+    expect(artifact.metricResults.map((result) => result.metric)).toStrictEqual(
+      metrics
+    );
+    expect(artifact.criteria.metrics).toStrictEqual(metrics);
+    expect(artifact.readinessRecommendation).toBe("ready");
+  });
+
+  it("ignores undeclared conversion values on every TikTok row", () => {
+    const artifact = buildHistoricalComparisonArtifact({
+      apiRows,
+      provider: "tiktok_ads",
+      warehouseRows: apiRows.map((row) => ({
+        ...row,
+        metrics: { ...row.metrics, conversionsValue: 99 },
+      })),
+      window,
+    });
+
+    expect(artifact.metricResults.map((result) => result.metric)).toStrictEqual(
+      [...metrics, ...metrics]
+    );
+    expect(artifact.summary.passed).toBe(true);
+  });
+
+  it("refuses a waiver for a missing TikTok conversion count", () => {
+    const artifact = buildHistoricalComparisonArtifact({
+      apiRows: [campaign],
+      knownDeltas: [
+        {
+          identity: {
+            accountId: campaign.accountId,
+            campaignId: campaign.campaignId,
+            entity: "campaign",
+          },
+          metric: "conversions",
+          reason: "Documented attribution adjustment.",
+          windowDate: campaign.date,
+        },
+      ],
+      provider: "tiktok_ads",
+      warehouseRows: [
+        { ...campaign, metrics: { ...campaign.metrics, conversions: null } },
+      ],
+      window,
+    });
+
+    expect(artifact.summary).toMatchObject({
+      failedMetrics: 1,
+      knownDeltaMetrics: 0,
+      passed: false,
+    });
+    expect(artifact.readinessRecommendation).toBe("review");
+  });
+
+  it("flags a changed TikTok click count", () => {
+    const artifact = buildHistoricalComparisonArtifact({
+      apiRows: [campaign],
+      provider: "tiktok_ads",
+      warehouseRows: [
+        { ...campaign, metrics: { ...campaign.metrics, clicks: 8 } },
+      ],
+      window,
+    });
+
+    expect(
+      artifact.metricResults.filter((result) => !result.passed)
+    ).toMatchObject([{ metric: "clicks" }]);
+    expect(artifact.readinessRecommendation).toBe("review");
+  });
+
+  it("still requires conversion value for Google Ads", () => {
+    const artifact = buildHistoricalComparisonArtifact({
+      apiRows: [campaign],
+      provider: "google_ads",
+      warehouseRows: [campaign],
+      window,
+    });
+
+    expect(artifact.metricResults).toHaveLength(5);
+    expect(
+      artifact.metricResults.filter((result) => !result.passed)
+    ).toMatchObject([{ metric: "conversionsValue" }]);
+    expect(artifact.readinessRecommendation).toBe("review");
+  });
+
+  it("preserves Search Console metric order for each query and page", () => {
+    const artifact = queryPageInput({});
+    const queryMetrics = ["impressions", "clicks", "ctr", "position"];
+    expect(artifact.metricResults.map((result) => result.metric)).toStrictEqual(
+      [...queryMetrics, ...queryMetrics]
+    );
+  });
+});
+
 describe("Search Console query and page comparison", () => {
   it("declares the query_page grain, its metrics, and its bounded request", () => {
     expect(historicalProviderApiReadSpecs.google_search_console).toMatchObject({
