@@ -73,6 +73,7 @@ import type {
   CreateCampaignInput,
   MetaCampaignBudgetState,
   MetaCampaignObjective,
+  MetaMutationUpdateResult,
   MetaOptimizationGoal,
 } from "./types.js";
 
@@ -1264,14 +1265,27 @@ function updateStep(
     key: `update:${update.kind}:${update.id}`,
     run: async ({ api }) => {
       const { id, kind, ...fields } = update;
+      let result: MetaMutationUpdateResult;
       if (kind === "ad") {
-        await api.updateAd({ adId: id, ...fields });
+        result = await api.updateAd({ adId: id, ...fields });
       } else if (kind === "adSet") {
-        await api.updateAdSet({ adSetId: id, ...fields });
+        result = await api.updateAdSet({ adSetId: id, ...fields });
       } else {
-        await api.updateCampaign({ campaignId: id, ...fields });
+        result = await api.updateCampaign({ campaignId: id, ...fields });
       }
-      return { providerResourceId: id };
+      if (result?.success === false) {
+        throw new MetaAdsApiError({
+          fbtrace_id: result.providerRequestId,
+          message: "Meta update did not report success.",
+        });
+      }
+      if (result?.success !== true) {
+        throw new MetaAdsAmbiguousWriteError({ method: "POST", path: `/${id}` });
+      }
+      return {
+        providerRequestId: result.providerRequestId,
+        providerResourceId: id,
+      };
     },
   };
 }
